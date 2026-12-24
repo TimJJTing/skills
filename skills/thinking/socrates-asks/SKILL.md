@@ -16,6 +16,7 @@ Use Socratic questioning to examine what a person assumes, then help them build 
 - **Fact**: Something you hold to be true and can back with evidence you have checked: what you observed, measured, or read in a reliable source you opened.
 - **Assumption**: Something you hold to be true without checked evidence, including anything an AI agent tells you from memory.
 - **Reason**: What a notion, method or limit rests on: why it holds, or why it was set.
+- **Knowledge**: A fact together with a checked reason why it holds, so you can tell when it stops holding.
 - **Limit**: Something that rules out some methods.
   - **Real limit**: A limit that rests on a fact, so you work around it.
   - **Chosen limit**: A limit that rests on your own values, so only you can lift it.
@@ -68,7 +69,7 @@ Done when all four areas are covered and the person has nothing to add.
 
 Mark each notion as a fact or an assumption. Where the evidence is already clear, show those marks together and let the person correct them. For the rest, starting with those that matter most to the goal, ask "How do you know?" What someone told the person is evidence only of what they said and what they want. What they claim about anything else, or say they will do, stays an assumption until it is checked. Then:
 
-- For the fact the answer depends on most, ask why it holds, then ask "How do you know?" of that reason, once. Write a checked reason next to the fact. If the reason is unchecked, the fact still stands and the reason is an assumption.
+- For the fact the answer depends on most, ask why it holds, then ask "How do you know?" of that reason, once. With a checked reason, the fact becomes knowledge: write down the reason and what would make it stop holding. Without one, it stays a fact, and the reason is an assumption.
 - For a notion the evidence shows is wrong, cross it out and write down what the evidence does show.
 - For a limit, ask who set it and why, and mark it as real, chosen or inherited. The person can drop an inherited limit whose reason is gone only if it is theirs to drop. A limit nobody has evidence for, such as "I can't learn this", is an assumption.
 - For an assumption that would change the answer, ask whether they can check it now. If you can look up a source, show it to them and let them judge the evidence.
@@ -105,7 +106,7 @@ Done when there are three methods, or fewer if the person sees no others after l
 
 Ask the person to check each method against every condition and limit in the framed question: it passes, it fails, or nobody knows yet. An unknown is an assumption to test in step 8. Ask them to pick a method that fails nothing. If every method fails, ask which condition or limit can change, or ask for another method. If neither helps, end here with the conflict.
 
-Then ask: "In plain words, what makes this method work, and is that true in your situation?" If it isn't, change the method or pick another. If it is unchecked, mark it as an assumption to test in step 8. Where they get stuck or reach for jargon, return to the notion underneath and sort it again.
+Then ask: "In plain words, what makes this method work, and is that true in your situation?" If it rests on knowledge, check that the reason holds here too. If it rests on a fact that was checked only somewhere else, and has no checked reason, mark it as an assumption that the fact holds here. If it isn't true, change the method or pick another. If it is unchecked, mark it as an assumption to test in step 8. Where they get stuck or reach for jargon, return to the notion underneath and sort it again.
 
 Next, ask: "If you do this, what else will happen?" If a consequence breaks a condition or the goal, change the method or pick another.
 
@@ -130,7 +131,7 @@ Finish with this page in the conversation, in the person's own words. Leave out 
 **What others need:** <who, and what they are trying to do> (fact | assumption)
 
 ## Facts
-- <fact>. Evidence: <what they checked>. Reason: <only if checked>
+- <fact>. Evidence: <what they checked>. Reason: <only if checked>. Stops holding if: <only for knowledge>
 
 ## Assumptions
 - <assumption>. To check: <how>
