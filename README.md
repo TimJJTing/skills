@@ -16,11 +16,12 @@ You must have [Node.js](https://nodejs.org) 22.20 or a later version on your com
    ```
 
 3. Select the skills that you want.
-4. Select the agents that you use.
-5. If the installer asks for the installation method, select **Symlink**.
-6. Confirm the installation.
+4. If the installer asks for the installation scope, select **Project** or **Global**.
+5. Select the agents that you use.
+6. If the installer asks for the installation method, select **Symlink**.
+7. Confirm the installation.
 
-The skills are then available in this project. To make them available in all your projects, add `-g` to the end of the command.
+**Project** makes the skills available only in this project. **Global** makes them available in all your projects.
 
 ### Update the skills
 
@@ -38,7 +39,7 @@ Run this command. Replace `skill-name` with the name of the skill.
 npx skills remove skill-name
 ```
 
-If you used `-g` to install the skills, add `-g` to the update and remove commands also.
+If you selected **Global**, add `-g` to the update and remove commands also.
 
 ## List of skills
 
