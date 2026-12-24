@@ -1,6 +1,6 @@
 ---
 name: bare-minimum
-description: Break something costly into parts and find the smallest version that still does its job. Use when a task, routine, purchase, plan or product idea takes too much time, money or effort, or when someone asks what to cut, simplify or leave out of a first version. Not for refactoring code or editing written requirements.
+description: Break something costly into parts and find the smallest version that still does its job. Use when a task, routine, purchase, plan or product idea takes too much time, money or effort, or when someone asks for an MVP or what to cut, simplify or leave out. Not for refactoring code or editing written requirements.
 ---
 
 # Bare Minimum
@@ -9,14 +9,13 @@ The gap between the smallest version that works and what a person does now shows
 
 ## Terms
 
-- **Notion**: Anything you hold to be true about a problem, before you sort it into fact or assumption.
-- **Assumption**: A notion without checked evidence, including anything an AI agent tells you from memory.
+- **Assumption**: Something you hold to be true without checked evidence, including anything an AI agent tells you from memory.
 
 Explain a term in a few words the first time you use it with the person.
 
 ## Interview
 
-- Ask one question at a time and wait for the answer. Step 2 is the exception: the person lists the parts at once.
+- Ask one question at a time and wait for the answer. Step 2 is the exception: the person lists the parts at once. Skip whatever the person has already told you.
 - The person decides what stays. When they are stuck, offer two or three candidates marked **unchecked** and let them judge.
 - The person can stop at any time. Offer to stop when two answers in a row change nothing, or when the next step depends on something they have to go and check. To wrap up, list what is settled, with its marks, what is still open, and the one next step that matters most. Leave open items open instead of filling them in.
 - If the person may be in danger or severe distress, stop the interview and help them find support.
@@ -36,4 +35,4 @@ Explain a term in a few words the first time you use it with the person.
 
 Done when every part has a cost and a mark, and the person can state the minimum in one sentence.
 
-Finish with the current cost, the minimum and its cost, the cost with every part marked keep, and the parts marked keep, drop or check. Offer to save them to a file, and save them only if the person says yes.
+Finish with the current cost, the minimum and its cost, the total cost of the parts marked keep, and the parts marked keep, drop or check. Offer to save them to a file, and save them only if the person says yes.

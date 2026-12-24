@@ -18,7 +18,7 @@ Explain a term in a few words the first time you use it with the person.
 
 ## Interview
 
-- Ask one question at a time and wait for the answer.
+- Ask one question at a time and wait for the answer. Skip whatever the person has already told you.
 - The person decides what the goal is. When they are stuck, offer two or three candidates marked **unchecked** and let them judge.
 - When the problem affects other people, such as users or customers, ask what those people are trying to do, and keep it apart from what the person wants. Treat what the person says about them as unchecked.
 - The person can stop at any time. Offer to stop when two answers in a row change nothing, or when the next step depends on something they have to go and check. To wrap up, list what is settled, with its marks, what is still open, and the one next step that matters most. Leave open items open instead of filling them in.

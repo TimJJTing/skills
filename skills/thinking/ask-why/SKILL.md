@@ -1,6 +1,6 @@
 ---
 name: ask-why
-description: Trace a recurring problem to a cause the person can change, by asking why repeatedly. Use when someone says the same problem keeps happening, a fix did not last, or they want the root cause of a habit, conflict, missed plan or way of working that keeps failing. Not for debugging code, builds or running systems.
+description: Trace a recurring problem to its root cause with the five whys. Use when a problem, habit or conflict keeps coming back, or a fix did not last. Not for debugging code, builds or running systems.
 ---
 
 # Ask Why
@@ -11,15 +11,14 @@ A problem that keeps coming back usually has a cause nobody has touched yet, and
 
 - **Problem**: The gap between how things are and what you want, stated without naming a solution.
 - **Cause**: What makes a problem happen.
-- **Notion**: Anything you hold to be true about a problem, before you sort it into fact or assumption.
-- **Fact**: A notion you can back with evidence you have checked: something you observed, measured, or read in a reliable source you opened.
-- **Assumption**: A notion without checked evidence, including anything an AI agent tells you from memory.
+- **Fact**: Something you hold to be true and can back with evidence you have checked: what you observed, measured, or read in a reliable source you opened.
+- **Assumption**: Something you hold to be true without checked evidence, including anything an AI agent tells you from memory.
 
 Explain a term in a few words the first time you use it with the person.
 
 ## Interview
 
-- Ask one question at a time and wait for the answer.
+- Ask one question at a time and wait for the answer. Skip whatever the person has already told you.
 - The person supplies the causes. When they are stuck, offer two or three candidates marked **unchecked** and let them judge.
 - The person can stop at any time. Offer to stop when two answers in a row change nothing, or when the next step depends on something they have to go and check. To wrap up, list what is settled, with its marks, what is still open, and the one next step that matters most. Leave open items open instead of filling them in.
 - If the person may be in danger or severe distress, stop the interview and help them find support.
@@ -38,6 +37,6 @@ Explain a term in a few words the first time you use it with the person.
    For example: the leftovers sit behind the milk, so nobody sees them, so we cook again, so food gets thrown away. A clear shelf at eye level changes the first link.
 5. **Check, then change.** If any cause in the chain is still an assumption, agree on the cheapest way to check it, starting with the one nearest the problem, and stop there until they have. If the change is cheap and easy to undo, trying it can be the check. If every cause is a fact, agree on the smallest change to the last cause, or to its effects if it is out of their hands, and on how they will notice that it worked.
 
-Done when the chain reads back without gaps, it ends at something the person can change, and they have chosen either a check or a change.
+Done when the chain reads back without gaps, it ends at a cause the person can change, or at an effect they can change if no cause is in their hands, and they have chosen either a check or a change.
 
 Finish with the chain, and either the check, or the change and how they will notice that it worked. Offer to save them to a file, and save them only if the person says yes.

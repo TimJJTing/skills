@@ -13,9 +13,8 @@ A vague question accepts any answer. A framed question says what an answer has t
 - **Framed question**: A problem written as what is given, what to find, and what the answer must fulfil, so that an answer can be checked.
 - **Condition**: Something the answer must fulfil, stated so you can tell whether it does. A condition judges the answer, while a limit rules out methods.
 - **Relation**: A condition that ties the answer to what is given, so that a change in what is given can change the answer.
-- **Notion**: Anything you hold to be true about a problem, before you sort it into fact or assumption.
-- **Fact**: A notion you can back with evidence you have checked: something you observed, measured, or read in a reliable source you opened.
-- **Assumption**: A notion without checked evidence, including anything an AI agent tells you from memory.
+- **Fact**: Something you hold to be true and can back with evidence you have checked: what you observed, measured, or read in a reliable source you opened.
+- **Assumption**: Something you hold to be true without checked evidence, including anything an AI agent tells you from memory.
 - **Limit**: Something that rules out some methods.
 
 Explain a term in a few words the first time you use it with the person.

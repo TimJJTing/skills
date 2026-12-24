@@ -13,10 +13,9 @@ Use Socratic questioning to examine what a person assumes, then help them build 
 - **Problem**: The gap between how things are and what you want, stated without naming a solution.
 - **Goal**: What you want, stated without how to get it.
 - **Notion**: Anything you hold to be true about a problem, before you sort it into fact or assumption.
-- **Fact**: A notion you can back with evidence you have checked: something you observed, measured, or read in a reliable source you opened.
-- **Assumption**: A notion without checked evidence, including anything an AI agent tells you from memory.
+- **Fact**: Something you hold to be true and can back with evidence you have checked: what you observed, measured, or read in a reliable source you opened.
+- **Assumption**: Something you hold to be true without checked evidence, including anything an AI agent tells you from memory.
 - **Reason**: What a notion, method or limit rests on: why it holds, or why it was set.
-- **Knowledge**: A fact together with a checked reason why it holds, so you can tell when it stops holding.
 - **Limit**: Something that rules out some methods.
   - **Real limit**: A limit that rests on a fact, so you work around it.
   - **Chosen limit**: A limit that rests on your own values, so only you can lift it.
@@ -69,7 +68,7 @@ Done when all four areas are covered and the person has nothing to add.
 
 Mark each notion as a fact or an assumption. Where the evidence is already clear, show those marks together and let the person correct them. For the rest, starting with those that matter most to the goal, ask "How do you know?" What someone told the person is evidence only of what they said and what they want. What they claim about anything else, or say they will do, stays an assumption until it is checked. Then:
 
-- For the fact the answer depends on most, ask why it holds, then ask "How do you know?" of that reason, once. With a checked reason, the fact becomes knowledge. Without one, it stays a fact, and the reason is an assumption.
+- For the fact the answer depends on most, ask why it holds, then ask "How do you know?" of that reason, once. Write a checked reason next to the fact. If the reason is unchecked, the fact still stands and the reason is an assumption.
 - For a notion the evidence shows is wrong, cross it out and write down what the evidence does show.
 - For a limit, ask who set it and why, and mark it as real, chosen or inherited. The person can drop an inherited limit whose reason is gone only if it is theirs to drop. A limit nobody has evidence for, such as "I can't learn this", is an assumption.
 - For an assumption that would change the answer, ask whether they can check it now. If you can look up a source, show it to them and let them judge the evidence.
@@ -78,7 +77,7 @@ Point out any notions that contradict each other. Then, for the one notion the a
 
 An answer can change a mark or add a notion. Show the sorted page. If there are too few facts to build on, name the one or two assumptions most worth checking and how to check them, then offer to stop here until they have.
 
-Done when every notion that could change the answer has a mark. The person judges the evidence, but a notion without checked evidence stays an assumption, however sure they are.
+Done when every notion that could change the answer has a mark, the fact it depends on most has been asked for its reason, contradictions are settled or listed as open, and the person has said who would disagree and what else must be true. The person judges the evidence, but a notion without checked evidence stays an assumption, however sure they are.
 
 ### 5. Frame the question
 
@@ -116,7 +115,9 @@ Done when they can explain what they will do and why it fits them, without jargo
 
 Ask which assumption the choice depends on most. Together, design the cheapest test that could prove it wrong, with an end date and a maximum cost. Agree beforehand which result means go ahead, which means stop, and what to do if it is unclear. If the choice rests on no important assumption, say so and skip the test.
 
-Done when the person has a test, a date, a maximum cost, and all three results written down, or needs no test.
+If running the test could itself seriously harm someone's health, safety, legal position or savings, don't run it. Ask a qualified person how to check the assumption safely.
+
+Done when the person has a test, a date, a maximum cost, and all three results written down, needs no test, or knows which qualified person to ask.
 
 ## The page
 
