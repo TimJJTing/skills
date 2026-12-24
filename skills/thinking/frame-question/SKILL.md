@@ -1,0 +1,67 @@
+---
+name: frame-question
+description: Turn a vague problem into a clear question in the form "Given, Find, Such that, Within". Use when a problem or idea is too vague to act on, when someone doesn't know what to ask, or when they want to work out what a product needs before gathering requirements. Not for clarifying coding tasks, or for writing requirements or specs.
+---
+
+# Frame Question
+
+A vague question accepts any answer. A framed question says what an answer has to do, so a wrong one shows.
+
+## Terms
+
+- **Problem**: The gap between how things are and what you want, stated without naming a solution.
+- **Framed question**: A problem written as what is given, what to find, and what the answer must fulfil, so that an answer can be checked.
+- **Condition**: Something the answer must fulfil, stated so you can tell whether it does. A condition judges the answer, while a limit rules out methods.
+- **Relation**: A condition that ties the answer to what is given, so that a change in what is given can change the answer.
+- **Notion**: Anything you hold to be true about a problem, before you sort it into fact or assumption.
+- **Fact**: A notion you can back with evidence you have checked: something you observed, measured, or read in a reliable source you opened.
+- **Assumption**: A notion without checked evidence, including anything an AI agent tells you from memory.
+- **Limit**: Something that rules out some methods.
+
+Explain a term in a few words the first time you use it with the person.
+
+## The form
+
+> **Given** <facts, and assumptions marked as such>,
+> **find** <the unknown, without naming a solution>,
+> **such that** <the relation to what is given>, and <any other conditions>,
+> **within** <limits, if there are any>.
+
+Develop the clauses in a different order: **find**, **such that**, **given**, **within**. What the answer must fulfil shows which facts matter.
+
+Write the finished question in whichever order reads better. Start with **given** when the reader needs the situation first, and with **find** when the unknown is short and the givens are long.
+
+The most frequent mistake is to leave out the relation. For example:
+
+> **Given** each person's free days, **find** a day for the family dinner, **such that** it is before Christmas.
+
+You can judge that answer without looking at anyone's free days, so a day when nobody can come passes. Add the relation. This version also starts with **find**:
+
+> **Find** a day for the family dinner, **such that** all six of us are free that day and it is before Christmas, **given** each person's free days.
+
+## Interview
+
+- Ask one question at a time and wait for the answer. Skip whatever the person has already told you.
+- The person decides what goes in each clause. When they are stuck, offer two or three candidates marked **unchecked** and let them judge.
+- When the problem affects other people, such as users or customers, ask what those people are trying to do, and keep it apart from what the person wants. What the person says about them is an assumption until checked.
+- Frame the question first, and leave answering it until the person agrees with the framing.
+- The person can stop at any time. Offer to stop when two answers in a row change nothing, or when the next step depends on something they have to go and check. To wrap up, list what is settled, with its marks, what is still open, and the one next step that matters most. Leave open items open instead of filling them in.
+- If the person may be in danger or severe distress, stop the interview and help them find support.
+- If a choice could seriously harm someone's health, safety, legal position or savings, tell the person to have a qualified person check it before anyone acts on it.
+
+## Steps
+
+1. **Find.** Ask what they want to know or have at the end. It can be a choice, a cause, an amount or a way to do something. If it names a solution, ask what that would give them. For a product, a feature is a solution: ask what it would let its users do, and write **find** as "a way for them to do that". If there are two unknowns, write two questions and pick the one to answer first.
+2. **Such that.** Ask how they would tell a good answer from a bad one. Turn each vague word, such as "affordable" or "soon", into something they can check.
+3. **Given.** Ask what they already know that bears on those conditions. For each item, ask "How do you know?" and mark anything without checked evidence as an assumption. If no condition uses the item yet, ask "How must the answer depend on this?" and add the reply to **such that**: it is the relation.
+4. **Within.** Ask what rules out some ways of doing it, who set that limit, and whether its reason still holds. Keep a limit that rests on a fact or on the person's own values. Drop one whose reason is gone, if it is theirs to drop. Keep any other, and list it as something to check or to have lifted. Leave the clause out if no limits remain.
+5. **Check the whole question.** Write it out in the order that reads better, then test it yourself. Raise what fails with the person, one point at a time:
+   - **Relation:** Can you judge an answer without looking at what is given? If so, the relation is missing. Then try an answer that mixes the givens up: if it passes, the relation is incomplete.
+   - **Unused items:** Could a different value of this given change which answers pass? If not, remove it, or add the relation that uses it.
+   - **Missing items:** Is anything needed to judge an answer not given? Add it, or write down how to find it out.
+   - **Conflict:** Can one answer fulfil every condition within the limits? If not, show the conflict and ask which condition or limit can change. If none can, finish with the conflict and what would have to change.
+   - **Solution:** Does **find** or a condition name a solution? Replace it with what that solution is for. A system or decision that is already in place can stay, as a given or a limit, and so can the options in a choice.
+
+Done when the question passes all five tests and the person agrees that an answer to it would settle their problem.
+
+Finish with the framed question, and list below it the assumptions and limits to check, and anything still missing. Offer to save it to a file, and save it only if the person says yes. Then ask whether they want to look for an answer now. If the question is about a product, it is what requirements start from: writing them is separate work.

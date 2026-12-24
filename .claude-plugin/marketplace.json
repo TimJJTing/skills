@@ -12,7 +12,15 @@
       "description": "Skills for reasoning, planning, and decision-making",
       "source": "./",
       "strict": false,
-      "skills": []
+      "skills": [
+        "./skills/thinking/socrates-asks",
+        "./skills/thinking/find-goal",
+        "./skills/thinking/frame-question",
+        "./skills/thinking/sort-facts",
+        "./skills/thinking/ask-why",
+        "./skills/thinking/bare-minimum",
+        "./skills/thinking/test-assumption"
+      ]
     }
   ]
 }

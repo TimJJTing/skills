@@ -33,7 +33,8 @@ skills/<category>/<skill-name>/
 1. From the repo root, run `(cd skills/<category> && npx skills init <skill-name>)`.
 2. Fill in `name` and `description` in `SKILL.md`.
    - `name` must match the folder and be unique across all categories. Use 1-64 lowercase letters, digits and single hyphens.
-   - Choose a name that describes the task, such as `stress-test-a-plan`, not `grill`. By default Codex shows its model only skill names, not descriptions.
+   - Choose a short name that lets someone who has never heard of the method guess what the skill does, such as `find-goal`. Avoid jargon and names that need background knowledge. By default Codex shows its model only skill names, not descriptions.
+   - A user-invoked skill can have a more memorable name, such as `socrates-asks`, because no agent has to choose it by name.
    - Write the `description` with the phrases that should trigger the skill, in 1024 characters or fewer.
 3. Add `"./skills/<category>/<skill-name>"` to the category's `skills` array in `.claude-plugin/marketplace.json`. `npx skills` reads that file for category headings, which is the only reason it exists.
 4. Add the skill under its category in the list in `README.md`: `- **[skill-name](skills/<category>/<skill-name>/SKILL.md)**: what it does, in one sentence.` Remove the "no skills" line if it is still there.
@@ -43,7 +44,7 @@ To rename or remove a skill, update the same places: the folder, `name`, `market
 
 ## Adding a category
 
-1. Create `skills/<category>/README.md`, using `skills/thinking/README.md` as the template.
+1. Create `skills/<category>/README.md`, using `skills/thinking/README.md` as the template. Leave out the glossary line if the category has no glossary.
 2. Copy the `thinking` entry in `plugins` in `marketplace.json`, and change its `name`, `description` and `skills`.
 3. Add a heading and a one-sentence description to the list of skills in `README.md`.
 
@@ -66,6 +67,16 @@ npx skills add <path-to-this-repo> --symlink -a codex antigravity-cli claude-cod
 ```
 
 Run it again after each edit. `npx skills update` doesn't update skills installed from a local path.
+
+## Scope of the thinking skills
+
+The thinking skills help a person think any problem through, including what a product or piece of software needs, up to the point where requirements are written. They stop before writing requirements or specs, debugging and coding. In each `description` that an agent can act on, name the nearest work outside that boundary, so that agents don't start the skill for it.
+
+## Shared terms
+
+`skills/thinking/GLOSSARY.md` defines the words that the thinking skills use. People can install one skill without the others, so a skill can't link to the glossary or depend on another skill. Instead, each skill repeats the definitions it needs in its `## Terms` section, word for word.
+
+When you change a definition, change it in the glossary first, then search `skills/thinking/` for the old wording and update every copy. Use one term for each meaning, and don't use the words listed under `_Avoid_` for it.
 
 ## User-invoked skills
 
