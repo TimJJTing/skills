@@ -1,0 +1,89 @@
+# AGENTS.md
+
+This repo publishes agent skills that people install with `npx skills add TimJJTing/skills --symlink`. The skills must work in every coding agent, including Codex, Antigravity CLI (`agy`) and Claude Code.
+
+## README.md is for readers
+
+`README.md` is for people who use the skills, not for contributors. It covers only what this repo is, how to install the skills, and the list of all skills. Contributor and technical details belong in this file.
+
+Write it in the style of ASD-STE100 Simplified Technical English:
+
+- Use short sentences: 20 words or fewer for instructions, 25 or fewer for descriptions.
+- Give one instruction in each sentence, and start it with the verb.
+- Use the active voice, the present tense and common words. Use one word for one meaning.
+
+## One source of truth
+
+Keep one real copy of each skill in each place. Everything else there is a symlink to it.
+
+- **In this repo:** the real copy is `skills/<category>/<skill-name>/`. Don't add per-agent versions.
+- **Where skills are installed:** the real copy is the universal one, `.agents/skills/<skill-name>/`. Claude Code's `.claude/skills/<skill-name>` is a symlink to it. The same applies under `~` for global installs.
+- **Instructions:** `AGENTS.md` is the real file. `CLAUDE.md` only imports it with `@AGENTS.md`, because a symlink can break on Windows. Edit only `AGENTS.md`.
+
+`npx skills` is the only supported way to install. Don't add plugin instructions or custom install scripts. Always use `--symlink`, and never `--copy`. Without `--symlink`, `-a claude-code` alone makes a separate copy in `.claude/skills/`.
+
+## Adding a skill
+
+```
+skills/<category>/<skill-name>/
+├── SKILL.md
+└── agents/openai.yaml   # only for user-invoked skills
+```
+
+1. From the repo root, run `(cd skills/<category> && npx skills init <skill-name>)`.
+2. Fill in `name` and `description` in `SKILL.md`.
+   - `name` must match the folder and be unique across all categories. Use 1-64 lowercase letters, digits and single hyphens.
+   - Choose a name that describes the task, such as `stress-test-a-plan`, not `grill`. By default Codex shows its model only skill names, not descriptions.
+   - Write the `description` with the phrases that should trigger the skill, in 1024 characters or fewer.
+3. Add `"./skills/<category>/<skill-name>"` to the category's `skills` array in `.claude-plugin/marketplace.json`. `npx skills` reads that file for category headings, which is the only reason it exists.
+4. Add the skill under its category in the list in `README.md`: `- **[skill-name](skills/<category>/<skill-name>/SKILL.md)**: what it does, in one sentence.` Remove the "no skills" line if it is still there.
+5. Run the checks below.
+
+To rename or remove a skill, update the same places: the folder, `name`, `marketplace.json` and `README.md`.
+
+## Adding a category
+
+1. Create `skills/<category>/README.md`, using `skills/thinking/README.md` as the template.
+2. Copy the `thinking` entry in `plugins` in `marketplace.json`, and change its `name`, `description` and `skills`.
+3. Add a heading and a one-sentence description to the list of skills in `README.md`.
+
+## Checks
+
+From the repo root, run:
+
+```bash
+npx skills add . --list
+```
+
+- Every skill must appear under its category heading, with the right name and description. If it has no heading or is under `General`, its `marketplace.json` entry is missing or wrong.
+- The "Found N skills" count must equal the number of `SKILL.md` files. A lower count means a duplicate name or a skipped file.
+- After a rename or removal, search the repo for the old name. The command doesn't report leftover entries.
+
+To try a skill, install your working copy from a scratch project, not from this repo, where it would leave a second copy:
+
+```bash
+npx skills add <path-to-this-repo> --symlink -a codex antigravity-cli claude-code
+```
+
+Run it again after each edit. `npx skills update` doesn't update skills installed from a local path.
+
+## User-invoked skills
+
+By default the agent can start a skill on its own. To make a skill run only when a person starts it, set both of these, or neither:
+
+- `disable-model-invocation: true` in the `SKILL.md` frontmatter, for Claude Code and Antigravity CLI
+- `agents/openai.yaml` in the skill folder, for Codex:
+
+  ```yaml
+  policy:
+    allow_implicit_invocation: false
+  ```
+
+In `README.md`, tell readers how to start the skill: `/skill-name` in Claude Code and Antigravity CLI, `$skill-name` in Codex.
+
+## Keeping skills portable
+
+- Use only these frontmatter fields: `name`, `description`, `license`, `compatibility`, `metadata`, and `disable-model-invocation` as described above. Avoid `allowed-tools`, `context: fork` and `hooks`, because support differs between agents.
+- Describe the action, not a specific agent's tool: "search the codebase", not "use the Grep tool".
+- Don't rely on subagents or variables such as `$ARGUMENTS` that only some agents provide.
+- Refer to bundled files by paths relative to the skill folder, such as `references/guide.md`.
