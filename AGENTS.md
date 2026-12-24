@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This repo publishes agent skills that people install with `npx skills add TimJJTing/skills --symlink`. The skills must work in every coding agent, including Codex, Antigravity CLI (`agy`) and Claude Code.
+This repo publishes agent skills that people install with `npx skills add TimJJTing/skills`. The skills must work in every coding agent, including Codex, Antigravity CLI (`agy`) and Claude Code.
 
 ## README.md is for readers
 
@@ -20,7 +20,7 @@ Keep one real copy of each skill in each place. Everything else there is a symli
 - **Where skills are installed:** the real copy is the universal one, `.agents/skills/<skill-name>/`. Claude Code's `.claude/skills/<skill-name>` is a symlink to it. The same applies under `~` for global installs.
 - **Instructions:** `AGENTS.md` is the real file. `CLAUDE.md` only imports it with `@AGENTS.md`, because a symlink can break on Windows. Edit only `AGENTS.md`.
 
-`npx skills` is the only supported way to install. Don't add plugin instructions or custom install scripts. Always use `--symlink`, and never `--copy`. Without `--symlink`, `-a claude-code` alone makes a separate copy in `.claude/skills/`.
+`npx skills` is the only supported way to install. Don't add plugin instructions or custom install scripts. Never use `--copy`. The installer links by default or offers **Symlink** first, so `README.md` leaves out `--symlink`. The exception is `-a claude-code` alone, which makes a separate copy in `.claude/skills/` unless you add `--symlink`.
 
 ## Adding a skill
 

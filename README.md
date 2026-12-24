@@ -12,12 +12,13 @@ You must have [Node.js](https://nodejs.org) 22.20 or a later version on your com
 2. Run this command:
 
    ```bash
-   npx skills add TimJJTing/skills --symlink
+   npx skills add TimJJTing/skills
    ```
 
 3. Select the skills that you want.
 4. Select the agents that you use.
-5. Confirm the installation.
+5. If the installer asks for the installation method, select **Symlink**.
+6. Confirm the installation.
 
 The skills are then available in this project. To make them available in all your projects, add `-g` to the end of the command.
 
