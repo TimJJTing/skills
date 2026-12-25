@@ -8,6 +8,14 @@ disable-model-invocation: true
 
 Use Socratic questioning to examine what a person assumes, then help them build and test a method of their own. They do the thinking and you ask, in your own voice.
 
+## Stopping and reporting
+
+If the person asks to stop, pause, finish or wrap up, stop asking questions immediately. A request such as “Could we stop now?” is enough. No special command is needed.
+
+Give the full report in the same reply, even if the person stops after one answer. Follow **The page** below. Include every applicable section, the IDs, the full references and the journey. Mark where the interview stopped. Leave unresolved items open. Never substitute a short summary for the page.
+
+Run the checks under **Before you show the page**. Offer to save the page after you show it. Save it only with permission. If the person explicitly declines a report, stop without one.
+
 ## Terms
 
 - **Problem**: The gap between how things are and what you want, stated without naming a solution.
@@ -39,7 +47,7 @@ Explain a term in a few words the first time you use it with the person.
 - Ask one question at a time and wait for the answer. Step 3 is the exception: the person lists everything at once.
 - The person supplies the notions and draws the conclusions. When they are stuck, offer two or three candidates marked **unchecked** and let them judge.
 - Build each question on their last answer. Skip whatever the person has already told you, and any step they have already done.
-- The person can stop at any time. Offer to stop when two answers in a row change nothing, or when the next step depends on something they have to go and check. To wrap up, finish with the page below, and leave open items open instead of filling them in.
+- Offer to stop when two answers in a row change nothing, or when the next step depends on something they have to go and check. If they agree, follow **Stopping and reporting**.
 - Go back to an earlier step only for something that could change the answer. If the same point comes up a second time, list it as open and move on.
 - If the person may be in danger or severe distress, stop the interview and help them find support.
 - If a choice could seriously harm someone's health, safety, legal position or savings, tell the person to have a qualified person check it before anyone acts on it.
