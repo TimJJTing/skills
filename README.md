@@ -23,6 +23,16 @@ You must have [Node.js](https://nodejs.org) 22.20 or a later version on your com
 
 **Project** makes the skills available only in this project. **Global** makes them available in all your projects.
 
+### Install the Socrates pair
+
+Install both skills for the interview and its report.
+
+```bash
+npx skills add TimJJTing/skills --skill socrates-asks socrates-wraps-up
+```
+
+If you already have `socrates-asks`, run this command to add the reporting skill. The installer does not select it automatically.
+
 ### Update the skills
 
 Run this command:
@@ -58,14 +68,14 @@ These skills help you to think about a problem, make a plan, and make a decision
 
 Use `socrates-asks` for a difficult problem or a decision that is difficult to change. It takes more time. Use one of the other skills when you need only that type of help.
 
-Only you can start these two skills. Your agent can start the other skills when they are useful.
+Only you can start `socrates-asks`. Your agent calls `socrates-wraps-up` when the interview ends. You can also request the report directly.
 
 | Task | Claude Code and Antigravity CLI | Codex |
 | --- | --- | --- |
 | Start the interview | `/socrates-asks` | `$socrates-asks` |
 | End the interview and get the full report | `/socrates-wraps-up` | `$socrates-wraps-up` |
 
-During `socrates-asks`, you can also say “Could we stop now?” to get the full report. You do not need to install `socrates-wraps-up` for this.
+Say “Could we stop now?” during the interview to get the full report without another question.
 
 These skills ask you questions, and you make the decisions. `socrates-asks` starts with Socratic questioning, which examines what you think and why. Then it helps you to build and test a method. At the end, it gives you a page that shows what each item rests on and how you got there. The [glossary](skills/thinking/GLOSSARY.md) gives the meaning of the special words.
 

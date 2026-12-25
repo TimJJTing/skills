@@ -22,17 +22,6 @@ Keep one real copy of each skill in each place. Everything else there is a symli
 
 `npx skills` is the only supported way to install. Don't add plugin instructions or custom install scripts. Never use `--copy`. The installer links by default or offers **Symlink** first, so `README.md` leaves out `--symlink`. The exception is `-a claude-code` alone, which makes a separate copy in `.claude/skills/` unless you add `--symlink`.
 
-## Editing the Socrates skills
-
-Edit the sources in `src/socrates/`. The installer reads the two generated `SKILL.md` files in `skills/thinking/`. Keep both files in the repo so that either skill works alone.
-
-- Edit `report.md` for the shared page, references, journey, checks and rules for a return visit.
-- Edit `asks.md` for the interview. Its numbered step headings also supply the list in the wrap-up skill.
-- Edit `wraps-up.md` for the standalone command.
-- Edit definitions in `skills/thinking/GLOSSARY.md`. Both skills use the same selection of terms.
-
-Run `node scripts/generate-socrates.mjs` after changing a source. Include both generated files if they change. Direct edits to the generated files will be lost.
-
 ## Adding a skill
 
 ```
@@ -64,7 +53,6 @@ To rename or remove a skill, update the same places: the folder, `name`, `market
 From the repo root, run:
 
 ```bash
-node scripts/generate-socrates.mjs --check
 npx skills add . --list
 ```
 
@@ -86,11 +74,17 @@ The thinking skills help a person think any problem through, including what a pr
 
 ## Shared terms
 
-`skills/thinking/GLOSSARY.md` defines the words that the thinking skills use. People can install one skill without the others, so a skill can't link to the glossary or depend on another skill. Instead, each skill repeats the definitions it needs in its `## Terms` section, word for word.
+`skills/thinking/GLOSSARY.md` defines the words that the thinking skills use. The glossary is outside the installed skill folders. Each skill repeats the definitions it needs in its `## Terms` section, word for word.
 
 When you change a definition, change it in the glossary first, then search `skills/thinking/` for the old wording and update every copy. Use one term for each meaning, and don't use the words listed under `_Avoid_` for it.
 
-The skills repeat other rules too, sometimes in different words, such as how to wrap up, when to skip a question and when a test is unsafe. Apart from the shared Socrates sources, these rules have no master copy. When you change a rule, search `skills/thinking/` for its key words and update every copy that should still match.
+The skills repeat other rules too, sometimes in different words, such as how to wrap up, when to skip a question and when a test is unsafe. These have no master copy. When you change a rule, search `skills/thinking/` for its key words and update every copy that should still match.
+
+## Skills that call another skill
+
+Keep skills independent except for the Socrates pair. Only the person starts `socrates-asks`. It calls `socrates-wraps-up` by name when the interview ends. Keep the report format, checks and rules for saved pages in `socrates-wraps-up`. Keep its list of steps in sync with the interview headings.
+
+The installer lets people select either skill alone. Document the paired install in `README.md`. Check that the agent can invoke `socrates-wraps-up` and that a person can still start it directly. Test a natural-language stop, a completed interview and an installation missing the reporting skill.
 
 ## User-invoked skills
 

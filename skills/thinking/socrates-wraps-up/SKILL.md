@@ -1,7 +1,6 @@
 ---
 name: socrates-wraps-up
-description: Wrap up a Socratic interview at any point. Give the full page with evidence, open items and the journey so far, without asking more questions.
-disable-model-invocation: true
+description: Give the full Socrates report when socrates-asks ends, the person stops or pauses a Socratic interview, or they request its report. Skip unrelated stop requests, ordinary test results, meeting summaries and software specs.
 ---
 
 # Socrates Wraps Up
