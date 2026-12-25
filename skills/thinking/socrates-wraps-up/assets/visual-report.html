@@ -12,6 +12,7 @@
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--card:#191919;--ink:#efefef;--ink2:#a6a6a6;--line:#474747;--hair:#303030;--link:#6d6d6d;--trip:#519ced;
 --ok:#35bd4a;--okT:#12301a;--un:#fbb315;--unT:#3a2c0a;--sh:#f18a59;--shT:#3d2114;--bad:#eb6263;--badT:#3d1717;--off:#8f8f8f;--offT:#262626}}
 *{box-sizing:border-box}
+html{overflow-anchor:none}
 [hidden]{display:none!important}
 body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 24px 80px;overflow-wrap:anywhere}
 button{font:inherit;color:inherit;cursor:pointer;text-align:left}
@@ -611,10 +612,18 @@ function select(id) {
   side.scrollTop = 0;
   show();
 }
+// Opening and closing the details changes the layout around them, so hold still what the person selected.
+let opener = null;
+function holding(e, change) {
+  const top = e?.getClientRects().length ? e.getBoundingClientRect().top : null;
+  change();
+  if (top != null && e.getClientRects().length) scrollBy(0, e.getBoundingClientRect().top - top);
+}
 function close() {
   const was = sel, inside = side.contains(document.activeElement);
-  select(null);
-  if (was && inside) cardOf(was)?.focus();
+  holding(opener, () => select(null));
+  const back = opener?.dataset.id === was && opener.isConnected && opener.getClientRects().length ? opener : cardOf(was);
+  if (was && inside) back?.focus({preventScroll: back === opener});
 }
 const DO = {
   close,
@@ -627,8 +636,9 @@ app.addEventListener('click', ev => {
   else if (b.dataset.do) DO[b.dataset.do]();
   else if (b.dataset.id) {
     const inside = side.contains(b), again = sel === b.dataset.id && !inside;
-    select(again ? null : b.dataset.id);
-    if (inside) side.querySelector('h2').focus();
+    if (!inside) opener = b;
+    holding(inside ? null : b, () => select(again ? null : b.dataset.id));
+    if (inside) side.querySelector('h2').focus({preventScroll: true});
     else if (!again) keepInSight(b);
   }
 });

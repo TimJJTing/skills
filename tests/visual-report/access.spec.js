@@ -118,3 +118,21 @@ test('keeps a tapped ref above the details on a phone', async ({ page, open, tex
   await expect(details.getByRole('heading', { level: 2 })).toBeInViewport();
   await expect.poll(async () => (await ref.boundingBox()).y + 20 < (await details.boundingBox()).y).toBe(true);
 });
+
+test('does not move the page under a tapped ref on a phone', async ({ page, open, text, details }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(sample());
+  const ref = text.locator('[data-text="M1"] ul').getByRole('button').first();
+  await ref.evaluate(e => scrollBy(0, e.getBoundingClientRect().top - 100));
+  const top = async () => Math.abs((await ref.boundingBox()).y - 100);
+  const settle = () => page.evaluate(() => new Promise(done => setTimeout(done, 100)));
+  await ref.click();
+  await settle();
+  expect(await top(), 'after opening').toBeLessThan(3);
+  await item(details, 'F1').click();
+  await item(details, 'K1').click();
+  await details.getByRole('button', { name: 'Close' }).click();
+  await settle();
+  expect(await top(), 'after closing').toBeLessThan(3);
+  await expect(ref).toBeFocused();
+});
