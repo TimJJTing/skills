@@ -108,3 +108,13 @@ test('tells a screen reader what is finished, in the text too', async ({ open, t
   await expect(item(text, 'L2')).toHaveAccessibleName(/lifted/i);
   await expect(item(text, 'T1')).toHaveAccessibleName(/done/i);
 });
+
+test('keeps a tapped ref above the details on a phone', async ({ page, open, text, details }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await open(sample());
+  const ref = text.locator('[data-text="K1"] ul').getByRole('button').first();
+  await ref.evaluate(e => scrollBy(0, e.getBoundingClientRect().top - 580));
+  await ref.click();
+  await expect(details.getByRole('heading', { level: 2 })).toBeInViewport();
+  await expect.poll(async () => (await ref.boundingBox()).y + 20 < (await details.boundingBox()).y).toBe(true);
+});

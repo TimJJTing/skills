@@ -83,6 +83,29 @@ test.describe('a broken report', () => {
   });
 });
 
+test.describe('an agent that slips up', () => {
+  test('still gets the problem and goal in place when they are numbered', async ({ page, open, map, text, details }) => {
+    await open({ items: [{ id: 'P1', kind: 'P', text: 'Deployments break.' }, { id: 'G1', kind: 'G', text: 'Quiet weekends.' }], journey: [] });
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Deployments break.');
+    await expect(page.getByRole('banner')).toContainText('Quiet weekends.');
+    await item(map, 'P1').click();
+    await details.getByRole('button', { name: 'Show in the text' }).click();
+    await expect(item(text, 'P1')).toBeFocused();
+  });
+
+  test('is told about a second problem, goal or question', async ({ page, open }) => {
+    await open({ items: [{ id: 'P', kind: 'P', text: 'One.' }, { id: 'P2', kind: 'P', text: 'Two.' }], journey: [] });
+    await expect(page.getByRole('alert')).toContainText('P2 is a second Problem');
+  });
+
+  test('gets a warning and no script error when no item is usable', async ({ page, open }) => {
+    await open({ items: [{ id: 'R1', kind: 'R', text: 'Some reason.' }], journey: [] });
+    await expect(page.getByRole('alert')).toContainText('R1 has an unknown kind');
+    await open({ items: [], journey: [] });
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Thinking report');
+  });
+});
+
 test('the example in the skill makes a sound report that shows every field', async ({ page, open, text }) => {
   const guide = readFileSync(new URL('../../skills/thinking/socrates-wraps-up/references/visual-report.md', import.meta.url), 'utf8');
   const example = guide.match(/```json\n([\s\S]*?)```/)[1];

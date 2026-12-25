@@ -148,6 +148,7 @@ const faults = [], I = new Map();
 for (const raw of D.items) {
   if (!NAME[raw.kind]) faults.push(`${raw.id} has an unknown kind: ${raw.kind}.`);
   else if (I.has(raw.id)) faults.push(`${raw.id} is used for more than one item.`);
+  else if ('PGQ'.includes(raw.kind) && [...I.values()].some(x => x.kind === raw.kind)) faults.push(`${raw.id} is a second ${NAME[raw.kind]}, and there can be only one.`);
   else I.set(raw.id, {...raw, text: String(raw.text ?? '')});
 }
 const known = (ids, who) => list(ids).filter(id => I.has(id) || (faults.push(`${who} refers to ${id}, which is not in this report.`), false));
@@ -439,7 +440,7 @@ const boxIn = net => { const o = net.getBoundingClientRect(); return e => { cons
 
 function drawMap(sel, above, below) {
   mapNet.replaceChildren(heads('map'));
-  if (!plan) return;
+  if (!plan?.tracks.length) return;
   const box = boxIn(mapNet), cards = new Map([...map.querySelectorAll('.it')].map(e => [e.dataset.id, box(e)]));
   const tops = plan.tracks.map(e => box(e)), first = plan.tracks[0], tracksOf = getComputedStyle(first).gridTemplateColumns.split(' ').map(parseFloat);
   const gutterX = g => tops[0].l + tracksOf.slice(0, g * 2).reduce((s, w) => s + w, 0) + tracksOf[g * 2] / 2;
@@ -521,7 +522,7 @@ const entry = x => {
 const part = (title, ...body) => body.flat(9).some(Boolean) && [h('h3', null, title), ...body];
 const all = kinds => { const xs = items.filter(x => kinds.includes(x.kind)); return xs.length > 0 && h('ul', null, xs.map(entry)) };
 const single = (label, x) => x && h('li', {'data-text': x.id}, h('b', null, label + ': '), x.text, ' ', chip(x), refLines(x).length > 0 && h('ul', null, refLines(x)));
-const P = I.get('P'), G = I.get('G');
+const P = items.find(x => x.kind === 'P'), G = items.find(x => x.kind === 'G');
 const text = h('section', {class: 'page', 'aria-label': 'What you worked out'},
   h('h2', null, 'What you worked out'),
   D.stopped && h('p', null, shut(D.stopped)),
@@ -628,17 +629,18 @@ app.addEventListener('click', ev => {
     const inside = side.contains(b), again = sel === b.dataset.id && !inside;
     select(again ? null : b.dataset.id);
     if (inside) side.querySelector('h2').focus();
-    else if (!again) b.scrollIntoView({block: 'nearest', inline: 'nearest'});
+    else if (!again) keepInSight(b);
   }
 });
-// Keep whatever has the focus in sight. Safari doesn't scroll the journey sideways to it,
+// Keep whatever was selected or has the focus in sight. Safari doesn't scroll the journey sideways to it,
 // and on a phone the details cover the bottom of the screen.
-app.addEventListener('focusin', ev => requestAnimationFrame(() => {
-  if (line.contains(ev.target)) ev.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
-  if (!sel || side.contains(ev.target) || getComputedStyle(side).position !== 'fixed') return;
-  const over = ev.target.getBoundingClientRect().bottom + 12 - side.getBoundingClientRect().top;
+function keepInSight(e) {
+  if (line.contains(e)) e.scrollIntoView({block: 'nearest', inline: 'nearest'});
+  if (!sel || side.contains(e) || getComputedStyle(side).position !== 'fixed') return;
+  const over = e.getBoundingClientRect().bottom + 12 - side.getBoundingClientRect().top;
   if (over > 0) scrollBy(0, over);
-}));
+}
+app.addEventListener('focusin', ev => requestAnimationFrame(() => keepInSight(ev.target)));
 addEventListener('keydown', ev => { if (ev.key === 'Escape' && sel) close() });
 new ResizeObserver(() => requestAnimationFrame(show)).observe(app);
 select(null);
