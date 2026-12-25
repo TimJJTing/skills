@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE, throwaway. Question: what should the socrates-asks visual report look like?
+     Three variants on one page, switchable via ?variant=A|B|C. Sample data is made up. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PROTOTYPE: thinking report</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--card:#fff;--ink:#191919;--ink2:#666;--line:#c2c2c2;--hair:#e7e7e7;--link:#9a9a9a;
+--ok:#0a8f1e;--okT:#e6f6e8;--un:#b87900;--unT:#fff3d6;--sh:#d2622b;--shT:#fdeadf;--bad:#dc3c3d;--badT:#fce7e7;--neu:#777;--neuT:#f0f0f0;--trip:#257de0;--tripT:#e3effd}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--card:#191919;--ink:#efefef;--ink2:#a6a6a6;--line:#474747;--hair:#303030;--link:#777;
+--ok:#35bd4a;--okT:#12301a;--un:#fbb315;--unT:#3a2c0a;--sh:#f18a59;--shT:#3d2114;--bad:#eb6263;--badT:#3d1717;--neu:#999;--neuT:#2a2a2a;--trip:#519ced;--tripT:#122a45}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 24px 110px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--trip);outline-offset:2px}
+.wrap{max-width:1500px;margin:auto}
+h1{font-size:23px;line-height:1.25;margin:0 0 14px;max-width:32em;font-weight:650}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:18px;max-width:1160px}
+.facts b{display:block;font-size:12px;color:var(--ink2);font-weight:600;margin-bottom:2px}
+.bar{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:7px 13px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.step{display:flex;gap:8px;align-items:center}.step button{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:5px 11px}
+.step button:disabled{opacity:.35;cursor:default}
+.ask{color:var(--ink2)}.ask b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--ink2);margin:0 0 14px;align-items:center}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+.side{position:sticky;top:16px;background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:16px;max-height:calc(100vh - 110px);overflow:auto}
+.side h2{font-size:15px;margin:6px 0 8px;line-height:1.35}.side h3{font-size:12px;color:var(--ink2);margin:16px 0 6px;font-weight:600}
+.side p{margin:6px 0}.side ul{list-style:none;margin:0;padding:0}.side li{margin:0 0 6px}
+.lk{border:0;background:none;padding:0;text-align:left;display:flex;gap:8px;align-items:flex-start}.lk:hover .tx{text-decoration:underline}
+/* item */
+.it{position:relative;background:var(--card);border:1px solid var(--hair);border-radius:10px;padding:9px 10px;text-align:left;display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.35;transition:opacity .15s}
+.it:hover{border-color:var(--ink2)}.it.sel{outline:2px solid var(--ink);outline-offset:1px}.it.dim{opacity:.22}
+.it.chosen{border:2px solid var(--ink)}.it.wrong .tx{text-decoration:line-through;color:var(--ink2)}
+.it small{display:block;font-size:11px;color:var(--ink2);margin-top:3px}
+.it .tag{font-weight:650;color:var(--ink)}
+.gl{flex:none;width:34px;height:30px}.gl text{font:700 11px system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
+.nums{position:absolute;top:-10px;right:-6px;display:flex;gap:2px}
+.nums i{font:700 11px/20px system-ui;min-width:20px;height:20px;border-radius:10px;background:var(--trip);color:#fff;text-align:center;padding:0 5px;box-shadow:0 0 0 2px var(--card)}
+.nums i.st,.nums i.here{padding:0 8px}.nums i.here{background:var(--ink);color:var(--card)}
+/* A layers */
+.A{position:relative}.A svg.net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}.A .it{z-index:1}.A svg.lab{z-index:2}
+.band{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;padding:30px 0;border-top:1px solid var(--hair);position:relative}
+.band h2{font-size:14px;margin:0;font-weight:650}.band h2 small{display:block;font-weight:400;color:var(--ink2);font-size:12px;margin-top:2px}
+.row{display:grid;gap:34px 14px}.r0{grid-template-columns:1fr 1fr}.r1{grid-template-columns:repeat(6,1fr)}.r1 .wide{grid-column:1/-1}.r2{grid-template-columns:repeat(3,1fr);padding:0 60px;gap:60px}.r3{grid-template-columns:minmax(0,340px);padding-left:60px}.r4{grid-template-columns:repeat(5,1fr)}.r1 .it:not(.wide){flex-direction:column;gap:5px}
+.netlab{font:600 11px system-ui;fill:var(--bad);paint-order:stroke;stroke:var(--page);stroke-width:4px}
+.netlab.c{fill:var(--ink2)}
+/* B mind map */
+.B{overflow:auto;padding:14px 8px 24px}.B ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.B li{display:flex;align-items:flex-start;position:relative;padding:5px 0 5px 66px}.B>ul>li{padding-left:0}
+.B .it{width:172px;flex:none;padding:8px;gap:7px;font-size:12.5px}.B li>ul{position:relative}
+.B li>ul>li::before{content:"";position:absolute;left:14px;top:20px;width:52px;border-top:1.5px solid var(--link)}
+.B li>ul>li::after{content:"";position:absolute;left:14px;top:0;bottom:0;border-left:1.5px solid var(--link)}
+.B li>ul>li:first-child::after{top:20px}.B li>ul>li:last-child::after{bottom:auto;height:20px}.B li>ul>li:first-child:last-child::after{display:none}.B li>ul>li:only-child::after{display:none}
+.B .has::after{content:"";position:absolute;right:-15px;top:20px;width:14px;border-top:1.5px solid var(--link)}
+.B .rel{position:absolute;left:17px;top:4px;font-size:10px;color:var(--ink2);background:var(--page);padding:0 2px;z-index:1;white-space:nowrap}
+.B .rel.x{color:var(--bad);font-weight:650}.B .grp{width:78px;padding-top:4px;line-height:1.25;font-weight:650;font-size:13px;position:relative;flex:none}
+.B .again{border-style:dashed}
+/* C journey */
+.C{overflow-x:auto;padding-bottom:12px}.Cg{position:relative;display:grid;min-width:1370px}
+.C .hd{padding:0 10px 12px;font-size:12px;line-height:1.35;color:var(--ink2)}.C .hd b{color:var(--ink);display:block;font-size:13px;margin-bottom:2px}
+.C .ly{position:sticky;left:0;background:var(--page);z-index:3;font-weight:650;border-top:1px solid var(--hair);padding:12px 6px 0 0}
+.C .cell{border-top:1px solid var(--hair);padding:16px 9px;display:flex;flex-direction:column;gap:12px;justify-content:center;min-height:104px}
+.C .it{z-index:1;flex-direction:column;gap:4px;font-size:12px;padding:8px}.chips{display:flex;flex-wrap:wrap;gap:4px;z-index:1}.chips button{border:0;background:none;padding:0}.C svg.net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* page */
+.page{margin-top:34px;padding-top:22px;border-top:1px solid var(--line);max-width:78ch}.page h2{font-size:16px;margin:22px 0 6px}.page li{margin:5px 0}.page ul,.page ol{padding-left:20px;margin:0}
+.rf{border:0;background:var(--neuT);border-radius:4px;padding:0 4px;font-size:12px;font-weight:650}
+.main.full{grid-template-columns:minmax(0,1fr)}.main.full .side{position:fixed;right:20px;top:20px;width:320px;z-index:8;box-shadow:0 8px 40px #0004}.main.full .side.none{display:none}
+.sw{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#191919;color:#fff;border:1px solid #666;border-radius:99px;display:flex;align-items:center;gap:6px;padding:6px;box-shadow:0 6px 24px #0005;z-index:9;white-space:nowrap}
+.sw button{background:#3a3a3a;border:0;color:#fff;border-radius:99px;width:36px;height:32px}.sw span{padding:0 12px;min-width:200px;text-align:center}
+@media(max-width:900px){.main,.facts{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}.band{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)!important;padding:0!important}.A svg.net{display:none}}
+</style></head><body><div class="wrap" id="app"></div>
+<script type="application/json" id="data">
+{
+ "start": "We need a bigger flat. The kids never sleep through and we are all exhausted.",
+ "next": "Swap the bedrooms from Monday 4 to Friday 8 January, and write down when everyone wakes.",
+ "chosen": "M1",
+ "because": "it uses the quiet room we already have, costs nothing and can be undone in an hour",
+ "items": [
+  {
+   "id": "P",
+   "kind": "P",
+   "text": "The kids wake at 6 every weekday, and nobody in the family gets enough sleep."
+  },
+  {
+   "id": "G",
+   "kind": "G",
+   "text": "Everyone sleeps until 7 on weekdays."
+  },
+  {
+   "id": "Q",
+   "kind": "Q",
+   "text": "Find a way for the kids to sleep past the 6 o'clock noise, such that everyone sleeps until 7, given a quiet back bedroom, within 400 euros and the landlord's rules.",
+   "rests": [
+    "K1",
+    "F3",
+    "C1",
+    "C2",
+    "L1",
+    "L2",
+    "L3"
+   ]
+  },
+  {
+   "id": "C1",
+   "kind": "C",
+   "text": "Both kids sleep until 7 on at least four weekdays out of five.",
+   "rests": [
+    "F1"
+   ]
+  },
+  {
+   "id": "C2",
+   "kind": "C",
+   "text": "Both parents sleep until 7 on those days too."
+  },
+  {
+   "id": "L3",
+   "kind": "L",
+   "mark": "chosen",
+   "text": "The kids keep sharing one bedroom."
+  },
+  {
+   "id": "O1",
+   "kind": "O",
+   "text": "Does the landlord's window rule also cover a seal that can be removed?",
+   "checks": [
+    "L2"
+   ]
+  },
+  {
+   "id": "L2",
+   "kind": "L",
+   "mark": "inherited",
+   "text": "We may not change anything on the windows.",
+   "by": "the landlord"
+  },
+  {
+   "id": "L1",
+   "kind": "L",
+   "mark": "real",
+   "text": "We can spend at most 400 euros on this.",
+   "rests": [
+    "F4"
+   ]
+  },
+  {
+   "id": "M1",
+   "kind": "M",
+   "text": "Swap the bedrooms, so the kids sleep at the back.",
+   "rests": [
+    "K1",
+    "F3",
+    "A2",
+    "A3"
+   ]
+  },
+  {
+   "id": "M2",
+   "kind": "M",
+   "text": "Seal the front windows and hang heavy curtains.",
+   "rests": [
+    "K1"
+   ],
+   "ruledOutBy": [
+    "L2"
+   ]
+  },
+  {
+   "id": "M3",
+   "kind": "M",
+   "text": "Move to a bigger flat.",
+   "rests": [
+    "A1"
+   ],
+   "fails": [
+    "L1"
+   ]
+  },
+  {
+   "id": "K1",
+   "kind": "K",
+   "text": "The kids wake at 6 because the street sweeper passes their window at 6.",
+   "rests": [
+    "F1",
+    "F2"
+   ],
+   "stops": "the sweeper's route or time changes"
+  },
+  {
+   "id": "F1",
+   "kind": "F",
+   "text": "The kids woke at about 6 on 9 of the last 10 weekdays.",
+   "ev": "sleep diary, two weeks"
+  },
+  {
+   "id": "F2",
+   "kind": "F",
+   "text": "The street sweeper passes the front of the house at 6 on weekdays.",
+   "ev": "watched it for a week, and read the city timetable"
+  },
+  {
+   "id": "F3",
+   "kind": "F",
+   "text": "The back bedroom is quiet at 6.",
+   "ev": "slept there on three weekdays"
+  },
+  {
+   "id": "A2",
+   "kind": "A",
+   "text": "The kids will settle in the smaller back room.",
+   "check": "the small test"
+  },
+  {
+   "id": "A3",
+   "kind": "A",
+   "text": "The parents can sleep through the sweeper at the front.",
+   "check": "one parent sleeps there on a weekday"
+  },
+  {
+   "id": "F4",
+   "kind": "F",
+   "text": "We have 400 euros left this month.",
+   "ev": "bank statement"
+  },
+  {
+   "id": "F5",
+   "kind": "F",
+   "text": "The kids slept until 7:30 all week in their grandparents' smaller flat.",
+   "ev": "both parents were there",
+   "disproves": [
+    "A1"
+   ]
+  },
+  {
+   "id": "A1",
+   "kind": "A",
+   "wrong": true,
+   "text": "The kids wake because the flat is too small."
+  },
+  {
+   "id": "T1",
+   "kind": "T",
+   "text": "Swap bedrooms for five nights, at no cost. Go ahead if the kids sleep until 7 on four days.",
+   "checks": [
+    "A2"
+   ]
+  }
+ ],
+ "journey": [
+  {
+   "ask": "In your own words, what is the problem?",
+   "dir": "start",
+   "from": [],
+   "to": [
+    "M3",
+    "P"
+   ]
+  },
+  {
+   "ask": "What would a bigger flat give you?",
+   "dir": "climb",
+   "from": [
+    "M3"
+   ],
+   "to": [
+    "G"
+   ]
+  },
+  {
+   "ask": "What do you hold to be true about why they wake?",
+   "dir": "dive",
+   "from": [
+    "G"
+   ],
+   "to": [
+    "A1",
+    "F1",
+    "F2",
+    "F3"
+   ]
+  },
+  {
+   "ask": "How do you know the flat is too small?",
+   "dir": "across",
+   "from": [
+    "A1"
+   ],
+   "to": [
+    "F5"
+   ]
+  },
+  {
+   "ask": "Why do they wake at 6, and how do you know?",
+   "dir": "climb",
+   "from": [
+    "F5"
+   ],
+   "to": [
+    "K1"
+   ]
+  },
+  {
+   "ask": "What must a good answer do, and what rules some out?",
+   "dir": "climb",
+   "from": [
+    "K1"
+   ],
+   "to": [
+    "Q",
+    "C1",
+    "C2",
+    "L1",
+    "L2",
+    "L3",
+    "F4"
+   ]
+  },
+  {
+   "ask": "Which ways to do that can you see?",
+   "dir": "dive",
+   "from": [
+    "Q"
+   ],
+   "to": [
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "ask": "What makes the swap work, and is that true for you?",
+   "dir": "dive",
+   "from": [
+    "M1"
+   ],
+   "to": [
+    "A2",
+    "A3"
+   ]
+  },
+  {
+   "ask": "What is the cheapest way to find out?",
+   "dir": "across",
+   "from": [
+    "A2"
+   ],
+   "to": [
+    "T1"
+   ]
+  }
+ ]
+}
+</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent),I=Object.fromEntries(D.items.map(x=>[x.id,x])),J=D.journey;
+const NAME={P:'Problem',G:'Goal',Q:'Question',C:'Condition',L:'Limit',M:'Method',K:'Knowledge',F:'Fact',A:'Assumption',T:'Small test',O:'Still open'};
+const LAY=[['Want','what you are after','PG'],['Question','what an answer must do','QCLO'],['Answer','ways to get there','M'],['Knowledge','facts you can explain','K'],['Ground','what you hold to be true','FAT']];
+const layer=x=>LAY.findIndex(l=>l[2].includes(x.kind));
+const ST={ok:['✓','Checked'],un:['?','Unchecked'],sh:['◐','Rests on something unchecked'],bad:['✕','Wrong, or rests on something wrong'],neu:['','Your own words']};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function status(id){const x=I[id];if(x.wrong)return'bad';
+ const s=(x.rests||[]).map(status);if(s.includes('bad'))return'bad';
+ if(x.kind=='A'||x.mark=='inherited')return'un';if(s.includes('un')||s.includes('sh'))return'sh';
+ return 'FKM'.includes(x.kind)||x.mark=='real'?'ok':'neu'}
+const up=(id,a=new Set)=>{D.items.forEach(x=>{if((x.rests||[]).includes(id)&&!a.has(x.id)){a.add(x.id);up(x.id,a)}});return a};
+const down=(id,a=new Set)=>{(I[id].rests||[]).forEach(r=>{if(!a.has(r)){a.add(r);down(r,a)}});return a};
+const SH={F:'<rect x="3" y="4" width="28" height="22"/>',A:'<ellipse cx="17" cy="15" rx="15" ry="12"/>',K:'<path d="M9 3H25L32 15L25 27H9L2 15Z"/>',
+L:'<path d="M10 3H24L31 10V20L24 27H10L3 20V10Z"/>',C:'<path d="M17 1L33 15L17 29L1 15Z"/>',M:'<path d="M2 4H23L32 15L23 26H2Z"/>',
+T:'<path d="M5 26L10 4H24L29 26Z"/>',O:'<path d="M3 4H31V21H20L15 28V21H3Z"/>',P:'<rect x="3" y="4" width="28" height="22" rx="11"/>',G:'<path d="M4 3H31L25 14L31 25H4Z"/>',Q:'<rect x="3" y="4" width="28" height="22" rx="7"/>'};
+const glyph=(k,s,t)=>`<svg class="gl" viewBox="0 0 34 30" aria-hidden="true"><g fill="var(--${s}T)" stroke="var(--${s})" stroke-width="2" ${s=='un'?'stroke-dasharray="4 2.5"':''}>${SH[k]}</g><text x="${k=='M'?15:k=='G'?14:17}" y="${k=='O'?17:19}">${t}</text></svg>`;
+let variant=new URLSearchParams(location.search).get('variant')||'A',view=new URLSearchParams(location.search).get('view')||'stand',at=J.length-1,sel=new URLSearchParams(location.search).get('sel');
+if(!'ABC'.includes(variant))variant='A';
+const reached=()=>new Set(J.slice(0,at+1).flatMap(m=>m.to));
+const nums=id=>{const o=[];J.slice(0,at+1).forEach((m,i)=>{if(m.to.includes(id))o.push(i?`<i>${i}</i>`:'<i class="st">Start</i>')});if(J[at].to[0]==id)o.push('<i class="here">You are here</i>');return o.join('')};
+function lit(){if(sel)return new Set([sel,...up(sel),...down(sel),...(I[sel].checks||[]),...(I[sel].fails||[]),...(I[sel].ruledOutBy||[]),...(I[sel].disproves||[]),...D.items.filter(x=>['checks','fails','ruledOutBy','disproves'].some(k=>(x[k]||[]).includes(sel))).map(x=>x.id)]);
+ return view=='trip'&&variant!='C'?reached():null}
+function item(id,cls=''){const x=I[id],s=status(id),L=lit(),tag=id==D.chosen?'Your choice':x.ruledOutBy?'Ruled out by '+x.ruledOutBy:x.fails?'Fails '+x.fails:x.mark?x.mark[0].toUpperCase()+x.mark.slice(1)+' limit':'';
+ return `<button class="it ${cls} ${sel==id?'sel':''} ${L&&!L.has(id)?'dim':''} ${id==D.chosen?'chosen':''} ${x.wrong?'wrong':''}" data-id="${id}">${glyph(x.kind,s,id)}<span><span class="tx">${esc(x.text)}</span><small>${tag?`<span class="tag">${tag}</span>${s!='neu'?' · ':''}`:''}${s!='neu'?(x.kind=='M'&&s=='ok'?'✓ Rests on checked items':ST[s][0]+' '+ST[s][1]):tag?'':NAME[x.kind]}</small></span>${view=='trip'||variant=='C'?`<span class="nums">${nums(id)}</span>`:''}</button>`}
+const V={A:['Layer map',()=>`<div class="A">${LAY.map((l,i)=>`<section class="band"><h2>${l[0]}<small>${l[1]}</small></h2><div class="row r${i}">${D.items.filter(x=>layer(x)==i).map(x=>item(x.id,x.kind=='Q'?'wide':'PG'.includes(x.kind)||x.kind=='K'?'mid':'')).join('')}</div></section>`).join('')}<svg class="net"></svg><svg class="net lab"></svg></div>`],
+B:['Mind map',()=>{const seen=new Set;const node=(id,rel='',x='')=>{const again=seen.has(id);seen.add(id);const n=I[id];const kids=again?[]:[...(n.rests||[]).filter(r=>n.kind!='Q').map(r=>[r,'rests on']),...(n.ruledOutBy||[]).map(r=>[r,'ruled out','x']),...(n.fails||[]).map(r=>[r,'fails','x']),...D.items.filter(o=>(o.checks||[]).includes(id)).map(o=>[o.id,'checked by']),...D.items.filter(o=>(o.disproves||[]).includes(id)).map(o=>[o.id,'wrong, see','x'])];
+ return `<li>${rel?`<span class="rel ${x}">${rel}</span>`:''}${item(id,(again?'again ':'')+(kids.length?'has':''))}${kids.length?`<ul>${kids.map(k=>node(...k)).join('')}</ul>`:''}</li>`};
+ const grp=(t,ids)=>`<li><span class="grp has">${t}</span><ul>${ids.map(i=>node(i)).join('')}</ul></li>`;
+ return `<div class="B"><ul><li>${item('G','has')}<ul><li>${item('Q','has')}<ul>${grp('Ways to answer it',D.items.filter(x=>x.kind=='M').map(x=>x.id))}${grp('What it must do',D.items.filter(x=>x.kind=='C').map(x=>x.id))}${grp('What limits it',D.items.filter(x=>x.kind=='L').map(x=>x.id))}</ul></li></ul></li></ul></div>`}],
+C:['Journey line',()=>{let h=`<div class="hd"></div>`+J.map((m,i)=>`<div class="hd"><b>${i?i+'. '+{climb:'↑ Climb',dive:'↓ Dive',across:'→ Across'}[m.dir]:'Start'}</b>${i?esc(m.ask):'“'+esc(D.start)+'”'}</div>`).join('');
+ LAY.forEach((l,r)=>{h+=`<div class="ly">${l[0]}</div>`+J.map(m=>`<div class="cell">${((ids)=>ids.filter(i=>i==m.to[0]||m==J[0]).map(i=>item(i)).join('')+(ids.filter(i=>i!=m.to[0]&&m!=J[0]).length?`<div class="chips">${ids.filter(i=>i!=m.to[0]&&m!=J[0]).map(i=>`<button data-id="${i}" title="${esc(I[i].text)}" aria-label="${i}: ${esc(I[i].text)}">${glyph(I[i].kind,status(i),i)}</button>`).join('')}</div>`:''))(m.to.filter(id=>layer(I[id])==r))}</div>`).join('')});
+ return `<div class="C"><div class="Cg" style="grid-template-columns:82px repeat(${J.length},minmax(0,1fr))">${h}<svg class="net"></svg></div></div>`}]};
+const lk=id=>`<li><button class="lk" data-id="${id}">${glyph(I[id].kind,status(id),id)}<span class="tx">${esc(I[id].text)}</span></button></li>`;
+function side(){if(!sel){const all=[...down(D.chosen)],un=all.filter(i=>status(i)=='un');
+ return `<h3 style="margin-top:0">What your choice stands on</h3><p>${all.length-un.length} checked and ${un.length} unchecked items.</p><h3>Not checked yet</h3><ul>${un.map(lk).join('')}</ul><h3>Next step</h3><p>${esc(D.next)}</p><p style="color:var(--ink2);margin-top:18px">Select any item to see what it stands on, and what falls if it is wrong.</p>`}
+ const x=I[sel],s=status(sel),u=[...up(sel)],d=x.rests||[],sec=(t,a)=>a&&a.length?`<h3>${t}</h3><ul>${a.map(lk).join('')}</ul>`:'';
+ return `<button class="rf" data-clear>Close</button><h2>${esc(x.text)}</h2><p>${NAME[x.kind]} ${x.id}. ${s!='neu'?ST[s].join(' ')+'.':''}</p>${x.ev?`<p>Evidence: ${esc(x.ev)}.</p>`:''}${x.by?`<p>Set by ${esc(x.by)}.</p>`:''}${x.check?`<p>To check: ${esc(x.check)}.</p>`:''}${x.stops?`<p>Stops holding if ${esc(x.stops)}.</p>`:''}
+ ${sec('Rests on',d)}${sec('If this is wrong, these fall too',u)}${sec('Checks',x.checks)}${sec('Shows this is wrong',x.disproves)}${sec('Ruled out by',x.ruledOutBy)}${sec('Fails',x.fails)}`}
+const ref=id=>`${esc(I[id].text.replace(/\.$/,''))} <button class="rf" data-id="${id}">${id}</button>`;
+function page(){const k=(t,f,g)=>`<h2>${t}</h2><ul>${D.items.filter(x=>x.kind==f).map(x=>`<li>${ref(x.id)}${g(x)}</li>`).join('')}</ul>`,rs=x=>x.rests?`<ul>${x.rests.map(r=>`<li>${I[r].kind=='A'?'Assumes':'Rests on'}: ${ref(r)}</li>`).join('')}</ul>`:'';
+ return `<section class="page"><h2 style="font-size:19px;margin-top:0">The full text</h2>${k('Facts','F',x=>'. Evidence: '+esc(x.ev))}${k('Knowledge','K',x=>'. Stops holding if: '+esc(x.stops)+rs(x))}${k('Assumptions','A',x=>x.wrong?'. Crossed out.':'. To check: '+esc(x.check))}${k('Limits','L',x=>` (${x.mark})`+rs(x))}${k('Methods','M',rs)}
+ <h2>Choice</h2><p>${ref(D.chosen)}, because ${esc(D.because)}.</p><h2>Journey</h2><p>Started with: “${esc(D.start)}”</p><ol>${J.slice(1).map(m=>`<li>${m.dir[0].toUpperCase()+m.dir.slice(1)}: ${esc(m.ask)} Reached: ${m.to.map(ref).join('; ')}</li>`).join('')}</ol></section>`}
+function legend(){const c=Object.entries(ST).filter(e=>e[0]!='neu').map(([k,v])=>`<span><svg width="16" height="16"><rect x="2" y="2" width="12" height="12" rx="3" fill="var(--${k}T)" stroke="var(--${k})" stroke-width="2" ${k=='un'?'stroke-dasharray="3 2"':''}/></svg>${v[0]} ${v[1]}</span>`).join('');
+ return `<div class="legend">${c}</div><div class="legend">${['F','A','K','L','C','M','T','O'].map(k=>`<span>${glyph(k,'neu',k)}${NAME[k]}</span>`).join('')}</div>`}
+function render(){const trip=view=='trip'&&variant!='C',m=J[at];
+ document.getElementById('app').innerHTML=`<h1>${esc(I.P.text)}</h1><div class="facts"><div><b>Goal</b>${esc(I.G.text)}</div><div><b>Your choice</b>${esc(I[D.chosen].text)}</div><div><b>Next step</b>${esc(D.next)}</div></div>
+ <div class="bar">${variant!='C'?`<div class="seg"><button data-view="stand" aria-pressed="${!trip}">What it stands on</button><button data-view="trip" aria-pressed="${trip}">How you got here</button></div>`:''}
+ ${trip?`<div class="step"><button data-go="-1" ${at?'':'disabled'} aria-label="Previous move">←</button><span>${at?`Move ${at} of ${J.length-1}`:'Start'}</span><button data-go="1" ${at<J.length-1?'':'disabled'} aria-label="Next move">→</button></div><div class="ask">${at?`<b>${{climb:'↑ Climb',dive:'↓ Dive',across:'→ Across'}[m.dir]}</b> ${esc(m.ask)}`:`“${esc(D.start)}”`}</div>`:''}</div>
+ ${legend()}<div class="main ${variant!='A'?'full':''}"><div>${V[variant][1]()}</div><aside class="side ${sel?'':'none'}" aria-live="polite">${side()}</aside></div>${page()}
+ <div class="sw"><button data-var="-1" aria-label="Previous variant">←</button><span>${variant}: ${V[variant][0]} (prototype)</span><button data-var="1" aria-label="Next variant">→</button></div>`;
+ draw()}
+function draw(){const net=document.querySelector('svg.net');if(!net)return;const b=net.getBoundingClientRect(),
+ box=(id,i=0)=>{const e=net.parentNode.querySelectorAll(`[data-id="${id}"]`)[i];if(!e)return;const r=e.getBoundingClientRect();return{x:r.left-b.left,y:r.top-b.top,w:r.width,h:r.height,cx:r.left-b.left+r.width/2,cy:r.top-b.top+r.height/2}};
+ let lab='',s='<defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" fill="var(--trip)"/></marker></defs>';
+ const path=(a,c)=>{if(Math.abs(a.cy-c.cy)<70){const l=a.cx<c.cx?a:c,r=l==a?c:a;if(r.x-(l.x+l.w)<40){const d=`M${l.x+l.w} ${l.cy}L${r.x} ${r.cy}`;return a==l?[d,(l.x+l.w+r.x)/2,l.cy]:[`M${r.x} ${r.cy}L${l.x+l.w} ${l.cy}`,(l.x+l.w+r.x)/2,l.cy]}
+   const y=Math.min(a.y,c.y);return[`M${a.cx} ${a.y}C${a.cx} ${y-26},${c.cx} ${y-26},${c.cx} ${c.y}`,(a.cx+c.cx)/2,y-18]}
+  const dn=c.cy>a.cy,y1=dn?a.y+a.h:a.y,y2=dn?c.y:c.y+c.h,k=(y2-y1)/2;return[`M${a.cx} ${y1}C${a.cx} ${y1+k},${c.cx} ${y2-k},${c.cx} ${y2}`,(a.cx+c.cx)/2,(y1+y2)/2]};
+ if(variant=='A'){const trip=view=='trip',L=lit(),core=new Set([D.chosen,...down(D.chosen)]);
+  D.items.forEach(x=>[['rests',''],['checks','checks'],['ruledOutBy','ruled out by'],['fails','fails'],['disproves','shows it is wrong']].forEach(([k,t])=>(x[k]||[]).forEach(r=>{
+   if(x.kind=='Q'&&sel!=x.id&&sel!=r)return;const[a,c]=[box(x.id),box(r)],on=sel?L.has(x.id)&&L.has(r):core.has(x.id)&&core.has(r),[d,mx,my]=path(a,c),bad=k!='rests'&&k!='checks';
+   if(trip&&!sel){s+=`<path d="${d}" fill="none" stroke="var(--hair)" stroke-width="1"/>`;return}
+   if(sel&&!on)return;
+   s+=`<path d="${d}" fill="none" stroke="var(--${bad?'bad':on&&k=='rests'?'ink':'link'})" stroke-width="${on?2:1.3}" ${k=='checks'?'stroke-dasharray="2 4"':k=='ruledOutBy'?'stroke-dasharray="8 4"':''}/>`;
+   if(t&&(sel||k=='ruledOutBy'||k=='fails'))lab+=`<text class="netlab ${bad?'':'c'}" x="${bad&&k!='disproves'?a.cx+(k=='fails'?28:46):mx}" y="${bad&&k!='disproves'?a.y-14:my+4}" text-anchor="middle">${t}</text>`})));
+  if(trip&&!sel)J.slice(1,at+1).forEach((m,i)=>{const[d]=path(box(m.from[0]),box(m.to[0]));s+=`<path d="${d}" fill="none" stroke="var(--trip)" stroke-width="${i+1==at?4:2.5}" marker-end="url(#ar)"/>`})}
+ if(variant=='C'){J.slice(1).forEach(m=>{const a=box(m.from[0]),c=box(m.to[0]);const x1=a.x+a.w,x2=c.x,k=Math.max(30,(x2-x1)/2);s+=`<path d="M${x1} ${a.cy}C${x1+k} ${a.cy},${x2-k} ${c.cy},${x2} ${c.cy}" fill="none" stroke="var(--trip)" stroke-width="3" marker-end="url(#ar)"/>`})}
+ net.innerHTML=s;const lb=document.querySelector("svg.lab");if(lb)lb.innerHTML=lab}
+function flip(n){const k='ABC';variant=k[(k.indexOf(variant)+n+3)%3];sel=null;const u=new URL(location);u.searchParams.set('variant',variant);try{history.replaceState(0,'',u)}catch(e){}render()}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.id)sel=sel==d.id?null:d.id;else if('clear'in d)sel=null;else if(d.view){view=d.view;sel=null}else if(d.go){at+=+d.go;sel=null}else if(d.var)return flip(+d.var);else return;
+ const sc=document.querySelector('.C,.B'),l=sc?sc.scrollLeft:0;render();const n=document.querySelector('.C,.B');if(n)n.scrollLeft=l});
+document.addEventListener('keydown',e=>{if(e.key=='ArrowLeft')flip(-1);if(e.key=='ArrowRight')flip(1);if(e.key=='Escape'){sel=null;render()}});
+addEventListener('resize',draw);render();
+</script></body></html>
