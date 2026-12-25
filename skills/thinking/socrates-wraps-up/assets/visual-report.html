@@ -614,19 +614,20 @@ function select(id) {
 }
 // Opening and closing the details changes the layout around them, so hold still what the person selected.
 // The opener is the control that the person last left for the details, and closing them goes back to it.
-let opener = null;
+// An item opened from the overview has no opener, because the details replace the overview. `listed` is its ID there.
+let opener = null, listed = null;
 function holding(e, change) {
   const top = e?.getClientRects().length ? e.getBoundingClientRect().top : null;
   change();
   if (top != null && e.getClientRects().length) scrollBy(0, e.getBoundingClientRect().top - top);
 }
 function close() {
-  const was = sel, inside = side.contains(document.activeElement);
-  const shown = opener?.getClientRects().length > 0, y = shown ? opener.getBoundingClientRect().top : -1;
+  const was = sel, inside = side.contains(document.activeElement), shown = e => e?.getClientRects().length > 0;
+  const y = shown(opener) ? opener.getBoundingClientRect().top : -1;
   // If the person has scrolled on, hold still what they are reading now.
   holding(y >= 0 && y < innerHeight ? opener : document.elementFromPoint(innerWidth / 3, 80), () => select(null));
-  const back = shown && opener.dataset.id === was ? opener : cardOf(was);
-  if (!was || !inside || !back) return;
+  if (!was || !inside) return;
+  const back = [opener, side.querySelector(`[data-id="${CSS.escape(listed ?? was)}"]`), cardOf(was), views[view]].find(shown);
   // Safari would scroll even to a control that is in sight.
   const r = back.getBoundingClientRect();
   back.focus({preventScroll: r.top >= 0 && r.bottom <= innerHeight});
@@ -634,10 +635,11 @@ function close() {
 const DO = {
   close,
   map() { view = 'map'; show(); goTo(cardOf(sel)) },
-  text() { const t = text.querySelector(`[data-text="${CSS.escape(sel)}"]`); goTo(t.querySelector('button'), t) }};
-function goTo(control, whole = control) {
-  opener = control;
-  whole.scrollIntoView({block: 'center'});
+  text() { goTo(text.querySelector(`[data-text="${CSS.escape(sel)}"] button`)) }};
+// Put the start of the item near the top, where the details never cover it and a tall item still fits.
+function goTo(control) {
+  opener = control; listed = null;
+  scrollBy(0, control.getBoundingClientRect().top - innerHeight * .2);
   control.focus({preventScroll: true});
 }
 app.addEventListener('click', ev => {
@@ -647,7 +649,8 @@ app.addEventListener('click', ev => {
   else if (b.dataset.do) DO[b.dataset.do]();
   else if (b.dataset.id) {
     const inside = side.contains(b), again = sel === b.dataset.id && !inside;
-    if (!inside) opener = b;
+    if (!inside) { opener = b; listed = null }
+    else if (!sel) { opener = null; listed = b.dataset.id }
     holding(inside ? null : b, () => select(again ? null : b.dataset.id));
     if (inside) side.querySelector('h2').focus({preventScroll: true});
     else if (!again) keepInSight(b);

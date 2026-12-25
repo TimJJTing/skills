@@ -159,7 +159,7 @@ test.describe('selecting an item', () => {
     await expect(details.getByRole('heading', { name: /The kids woke at about 6/ })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(item(map, 'F1')).toHaveAttribute('aria-pressed', 'false');
-    await expect(item(map, 'F1')).toBeFocused();
+    await expect(item(map, 'K1')).toBeFocused();
   });
 
   test('gives a screen reader the kind, full statement and state', async ({ open, map }) => {

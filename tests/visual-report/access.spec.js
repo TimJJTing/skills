@@ -137,27 +137,54 @@ test('does not move the page under a tapped ref on a phone', async ({ page, open
   await expect(ref).toBeFocused();
 });
 
-// Every way in, across and out of the details must leave the focus on something the person can see.
+// Every way in, across and out of the details must go back to where the person opened them, in sight and unmoved.
 for (const [size, viewport] of [['phone', { width: 390, height: 844 }], ['desktop', { width: 1440, height: 900 }]]) {
-  for (const from of ['map', 'text', 'journey']) for (const via of [null, 'Show on the map', 'Show in the text', 'scrolling away']) for (const out of ['Escape', 'Close']) {
-    test(`closing the details keeps the focus in sight: ${size}, ${from}, ${via || 'straight back'}, ${out}`, async ({ page, open, map, line, text, details }) => {
+  for (const from of ['map', 'text', 'journey', 'overview'])
+  for (const via of ['straight back', 'another item', 'Show on the map', 'Show in the text', 'the other view', 'scrolling away'])
+  for (const out of ['Escape', 'Close']) {
+    test(`closing the details keeps the focus in sight: ${size}, ${from}, ${via}, ${out}`, async ({ page, open, map, line, text, details }) => {
       await page.setViewportSize(viewport);
       await open(sample());
-      if (from === 'journey') await showLine(page);
-      const start = from === 'text' ? text.locator('[data-text="M1"] ul').getByRole('button').first() : item(from === 'map' ? map : line, 'K1');
-      await start.click();
       const settle = () => page.evaluate(() => new Promise(done => setTimeout(done, 60)));
-      if (via === 'scrolling away') await page.evaluate(() => scrollBy(0, 900));
-      else if (via) await details.getByRole('button', { name: via }).click();
+      const close = () => out === 'Close' ? details.getByRole('button', { name: 'Close' }).click() : page.keyboard.press('Escape');
+      // An earlier selection, which must leave no trace.
+      await text.locator('[data-text="T1"] ul').getByRole('button').first().click();
+      await details.getByRole('button', { name: 'Close' }).click();
+      if (from === 'journey') await showLine(page);
+      const start = { map: item(map, 'A2'), text: text.locator('[data-text="M1"] ul').getByRole('button').nth(2), journey: item(line, 'A2'), overview: item(details, 'A2') }[from];
+      await start.click();
       await settle();
+      const place = async e => from === 'overview' && e === start ? -await page.evaluate(() => scrollY) : (await e.boundingBox()).y;
       const focused = page.locator(':focus');
-      const before = via !== 'scrolling away' && await focused.boundingBox();
-      if (out === 'Close') await details.getByRole('button', { name: 'Close' }).click();
-      else await page.keyboard.press('Escape');
+      let mark = start;
+      if (via === 'another item') await item(details, 'M1').click();
+      else if (via === 'the other view') await page.getByRole('button', { name: from === 'journey' ? 'What it stands on' : 'How you got here' }).click();
+      else if (via === 'scrolling away') await page.evaluate(() => scrollBy(0, 900));
+      else if (via !== 'straight back') { await details.getByRole('button', { name: via }).click(); mark = focused; }
+      await settle();
+      const hold = ['the other view', 'scrolling away'].includes(via) ? null : await place(mark);
+      await close();
       await settle();
       if (via === 'scrolling away' && out === 'Escape') return;
       await expect(focused).toBeInViewport({ ratio: 0.9 });
-      if (before) expect(Math.abs((await focused.boundingBox()).y - before.y), 'moved').toBeLessThan(3);
+      if (hold != null) expect(Math.abs(await place(mark) - hold), 'moved').toBeLessThan(3);
+      if (mark === start && hold != null) await expect(start).toBeFocused();
     });
   }
 }
+
+test('shows the start of a tall entry on a phone', async ({ page, open, map, text, details }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await open(large());
+  for (const id of ['Q', 'M2', 'T1']) {
+    await item(map, id).click();
+    await details.getByRole('button', { name: 'Show in the text' }).click();
+    const start = text.locator(`[data-text="${id}"]`).getByRole('button').first();
+    await expect(start).toBeFocused();
+    await expect(start).toBeInViewport({ ratio: 1 });
+    expect((await start.boundingBox()).y).toBeLessThan((await details.boundingBox()).y - 100);
+    await details.getByRole('button', { name: 'Show on the map' }).click();
+    await expect(item(map, id)).toBeInViewport();
+    await details.getByRole('button', { name: 'Close', exact: true }).click();
+  }
+});
