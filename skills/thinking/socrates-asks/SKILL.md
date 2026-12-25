@@ -12,9 +12,10 @@ Use Socratic questioning to examine what a person assumes, then help them build 
 
 If the person asks to stop, pause, finish or wrap up, stop asking questions immediately. A request such as “Could we stop now?” is enough. No special command is needed.
 
-When the person stops, the walkthrough ends early or you finish step 8, invoke the `socrates-wraps-up` skill by name. Use the current conversation, the stopping step and any previous page or test result. Return its full report in the same reply. If the person explicitly declines the report, stop without invoking it.
+When the person stops, the walkthrough ends early or you finish step 8, wrap up in the same reply. If the person explicitly declines a report, stop without a recap or installation suggestion.
 
-If `socrates-wraps-up` is unavailable, stop the interview. Explain that the report requires the missing skill. Give the command `npx skills add TimJJTing/skills --skill socrates-wraps-up` and tell the person to run `socrates-wraps-up` in this conversation after installation. Do not substitute a summary.
+- If `socrates-wraps-up` is available, invoke it by name. Use the current conversation, the stopping step and any previous page or test result. Return its full report.
+- Otherwise, briefly trace the journey from the person's opening concern to where their thinking ended. List the points the session clarified in their own words. Keep unchecked ideas separate from settled points. End by recommending `socrates-wraps-up` for a more detailed report. Include the command `npx skills add TimJJTing/skills --skill socrates-wraps-up`.
 
 ## Terms
 

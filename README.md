@@ -25,13 +25,19 @@ You must have [Node.js](https://nodejs.org) 22.20 or a later version on your com
 
 ### Install the Socrates pair
 
-Install both skills for the interview and its report.
+`socrates-asks` works on its own. It summarizes how your thinking changed and lists what became clear.
+
+Install both skills for a more detailed report.
 
 ```bash
 npx skills add TimJJTing/skills --skill socrates-asks socrates-wraps-up
 ```
 
-If you already have `socrates-asks`, run this command to add the reporting skill. The installer does not select it automatically.
+If you already have `socrates-asks`, add the reporting skill with this command.
+
+```bash
+npx skills add TimJJTing/skills --skill socrates-wraps-up
+```
 
 ### Update the skills
 
@@ -68,16 +74,16 @@ These skills help you to think about a problem, make a plan, and make a decision
 
 Use `socrates-asks` for a difficult problem or a decision that is difficult to change. It takes more time. Use one of the other skills when you need only that type of help.
 
-Only you can start `socrates-asks`. Your agent calls `socrates-wraps-up` when the interview ends. You can also request the report directly.
+Only you can start `socrates-asks`. If you install `socrates-wraps-up`, your agent calls it when the interview ends. You can also request the report directly.
 
 | Task | Claude Code and Antigravity CLI | Codex |
 | --- | --- | --- |
 | Start the interview | `/socrates-asks` | `$socrates-asks` |
 | End the interview and get the full report | `/socrates-wraps-up` | `$socrates-wraps-up` |
 
-Say “Could we stop now?” during the interview to get the full report without another question.
+Say “Could we stop now?” to end the interview and get your recap or full report.
 
-These skills ask you questions, and you make the decisions. `socrates-asks` starts with Socratic questioning, which examines what you think and why. Then it helps you to build and test a method. At the end, it gives you a page that shows what each item rests on and how you got there. The [glossary](skills/thinking/GLOSSARY.md) gives the meaning of the special words.
+These skills ask you questions, and you make the decisions. `socrates-asks` starts with Socratic questioning, which examines what you think and why. Then it helps you to build and test a method. The optional full report shows what each item rests on and how you got there. The [glossary](skills/thinking/GLOSSARY.md) gives the meaning of the special words.
 
 ## License
 

@@ -82,7 +82,7 @@ The skills repeat other rules too, sometimes in different words, such as how to 
 
 ## Skills that call another skill
 
-Keep skills independent except for the Socrates pair. Only the person starts `socrates-asks`. It calls `socrates-wraps-up` by name when the interview ends. Keep the report format, checks and rules for saved pages in `socrates-wraps-up`. Keep its list of steps in sync with the interview headings.
+Keep each skill useful on its own. Only the person starts `socrates-asks`. When the interview ends, it calls `socrates-wraps-up` by name if available. Otherwise, it recaps the journey and lists what became clear before recommending the optional reporting skill. Keep the report format, checks and rules for saved pages in `socrates-wraps-up`. Keep its list of steps in sync with the interview headings.
 
 The installer lets people select either skill alone. Document the paired install in `README.md`. Check that the agent can invoke `socrates-wraps-up` and that a person can still start it directly. Test a natural-language stop, a completed interview and an installation missing the reporting skill.
 
