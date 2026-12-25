@@ -1,0 +1,43 @@
+{
+  "start": "We need a bigger flat. The kids never sleep through and we are all exhausted.",
+  "next": "Swap the bedrooms from Monday 4 to Friday 8 January, and write down when everyone wakes.",
+  "chosen": "M1",
+  "because": "it uses the quiet room we already have, costs nothing and can be undone in an hour",
+  "others": { "text": "The kids want to stay in the same room.", "rests": ["F6"] },
+  "items": [
+    { "id": "P", "kind": "P", "text": "The kids wake at 6 every weekday, and nobody in the family gets enough sleep." },
+    { "id": "G", "kind": "G", "text": "Everyone sleeps until 7 on weekdays." },
+    { "id": "Q", "kind": "Q", "text": "Find a way for the kids to sleep past the 6 o'clock noise, such that everyone sleeps until 7, given a quiet back bedroom, within 400 euros and the landlord's rules.", "rests": ["K1", "F3", "C1", "C2", "L1", "L2", "L3"] },
+    { "id": "C1", "kind": "C", "text": "Both kids sleep until 7 on at least four weekdays out of five.", "rests": ["F1"] },
+    { "id": "C2", "kind": "C", "text": "Both parents sleep until 7 on those days too." },
+    { "id": "L1", "kind": "L", "mark": "real", "text": "We can spend at most 400 euros on this.", "rests": ["F4"] },
+    { "id": "L2", "kind": "L", "mark": "inherited", "text": "We may not change anything on the windows.", "setBy": "the landlord" },
+    { "id": "L3", "kind": "L", "mark": "chosen", "text": "The kids keep sharing one bedroom." },
+    { "id": "M1", "kind": "M", "text": "Swap the bedrooms, so the kids sleep at the back.", "rests": ["K1", "F3", "A2", "A3"] },
+    { "id": "M2", "kind": "M", "text": "Seal the front windows and hang heavy curtains.", "rests": ["K1"], "ruledOutBy": ["L2"] },
+    { "id": "M3", "kind": "M", "text": "Move to a bigger flat.", "rests": ["A1"], "fails": ["L1"] },
+    { "id": "K1", "kind": "K", "text": "The kids wake at 6 because the street sweeper passes their window at 6.", "rests": ["F1", "F2"], "stops": "the sweeper's route or time changes" },
+    { "id": "F1", "kind": "F", "text": "The kids woke at about 6 on 9 of the last 10 weekdays.", "evidence": "sleep diary, two weeks" },
+    { "id": "F2", "kind": "F", "text": "The street sweeper passes the front of the house at 6 on weekdays.", "evidence": "watched it for a week, and read the city timetable" },
+    { "id": "F3", "kind": "F", "text": "The back bedroom is quiet at 6.", "evidence": "slept there on three weekdays" },
+    { "id": "F4", "kind": "F", "text": "We have 400 euros left this month.", "evidence": "bank statement" },
+    { "id": "F5", "kind": "F", "text": "The kids slept until 7:30 all week in their grandparents' smaller flat.", "evidence": "both parents were there", "disproves": ["A1"] },
+    { "id": "F6", "kind": "F", "was": "A4", "text": "The kids like sharing a room.", "evidence": "asked them both" },
+    { "id": "A1", "kind": "A", "wrong": true, "text": "The kids wake because the flat is too small." },
+    { "id": "A2", "kind": "A", "text": "The kids will settle in the smaller back room.", "check": "the small test" },
+    { "id": "A3", "kind": "A", "text": "The parents can sleep through the sweeper at the front.", "check": "one parent sleeps there on a weekday" },
+    { "id": "T1", "kind": "T", "text": "Swap bedrooms for five nights, by 8 January, at no cost.", "checks": ["A2"], "goAheadIf": "the kids sleep until 7 on four days", "stopIf": "they wake before 6:30 twice", "ifUnclear": "run it for one more week" },
+    { "id": "O1", "kind": "O", "text": "Does the landlord's window rule also cover a seal that can be removed?", "checks": ["L2"] }
+  ],
+  "journey": [
+    { "direction": "start", "to": ["M3", "P"] },
+    { "ask": "What would a bigger flat give you?", "direction": "climb", "from": ["M3"], "to": ["G"] },
+    { "ask": "What do you hold to be true about why they wake?", "direction": "dive", "from": ["G"], "to": ["A1", "F1", "F2", "F3"] },
+    { "ask": "How do you know the flat is too small?", "direction": "across", "from": ["A1"], "to": ["F5"] },
+    { "ask": "Why do they wake at 6, and how do you know?", "direction": "climb", "from": ["F5"], "to": ["K1"] },
+    { "ask": "What must a good answer do, and what rules some out?", "direction": "climb", "from": ["K1"], "to": ["Q", "C1", "C2", "L1", "L2", "L3", "F4"] },
+    { "ask": "Which ways to do that can you see?", "direction": "dive", "from": ["Q"], "to": ["M1", "M2"] },
+    { "ask": "What makes the swap work, and is that true for you?", "direction": "dive", "from": ["M1"], "to": ["A2", "A3"] },
+    { "ask": "What is the cheapest way to find out?", "direction": "across", "from": ["A2"], "to": ["T1"] }
+  ]
+}
