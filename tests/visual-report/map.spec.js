@@ -182,3 +182,35 @@ test('never claims checked support for a method that rests on nothing', async ({
   await open(only({ id: 'M1', kind: 'M', text: 'Do a thing.' }));
   await expect(item(map, 'M1')).not.toContainText('checked items');
 });
+
+test('the details have icon buttons in the corners, with a hint on hover and focus', async ({ page, open, map, details }) => {
+  await open(sample());
+  await item(map, 'K1').click();
+  const button = name => details.getByRole('button', { name, exact: true });
+  const panel = await details.boundingBox(), title = await details.getByRole('heading', { level: 2 }).boundingBox();
+  const [toMap, toText, close] = await Promise.all(['Show on the map', 'Show in the text', 'Close'].map(n => button(n).boundingBox()));
+  for (const b of [toMap, toText, close]) {
+    expect(b.width).toBeLessThan(40);
+    expect(b.y).toBe(toMap.y);
+    expect(b.y - panel.y).toBeLessThan(20);
+  }
+  expect(toMap.x - panel.x).toBeLessThan(20);
+  expect(toText.x).toBeGreaterThan(toMap.x);
+  expect(panel.x + panel.width - close.x - close.width).toBeLessThan(20);
+  for (const name of ['Show on the map', 'Show in the text', 'Close']) {
+    const hint = button(name).getByText(name);
+    await page.mouse.move(0, 0);
+    await expect(hint).toBeHidden();
+    await button(name).hover();
+    await expect(hint).toBeVisible();
+    const h = await hint.boundingBox();
+    expect(h.y + h.height, 'covers the title').toBeLessThanOrEqual(title.y);
+    expect(h.x >= toText.x + toText.width && h.x + h.width <= close.x, 'covers an icon').toBe(true);
+  }
+  await page.mouse.move(0, 0);
+  await item(details, 'F1').focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(button('Close').getByText('Close')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(item(map, 'K1')).toBeFocused();
+});

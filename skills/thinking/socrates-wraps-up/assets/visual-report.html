@@ -86,7 +86,13 @@ h1{font-size:23px;line-height:1.25;margin:0 0 14px;max-width:32em;font-weight:65
 .side h2{font-size:15px;margin:10px 0 8px;line-height:1.35}.side h3{font-size:12px;color:var(--ink2);margin:16px 0 6px;font-weight:600}
 .side p{margin:6px 0}.side .hint{color:var(--ink2);font-size:12px;margin-top:14px}.side ul{list-style:none;margin:0;padding:0}.side li{margin:0 0 6px}
 .lk{border:0;background:none;padding:0;display:flex;gap:8px;align-items:flex-start;width:100%}.lk:hover .tx{text-decoration:underline}
-.acts{display:flex;flex-wrap:wrap;gap:6px}.acts button{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:4px 9px;font-size:12px}
+.acts{position:relative;display:flex;gap:2px;margin:-8px -8px 6px}
+.act{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:7px;background:none;color:var(--ink2)}
+.act:hover{background:var(--page);color:var(--ink)}.act:last-child{margin-left:auto}
+.act svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* The hints use the empty space between the icons, so they never cover the text. */
+.tip{position:absolute;top:4px;left:72px;visibility:hidden;white-space:nowrap;padding:3px 8px;border-radius:6px;background:var(--ink);color:var(--card);font-size:12px;pointer-events:none}
+.act:last-child .tip{left:auto;right:38px}.act:hover .tip,.act:focus-visible .tip{visibility:visible}
 
 .page{margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
 .page>*{max-width:78ch}
@@ -534,6 +540,10 @@ const text = h('section', {class: 'page', 'aria-label': 'The full text'},
 const side = h('aside', {class: 'side', 'aria-label': 'Details', 'aria-live': 'polite'});
 let groupNo = 0;
 const group = (title, ids) => { const id = 'g' + ++groupNo; return ids.length > 0 && [h('h3', {id}, title), h('ul', {'aria-labelledby': id}, ids.map(row))] };
+// The map icon is a small tree of items, and the text icon is lines on a page.
+const ACT = {map: 'M7 2.5h6v4H7zM2 13.5h6v4H2zM12 13.5h6v4h-6zM10 6.5V10M5 13.5V10h10v3.5', text: 'M4 2.5h12v15H4zM7 6.5h6M7 10h6M7 13.5h4', close: 'M5 5L15 15M15 5L5 15'};
+const act = (name, hint) => btn({class: 'act', 'data-do': name, 'aria-label': hint},
+  svg('svg', {viewBox: '0 0 20 20', 'aria-hidden': 'true'}, svg('path', {d: ACT[name]})), h('span', {class: 'tip', 'aria-hidden': 'true'}, hint));
 function overview() {
   const more = [D.next && [h('h3', null, 'Next step'), h('p', null, D.next)], h('p', {class: 'hint'}, 'Select any item to see what it stands on, and what falls if it is wrong.')];
   if (!chosen) return [h('h2', null, 'No method chosen yet'), more];
@@ -545,7 +555,7 @@ function overview() {
 }
 function about(x) {
   const [mark] = STATE[x.state], state = words(x), by = k => pointing(k, x.id), isOpen = id => I.get(id).kind === 'O';
-  return [h('div', {class: 'acts'}, btn({'data-do': 'map'}, 'Show on the map'), btn({'data-do': 'text'}, 'Show in the text'), btn({'data-do': 'close'}, 'Close')),
+  return [h('div', {class: 'acts'}, act('map', 'Show on the map'), act('text', 'Show in the text'), act('close', 'Close')),
     h('h2', {tabindex: -1}, x.text),
     h('p', null, `${NAME[x.kind]} ${x.id}${x.was ? `, was ${x.was}` : ''}.`, state && ` ${mark} ${state}.`, tags(x).length > 0 && ` ${tags(x).join('. ')}.`),
     [...detailsOf(x), ...resultsOf(x)].map(([label, v]) => h('p', null, `${label}: ${shut(v)}`)),
