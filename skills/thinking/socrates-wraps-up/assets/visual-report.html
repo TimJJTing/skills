@@ -52,8 +52,8 @@ h1{font-size:23px;line-height:1.25;margin:0 0 14px;max-width:32em;font-weight:65
 .it.dim{opacity:.35}
 .it[aria-pressed=true]{outline:2px solid var(--trip);outline-offset:1px}
 .tx{display:block}.gone{text-decoration:line-through;color:var(--ink2)}
-.it small{display:block;font-size:11px;color:var(--ink2);margin-top:3px}
-.it small b{font-weight:650;color:var(--ink)}
+.it small,.lk small{display:block;font-size:11px;color:var(--ink2);margin-top:3px}
+.it small b,.lk small b{font-weight:650;color:var(--ink)}
 .net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .net path{fill:none}
 .net marker path{fill:var(--mc)}
@@ -75,7 +75,7 @@ h1{font-size:23px;line-height:1.25;margin:0 0 14px;max-width:32em;font-weight:65
 .cell .it{flex-direction:column;gap:4px;font-size:12px;padding:8px;z-index:1}
 .cell .tx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 .gapcol{background:repeating-linear-gradient(45deg,transparent 0 6px,var(--hair) 6px 7px)}
-.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .chip{border:0;background:none;padding:0;border-radius:4px;display:inline-flex;align-items:center;gap:2px;font-size:12px;vertical-align:middle}
 .here{border-top:1px solid var(--hair);padding-top:12px;margin:0}.here p{margin:0 0 6px}
 
@@ -138,13 +138,13 @@ const NAME = {P: 'Problem', G: 'Goal', Q: 'Question', C: 'Condition', L: 'Limit'
 const REFS = ['rests', 'checks', 'ruledOutBy', 'fails', 'disproves'];
 
 // Refs that lead nowhere are reported, then dropped, so that the rest still works.
-const problems = [], I = new Map();
+const faults = [], I = new Map();
 for (const raw of D.items) {
-  if (!NAME[raw.kind]) problems.push(`${raw.id} has an unknown kind: ${raw.kind}.`);
-  else if (I.has(raw.id)) problems.push(`${raw.id} is used for more than one item.`);
+  if (!NAME[raw.kind]) faults.push(`${raw.id} has an unknown kind: ${raw.kind}.`);
+  else if (I.has(raw.id)) faults.push(`${raw.id} is used for more than one item.`);
   else I.set(raw.id, {...raw, text: String(raw.text ?? '')});
 }
-const known = (ids, who) => list(ids).filter(id => I.has(id) || (problems.push(`${who} refers to ${id}, which is not in this report.`), false));
+const known = (ids, who) => list(ids).filter(id => I.has(id) || (faults.push(`${who} refers to ${id}, which is not in this report.`), false));
 const items = [...I.values()];
 for (const x of items) for (const k of REFS) x[k] = known(x[k], x.id).filter(id => id !== x.id);
 const others = D.others && {text: D.others.text, rests: known(D.others.rests, 'What others need')};
@@ -181,7 +181,7 @@ for (const x of items) {
   x.look = 's-' + (x.out ? 'off' : x.state);
   x.gone = crossed(x) || x.lifted || x.settled;
 }
-const words = x => x.kind === 'M' && x.state === 'ok' ? 'Rests on checked items' : STATE[x.state][1];
+const words = x => x.kind === 'M' && x.state === 'ok' ? 'Rests on nothing unchecked' : STATE[x.state][1];
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const tags = x => [
   x.id === chosen && 'Your choice',
@@ -190,7 +190,14 @@ const tags = x => [
   x.mark && cap(x.mark) + ' limit',
   x.lifted && 'Lifted', x.settled && 'Settled', x.result && 'Done',
   crossed(x) && pointing('disproves', x.id).length && 'Disproved by ' + pointing('disproves', x.id).join(', '),
-  x.checks.length && (x.kind === 'O' ? 'About ' : 'Checks ') + x.checks.join(', ')].filter(Boolean);
+  x.checks.length && 'Checks ' + x.checks.join(', ')].filter(Boolean);
+
+/* ---------- What the text and the details panel both say about an item ---------- */
+const detailsOf = x => [['Evidence', x.evidence], ['Stops holding if', x.stops], ['To check', x.check], ['Set by', x.setBy], ['Lifted', x.lifted], ['Settled', x.settled]].filter(d => d[1]);
+const resultsOf = x => [['Go ahead if', x.goAheadIf], ['Stop if', x.stopIf], ['If unclear', x.ifUnclear], ['Result', x.result]].filter(d => d[1]);
+const assumed = id => I.get(id).kind === 'A';
+const refsOf = x => [['Rests on', x.rests.filter(id => !assumed(id))], ['Assumes', x.rests.filter(assumed)], ['Ruled out by', x.ruledOutBy], ['Fails', x.fails],
+  ['Disproved by', pointing('disproves', x.id)], ['Checks', x.checks]];
 
 /* ---------- Items as shapes, cards and refs ---------- */
 const SHAPE = {
@@ -205,15 +212,14 @@ const icon = x => STATE[x.state][0] && h('span', {'aria-hidden': 'true'}, STATE[
 const spoken = x => h('span', {class: 'vh'}, `${x.id} ${NAME[x.kind]}: `);
 const say = x => h('span', {class: 'tx' + (x.gone ? ' gone' : '')}, x.text);
 
-function card(x, tall) {
+// The words under a statement: what it is to the choice, and its state.
+const under = (x, ...more) => {
   const t = tags(x), w = words(x);
-  return btn({class: `it ${x.look}${tall ? ' tall' : ''}${core.has(x.id) ? ' core' : ''}${x.id === chosen ? ' chosen' : ''}`, 'data-id': x.id, 'aria-pressed': 'false'},
-    glyph(x.kind, x.look, x.id),
-    h('span', null, spoken(x), say(x), h('small', null,
-      t.length ? h('b', null, t.join(' · ')) : !w && NAME[x.kind],
-      t.length > 0 && w && ' · ', w && [icon(x), '\u00a0', w],
-      core.has(x.id) && x.id !== chosen && h('span', {class: 'vh under'}, '. Your choice rests on this.'))));
-}
+  return h('small', null, t.length ? h('b', null, t.join(' · ')) : !w && NAME[x.kind], t.length > 0 && w && ' · ', w && [icon(x), '\u00a0', w], more);
+};
+const card = (x, tall) => btn({class: `it ${x.look}${tall ? ' tall' : ''}${core.has(x.id) ? ' core' : ''}${x.id === chosen ? ' chosen' : ''}`, 'data-id': x.id, 'aria-pressed': 'false'},
+  glyph(x.kind, x.look, x.id),
+  h('span', null, spoken(x), say(x), under(x, core.has(x.id) && x.id !== chosen && h('span', {class: 'vh under'}, '. Your choice rests on this.'))));
 const OUT = '⊘';
 const chip = x => {
   const says = [...(x.out ? tags(x) : []), words(x)].filter(Boolean).map(s => ', ' + s[0].toLowerCase() + s.slice(1)).join('');
@@ -225,7 +231,7 @@ const open = s => String(s).replace(/\.\s*$/, ''), shut = s => /[.!?…。！？
 const struck = (x, s) => x.gone ? h('s', {class: 'gone'}, s) : s;
 function ref(id) { const x = I.get(id); return [struck(x, open(x.text)), ' ', chip(x)] }
 const refs = ids => ids.map((id, i) => [i ? '; ' : '', ref(id)]);
-const row = id => { const x = I.get(id); return h('li', null, btn({class: 'lk', 'data-id': id}, glyph(x.kind, x.look, id), h('span', null, spoken(x), say(x)))) };
+const row = id => { const x = I.get(id); return h('li', null, btn({class: 'lk', 'data-id': id}, glyph(x.kind, x.look, id), h('span', null, spoken(x), say(x), under(x)))) };
 
 /* ---------- The layer map ---------- */
 const LAYERS = [['Want', 'what you are after'], ['Question', 'what an answer must do'], ['Answer', 'ways to get there'], ['Knowledge', 'facts you can explain'], ['Ground', 'what you hold to be true']];
@@ -464,13 +470,15 @@ const tripNet = svg('svg', {class: 'net', 'aria-hidden': 'true'});
 // Each move starts from the last place where its item was reached.
 const legs = J.flatMap((m, to) => m.to.length ? m.from.map(id => ({id, to, main: m.to[0], from: J.findLastIndex((p, i) => i < to && p.to.includes(id))})).filter(l => l.from >= 0) : []);
 const hereAndNext = () => [here.length > 0 && h('p', null, h('b', null, 'You are here: '), refs(here)), D.next && h('p', null, h('b', null, 'Next step: '), D.next)];
+// After a gap, a move can start from an item that no earlier move reached, so there is no line to show it.
+const unseen = (m, i) => m.from.filter(id => !legs.some(l => l.to === i && l.id === id));
 const showCard = (m, i, id) => !i || id === m.to[0] || legs.some(l => l.from === i && l.id === id);
 const line = h('section', {'aria-label': 'How you got here', hidden: true},
   h('div', {class: 'trip', tabindex: 0, role: 'group', 'aria-label': 'Moves, scrolls sideways'},
     h('div', {class: 'grid', role: 'table', 'aria-label': 'Moves by layer', style: `grid-template-columns:82px ${J.map(m => m.gap ? '90px' : 'minmax(144px,1fr)').join(' ')}`},
       tripNet,
-      h('div', {role: 'row'}, h('div', {role: 'cell'}), J.map(m => h('div', {role: 'columnheader', class: 'hd'},
-        m.gap ? 'Earlier moves not recorded' : m.no ? [h('b', null, `${m.no}. ${DIR[m.direction] || ''}`), asked(m)] : [h('b', null, 'Start'), D.start && `“${D.start}”`]))),
+      h('div', {role: 'row'}, h('div', {role: 'cell'}), J.map((m, i) => h('div', {role: 'columnheader', class: 'hd'},
+        m.gap ? 'Earlier moves not recorded' : m.no ? [h('b', null, `${m.no}. ${DIR[m.direction] || ''}`), asked(m), unseen(m, i).length > 0 && h('span', {class: 'chips'}, 'From', unseen(m, i).map(id => chip(I.get(id))))] : [h('b', null, 'Start'), D.start && `“${D.start}”`]))),
       LAYERS.map(([name], l) => h('div', {role: 'row'}, h('div', {role: 'rowheader', class: 'ly'}, name), J.map((m, i) => {
         const ids = m.to.filter(id => layerOf(id) === l), cards = ids.filter(id => showCard(m, i, id)), rest = ids.filter(id => !cards.includes(id));
         return h('div', {role: 'cell', class: 'cell' + (m.gap ? ' gapcol' : ''), 'data-cell': `${l} ${i}`}, cards.map(id => card(I.get(id))), rest.length > 0 && h('div', {class: 'chips'}, rest.map(id => chip(I.get(id)))));
@@ -498,21 +506,15 @@ function drawTrip() {
 }
 
 /* ---------- The full text ---------- */
-const line2 = (label, id) => h('li', null, label + ': ', ref(id));
-const meta = (label, v) => v && ` ${label}: ${shut(v)}`;
+const refLines = x => refsOf(x).flatMap(([label, ids]) => ids.map(id => h('li', null, label + ': ', ref(id))));
 const entry = x => {
-  const sub = [
-    ...x.rests.map(id => line2(I.get(id).kind === 'A' ? 'Assumes' : 'Rests on', id)),
-    ...x.ruledOutBy.map(id => line2('Ruled out by', id)), ...x.fails.map(id => line2('Fails', id)),
-    ...pointing('disproves', x.id).map(id => line2('Disproved by', id)), ...x.checks.map(id => line2('Checks', id)),
-    ...[['Go ahead if', x.goAheadIf], ['Stop if', x.stopIf], ['If unclear', x.ifUnclear], ['Result', x.result]].filter(p => p[1]).map(p => h('li', null, `${p[0]}: ${shut(p[1])}`))];
+  const sub = [...refLines(x), ...resultsOf(x).map(([label, v]) => h('li', null, `${label}: ${shut(v)}`))];
   return h('li', {'data-text': x.id}, chip(x), ' ', x.was && `(was ${x.was}) `, x.mark ? [struck(x, open(x.text)), ` (${x.mark}).`] : struck(x, shut(x.text)),
-    meta('Evidence', x.evidence), meta('Stops holding if', x.stops), meta('To check', x.check), meta('Set by', x.setBy), meta('Lifted', x.lifted), meta('Settled', x.settled),
-    sub.length > 0 && h('ul', null, sub));
+    detailsOf(x).map(([label, v]) => ` ${label}: ${shut(v)}`), sub.length > 0 && h('ul', null, sub));
 };
 const part = (title, ...body) => body.flat(9).some(Boolean) && [h('h3', null, title), ...body];
 const all = kinds => { const xs = items.filter(x => kinds.includes(x.kind)); return xs.length > 0 && h('ul', null, xs.map(entry)) };
-const single = (label, x) => x && h('li', {'data-text': x.id}, h('b', null, label + ': '), x.text, ' ', chip(x));
+const single = (label, x) => x && h('li', {'data-text': x.id}, h('b', null, label + ': '), x.text, ' ', chip(x), refLines(x).length > 0 && h('ul', null, refLines(x)));
 const P = I.get('P'), G = I.get('G');
 const text = h('section', {class: 'page', 'aria-label': 'The full text'},
   h('h2', null, 'The full text'),
@@ -533,26 +535,24 @@ const side = h('aside', {class: 'side', 'aria-label': 'Details', 'aria-live': 'p
 let groupNo = 0;
 const group = (title, ids) => { const id = 'g' + ++groupNo; return ids.length > 0 && [h('h3', {id}, title), h('ul', {'aria-labelledby': id}, ids.map(row))] };
 function overview() {
-  if (!chosen) return [h('h2', null, 'No method chosen yet'), D.next && [h('h3', null, 'Next step'), h('p', null, D.next)], h('p', {class: 'hint'}, 'Select any item to see what it stands on, and what falls if it is wrong.')];
-  const under = [...down(chosen)].map(id => I.get(id)), is = s => under.filter(x => s.includes(x.state)).map(x => x.id);
-  const open = is(['un']), wrong = is(['bad']), shaky = is(['sh']);
+  const more = [D.next && [h('h3', null, 'Next step'), h('p', null, D.next)], h('p', {class: 'hint'}, 'Select any item to see what it stands on, and what falls if it is wrong.')];
+  if (!chosen) return [h('h2', null, 'No method chosen yet'), more];
+  const support = [...down(chosen)].map(id => I.get(id)), inState = s => support.filter(x => x.state === s).map(x => x.id);
+  const doubtful = inState('un'), shaky = inState('sh').length;
   return [h('h2', null, 'What your choice stands on'),
-    h('p', null, `${is(['ok']).length} checked and ${open.length} unchecked items${shaky.length ? `, and ${shaky.length} that rest on something unchecked` : ''}.`),
-    group('Wrong, or rests on something wrong', wrong), group('Not checked yet', open),
-    D.next && [h('h3', null, 'Next step'), h('p', null, D.next)],
-    h('p', {class: 'hint'}, 'Select any item to see what it stands on, and what falls if it is wrong.')];
+    h('p', null, `${inState('ok').length} checked and ${doubtful.length} unchecked items${shaky ? `, and ${shaky} that rest on something unchecked` : ''}.`),
+    group('Wrong, or rests on something wrong', inState('bad')), group('Not checked yet', doubtful), more];
 }
 function about(x) {
-  const [mark, state] = [STATE[x.state][0], words(x)], p = (label, v) => v && h('p', null, `${label} ${shut(v)}`), by = k => pointing(k, x.id);
+  const [mark] = STATE[x.state], state = words(x), by = k => pointing(k, x.id), isOpen = id => I.get(id).kind === 'O';
   return [h('div', {class: 'acts'}, btn({'data-do': 'map'}, 'Show on the map'), btn({'data-do': 'text'}, 'Show in the text'), btn({'data-do': 'close'}, 'Close')),
     h('h2', {tabindex: -1}, x.text),
     h('p', null, `${NAME[x.kind]} ${x.id}${x.was ? `, was ${x.was}` : ''}.`, state && ` ${mark} ${state}.`, tags(x).length > 0 && ` ${tags(x).join('. ')}.`),
-    p('Evidence:', x.evidence), p('Set by', x.setBy), p('To check:', x.check), p('Stops holding if', x.stops), p('Lifted:', x.lifted), p('Settled:', x.settled),
-    p('Go ahead if', x.goAheadIf), p('Stop if', x.stopIf), p('If unclear:', x.ifUnclear), p('Result:', x.result),
-    group('Rests on', x.rests), group('If this is wrong, these fall too', items.filter(y => up(x.id).has(y.id)).map(y => y.id)),
-    group(x.kind === 'O' ? 'About' : 'Checks', x.checks), group('Checked by', by('checks').filter(i => I.get(i).kind !== 'O')), group('Still open', by('checks').filter(i => I.get(i).kind === 'O')),
-    group('Ruled out by', x.ruledOutBy), group('Rules out', by('ruledOutBy')), group('Fails', x.fails), group('Failed by', by('fails')),
-    group('Disproves', x.disproves), group('Disproved by', by('disproves'))];
+    [...detailsOf(x), ...resultsOf(x)].map(([label, v]) => h('p', null, `${label}: ${shut(v)}`)),
+    refsOf(x).map(([label, ids]) => group(label, ids)),
+    group('If this is wrong, these fall too', items.filter(y => up(x.id).has(y.id)).map(y => y.id)),
+    group('Checked by', by('checks').filter(id => !isOpen(id))), group('Still open', by('checks').filter(isOpen)),
+    group('Rules out', by('ruledOutBy')), group('Failed by', by('fails')), group('Disproves', x.disproves)];
 }
 
 /* ---------- Page ---------- */
@@ -564,12 +564,12 @@ const legend = [
   h('ul', {class: 'legend', 'aria-label': 'Shapes'}, kinds.map(k => h('li', null, glyph(k, 's-neu', k), NAME[k])))];
 const lineLegend = h('ul', {class: 'legend', 'aria-label': 'Lines'}, sample('strong', null, 'Under your choice'), sample('rests', null, 'Rests on'), sample('checks', DASH.checks, 'Checks'), sample('x', DASH.ruledOutBy, 'Ruled out by'), sample('x', null, 'Fails, or disproves'));
 const views = {map: btn({'data-view': 'map'}, 'What it stands on'), line: btn({'data-view': 'line'}, 'How you got here')};
-const fact = (t, v) => v && h('div', null, h('dt', null, t), h('dd', null, v));
+const headline = (t, v) => v && h('div', null, h('dt', null, t), h('dd', null, v));
 if (P) document.title = P.text;
 app.append(...[
-  problems.length > 0 && warn('This report is broken. Don’t rely on it until this is fixed.', problems),
+  faults.length > 0 && warn('This report is broken. Don’t rely on it until this is fixed.', faults),
   h('header', null, h('h1', null, P ? P.text : 'Thinking report'),
-    h('dl', {class: 'top'}, fact('Goal', G?.text), fact('Your choice', chosen ? I.get(chosen).text : 'No method chosen yet'), fact('Next step', D.next), fact('Where you stopped', D.stopped))),
+    h('dl', {class: 'top'}, headline('Goal', G?.text), headline('Your choice', chosen ? I.get(chosen).text : 'No method chosen yet'), headline('Next step', D.next), headline('Where you stopped', D.stopped))),
   h('main', null,
     J.length > 0 && h('div', {class: 'views', role: 'group', 'aria-label': 'View'}, views.map, views.line),
     legend, h('div', {class: 'main'}, h('div', null, lineLegend, map, line), side, text)),

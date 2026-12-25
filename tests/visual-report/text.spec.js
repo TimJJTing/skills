@@ -67,5 +67,12 @@ test('never puts a check mark on a method that is ruled out', async ({ open, tex
   await open(sample());
   const m2 = item(text, 'M2');
   await expect(m2).toHaveText('M2⊘');
-  await expect(m2).toHaveAccessibleName(/^M2 Method, ruled out by L2, rests on checked items/);
+  await expect(m2).toHaveAccessibleName(/^M2 Method, ruled out by L2, rests on nothing unchecked/);
+});
+
+test('lists what the goal rests on', async ({ open, text }) => {
+  const data = sample();
+  data.items.find(x => x.id === 'G').rests = ['A2'];
+  await open(data);
+  await expect(text.getByRole('listitem').filter({ hasText: /^Goal:/ })).toContainText('Assumes: The kids will settle in the smaller back room');
 });

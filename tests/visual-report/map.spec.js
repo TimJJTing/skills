@@ -71,7 +71,7 @@ test.describe('state', () => {
     await says(map, 'A1', 'Wrong');
     await says(map, 'L1', 'Lifted');
     await expect(item(map, 'L1')).not.toContainText('Unchecked');
-    await says(map, 'M1', 'Rests on checked items');
+    await says(map, 'M1', 'Rests on nothing unchecked');
   });
 
   test('grays a method that is ruled out or fails, and says why', async ({ open, map }) => {
@@ -126,7 +126,7 @@ test.describe('selecting an item', () => {
   test('shows its details, what it rests on, and everything that falls with it', async ({ open, map, details }) => {
     await open(sample());
     await item(map, 'K1').click();
-    await expect(details).toContainText('Stops holding if the sweeper');
+    await expect(details).toContainText('Stops holding if: the sweeper');
     await expect(group(details, 'Rests on')).toHaveText([/^F1/, /^F2/]);
     await expect(group(details, 'If this is wrong, these fall too')).toHaveText([/^Q/, /^M1/, /^M2/]);
     await item(map, 'F1').click();
@@ -139,7 +139,7 @@ test.describe('selecting an item', () => {
   test('shows every other kind of ref from both ends', async ({ open, map, details }) => {
     await open(sample());
     for (const [id, name, other] of [
-      ['T1', 'Checks', 'A2'], ['A2', 'Checked by', 'T1'], ['O1', 'About', 'L2'], ['L2', 'Still open', 'O1'],
+      ['T1', 'Checks', 'A2'], ['A2', 'Checked by', 'T1'], ['O1', 'Checks', 'L2'], ['L2', 'Still open', 'O1'],
       ['M2', 'Ruled out by', 'L2'], ['L2', 'Rules out', 'M2'], ['M3', 'Fails', 'L1'], ['L1', 'Failed by', 'M3'],
       ['F5', 'Disproves', 'A1'], ['A1', 'Disproved by', 'F5'],
     ]) {
@@ -166,4 +166,19 @@ test.describe('selecting an item', () => {
     await open(sample());
     await expect(item(map, 'A2')).toHaveAccessibleName(/^A2 Assumption: The kids will settle in the smaller back room\. .*Unchecked/);
   });
+});
+
+test('the details give the state of every item they list', async ({ open, map, details }) => {
+  await open(sample());
+  await expect(item(details, 'A2')).toHaveAccessibleName(/back room\. .*Unchecked/);
+  await item(map, 'M1').click();
+  await expect(details.getByRole('list', { name: 'Rests on' }).getByRole('listitem')).toContainText([/^K1.*✓\sChecked/, /^F3.*✓\sChecked/]);
+  await expect(details.getByRole('list', { name: 'Assumes' }).getByRole('listitem')).toContainText([/^A2.*\?\sUnchecked/, /^A3.*\?\sUnchecked/]);
+  await item(map, 'L2').click();
+  await expect(item(details, 'M2')).toContainText('Ruled out by L2');
+});
+
+test('never claims checked support for a method that rests on nothing', async ({ open, map }) => {
+  await open(only({ id: 'M1', kind: 'M', text: 'Do a thing.' }));
+  await expect(item(map, 'M1')).not.toContainText('checked items');
 });

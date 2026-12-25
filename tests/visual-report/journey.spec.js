@@ -1,7 +1,5 @@
-import { test, expect, sample, item } from './report.js';
+import { test, expect, sample, item, showLine } from './report.js';
 import { large } from './large.js';
-
-const showLine = page => page.getByRole('button', { name: 'How you got here' }).click();
 
 test('switches between the map and the journey line', async ({ page, open, map, line }) => {
   await open(sample());
@@ -65,4 +63,15 @@ test('fits a normal session on a normal screen, and keeps long statements short'
   const scroller = line.getByRole('group', { name: /^Moves/ });
   expect(await scroller.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
   await expect(item(line, 'Q')).toHaveAccessibleName(/within 400 euros and the landlord's rules\./);
+});
+
+test('names where a move came from when no earlier move reached it', async ({ page, open, line }) => {
+  const data = sample();
+  data.journey.splice(1, 6, { gap: true });
+  await open(data);
+  await showLine(page);
+  const move = line.getByRole('columnheader', { name: /^1\. ↓ Dive/ });
+  await expect(move).toContainText('From');
+  await expect(item(move, 'M1')).toBeVisible();
+  await expect(line.getByRole('columnheader', { name: /^2\./ })).not.toContainText('From');
 });

@@ -1,4 +1,4 @@
-import { test, expect, sample, item } from './report.js';
+import { test, expect, sample, item, showLine } from './report.js';
 import { large } from './large.js';
 
 // Everything the eye would catch, measured in the page.
@@ -44,7 +44,7 @@ for (const [size, data] of [['small', sample], ['large', large]]) {
 
   test(`a ${size} journey line is clean`, async ({ page, open, line }) => {
     await open(data());
-    await page.getByRole('button', { name: 'How you got here' }).click();
+    await showLine(page);
     const m = await measure(line);
     check(m);
     expect(m.lines.length).toBeGreaterThan(5);

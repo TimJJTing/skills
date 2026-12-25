@@ -29,5 +29,8 @@ export const test = base.extend({
 
 export { expect };
 
+// Switches to the journey line.
+export const showLine = page => page.getByRole('button', { name: 'How you got here' }).click();
+
 // The item's button within a view, found by its ID as a screen reader hears it.
 export const item = (view, id) => view.getByRole('button', { name: new RegExp(`^${id}\\b`) }).first();

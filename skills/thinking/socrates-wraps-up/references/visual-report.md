@@ -2,7 +2,7 @@
 
 The report is the finished template plus one block of data. The template works out color, layout, state and what falls, so write only the data.
 
-1. Copy [../assets/visual-report.html](../assets/visual-report.html) to a new file with a short name for the problem, such as `quieter-mornings.html`. Copy it as it is. You don't need to read it.
+1. Copy `assets/visual-report.html`, in this skill's folder, to a new file with a short name for the problem, such as `quieter-mornings.html`. Copy it as it is. You don't need to read it.
 2. Append the data to the end of the copy, as one JSON object in UTF-8. The last line of the template opens the data block, so nothing may follow the JSON. Escape text for JSON only, and leave `<`, `>` and `&` as they are.
 3. Check the result. Open it in a browser if you can: a red box at the top names whatever is broken. Otherwise, check that the JSON parses and that every ID it mentions is an item. Correct the data until nothing is broken.
 4. Tell the person where the file is.

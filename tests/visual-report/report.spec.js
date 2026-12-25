@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { test, expect, sample, item } from './report.js';
+import { test, expect, sample, item, showLine } from './report.js';
 
 test.describe('opening the report', () => {
   test('gives the problem, goal, choice and next step first', async ({ page, open }) => {
@@ -48,7 +48,7 @@ test.describe('private text', () => {
     const requests = [];
     page.on('request', r => requests.push(r.url()));
     await open(sample());
-    await page.getByRole('button', { name: 'How you got here' }).click();
+    await showLine(page);
     expect(requests.filter(url => !url.endsWith('/report.html'))).toEqual([]);
     const refused = await page.evaluate(() => new Promise(done => {
       addEventListener('securitypolicyviolation', e => done(e.blockedURI));

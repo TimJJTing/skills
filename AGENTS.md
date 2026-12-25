@@ -93,7 +93,7 @@ The installer lets people select either skill alone. Document the paired install
 - Keep it one file that needs no build step and loads nothing. Its content security policy blocks every request.
 - Session text is private and can hold anything. Build nodes with `h()` and `svg()`, which only ever add text. Don't use `innerHTML`.
 - The file ends with an open `<plaintext>` element, which no text can close. Add nothing after it.
-- `references/visual-report.md` describes the data. When a field or a section of the text page changes, update `SKILL.md`, that file, the template and `tests/visual-report/sample.json`.
+- `references/visual-report.md` describes the data. When a field or a section of the text page changes, update `SKILL.md`, that file and the template. A test checks that the report shows every field of the example there.
 
 After each change, run the browser tests. They open filled reports from disk and check what a person can see:
 

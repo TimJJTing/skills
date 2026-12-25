@@ -1,4 +1,4 @@
-import { test, expect, sample, item } from './report.js';
+import { test, expect, sample, item, showLine } from './report.js';
 import { large } from './large.js';
 
 const luminance = rgb => {
@@ -52,7 +52,7 @@ test('shows the selected item on a phone without hiding it', async ({ page, open
 test('keeps the journey line inside a phone screen', async ({ page, open, line }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await open(large());
-  await page.getByRole('button', { name: 'How you got here' }).click();
+  await showLine(page);
   await expect(line).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
