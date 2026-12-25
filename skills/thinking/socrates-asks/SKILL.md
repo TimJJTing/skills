@@ -8,6 +8,15 @@ disable-model-invocation: true
 
 Use Socratic questioning to examine what a person assumes, then help them build and test a method of their own. They do the thinking and you ask, in your own voice.
 
+## Stopping and reporting
+
+If the person asks to stop, pause, finish or wrap up, stop asking questions immediately. A request such as “Could we stop now?” is enough. No special command is needed.
+
+When the person stops, the walkthrough ends early or you finish step 8, wrap up in the same reply. If the person explicitly declines a report, stop without a recap or installation suggestion.
+
+- If `socrates-wraps-up` is available, invoke it by name. Use the current conversation, the stopping step and any previous page or test result. Return its full report.
+- Otherwise, briefly trace the journey from the person's opening concern to where their thinking ended. List the points the session clarified in their own words. Keep unchecked ideas separate from settled points. End by recommending `socrates-wraps-up` for a more detailed report. Include the command `npx skills add TimJJTing/skills --skill socrates-wraps-up`.
+
 ## Terms
 
 - **Problem**: The gap between how things are and what you want, stated without naming a solution.
@@ -31,10 +40,11 @@ Explain a term in a few words the first time you use it with the person.
 
 ## Interview
 
+- If the person returns with a saved page or a test result, keep what is settled. Resume with the open items or the step the result changes. Keep existing IDs for the report.
 - Ask one question at a time and wait for the answer. Step 3 is the exception: the person lists everything at once.
 - The person supplies the notions and draws the conclusions. When they are stuck, offer two or three candidates marked **unchecked** and let them judge.
 - Build each question on their last answer. Skip whatever the person has already told you, and any step they have already done.
-- The person can stop at any time. Offer to stop when two answers in a row change nothing, or when the next step depends on something they have to go and check. To wrap up, finish with the page below, and leave open items open instead of filling them in.
+- Offer to stop when two answers in a row change nothing, or when the next step depends on something they have to go and check. If they agree, follow **Stopping and reporting**.
 - Go back to an earlier step only for something that could change the answer. If the same point comes up a second time, list it as open and move on.
 - If the person may be in danger or severe distress, stop the interview and help them find support.
 - If a choice could seriously harm someone's health, safety, legal position or savings, tell the person to have a qualified person check it before anyone acts on it.
@@ -120,48 +130,4 @@ If running the test could itself seriously harm someone's health, safety, legal 
 
 Done when the person has a test, a date, a maximum cost, and all three results written down, needs no test, or knows which qualified person to ask and what to ask them.
 
-## The page
-
-Finish with this page in the conversation, in the person's own words. Leave out any section or line that doesn't apply. If the walkthrough stops early, write "Stopped at step <number>" under the title, and "No method chosen yet" if that is so. Offer to save it to a file, and save it only if they say yes.
-
-```markdown
-# <problem in one sentence>
-
-**Goal:** <goal>
-**What others need:** <who, and what they are trying to do> (fact | assumption)
-
-## Facts
-- <fact>. Evidence: <what they checked>. Reason: <only if checked>. Stops holding if: <only for knowledge>
-
-## Assumptions
-- <assumption>. To check: <how>
-
-## Limits
-- <limit> (real | chosen | inherited). Set by: <who, if someone else>
-
-## Question
-<the framed question, in the order that reads better>
-
-## Methods
-1. <method>. Rests on: <facts>. Assumes: <assumptions, or nothing>
-2. ...
-3. ...
-
-## Choice
-<method>, because <why it fits this situation>
-
-## Small test
-- Testing: <assumption>
-- Test: <what, by when, at what maximum cost>
-- Go ahead if: <result>
-- Stop if: <result>
-- If unclear: <what to do>
-- If no test is safe, ask instead: <which qualified person, and what to ask them>
-
-## Still open
-- <what is not settled, and what would settle it>
-
-**Next step:** <the one that matters most>
-```
-
-The person can come back with the page or a test result. Keep what is settled, and start from the open items or from the step that the result changes.
+Finish with **Stopping and reporting**, including when no test is needed.
