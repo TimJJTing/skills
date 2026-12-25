@@ -1,6 +1,6 @@
 # Thinking
 
-The words that the thinking skills use. A **problem** starts as a pile of **notions**. Checking turns some of them into **facts** and leaves the rest as **assumptions**. A fact plus its checked **reason** becomes **knowledge**. A **framed question** then says what an answer must do. Knowledge lets you build a **method** that fits your **limits**, and its **application** shows whether it works.
+The words that the thinking skills use. A **problem** starts as a pile of **notions**. Checking turns some of them into **facts**, crosses out those that are wrong, and leaves the rest as **assumptions**. A fact plus its checked **reason** becomes **knowledge**. A **framed question** then says what an answer must do. Knowledge lets you build a **method** that fits your **limits**, and its **application** shows whether it works.
 
 ## The problem
 

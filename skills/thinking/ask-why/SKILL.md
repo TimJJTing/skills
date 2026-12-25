@@ -37,6 +37,6 @@ Explain a term in a few words the first time you use it with the person.
    For example: the leftovers sit behind the milk, so nobody sees them, so we cook again, so food gets thrown away. A clear shelf at eye level changes the first link.
 5. **Check, then change.** If any cause in the chain is still an assumption, agree on the cheapest way to check it, starting with the one nearest the problem, and stop there until they have. If the change is cheap and easy to undo, trying it can be the check. If every cause is a fact, agree on the smallest change to the last cause, or to its effects if it is out of their hands, and on how they will notice that it worked.
 
-Done when the chain reads back without gaps, it ends at a cause the person can change, or at an effect they can change if no cause is in their hands, and they have chosen either a check or a change.
+Done when the chain reads back without gaps and the person has chosen either a check or a change. The last cause must be one they can change, unless every cause is out of their hands and they have chosen an effect to change instead.
 
 Finish with the chain, and either the check, or the change and how they will notice that it worked. Offer to save them to a file, and save them only if the person says yes.

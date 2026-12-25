@@ -30,11 +30,15 @@ Explain a term in a few words the first time you use it with the person.
 4. **Design the test.** Find the cheapest way that could prove it wrong in their own situation, because what works for others may not work for them.
    - Watch what people do, not what they say. A paid deposit tells you more than "I'd buy that".
    - Test one assumption at a time, with a fixed end date and a maximum cost.
-   - If running the test could itself seriously harm someone's health, safety, legal position or savings, don't run it. Ask a qualified person how to check the assumption safely.
+   - If running the test could itself seriously harm someone's health, safety, legal position or savings, don't run it. Look for a safer test. If there is none, agree on which qualified person to ask and what to ask them, and skip step 5.
 
    For example: before moving to the countryside for the quiet, rent there for two weeks in November and work as usual.
 5. **Agree on the results beforehand.** Write down which result means go ahead, which means stop, and what they will do if it is unclear. Decided afterwards, any result looks like success.
 
-Done when the person has one assumption, one test with a date and a cost, and knows which result means go ahead, stop or unclear. If the test would be unsafe to run, done when they know which qualified person to ask instead.
+Done when one of these is true:
 
-Finish with the assumption, and either the test and the three results, or whom to ask and what to ask them. Offer to save them to a file, and save them only if the person says yes. When they return with a result, compare it with what they wrote down, then help them go ahead, change the plan or stop. Before they go ahead, ask whether another important assumption is left.
+- The person has one assumption, one test with a date and a cost, and knows which result means go ahead, stop or unclear.
+- No test is safe, and they know which qualified person to ask and what to ask them.
+- No important assumption is left.
+
+Finish with the assumption, and either the test and the three results, or whom to ask and what to ask them. If no important assumption is left, finish with the list from step 2 and its marks. Offer to save them to a file, and save them only if the person says yes. When they return with a result or an answer, compare it with what they wrote down, then help them go ahead, change the plan or stop. Before they go ahead, ask whether another important assumption is left.

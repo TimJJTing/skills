@@ -78,13 +78,7 @@ The thinking skills help a person think any problem through, including what a pr
 
 When you change a definition, change it in the glossary first, then search `skills/thinking/` for the old wording and update every copy. Use one term for each meaning, and don't use the words listed under `_Avoid_` for it.
 
-The skills also share rules in `## Interview`, which have no master copy. When you change one of these, change it in every skill that has it:
-
-- One question at a time, candidates marked **unchecked**, and the two safety rules: all skills.
-- Skipping what the person has already said, and when to stop and how to wrap up: all skills, worded differently in `socrates-asks`.
-- Asking what other affected people are trying to do: `find-goal` and `frame-question`, and step 2 of `socrates-asks`.
-
-The rule against running a harmful test is in step 4 of `test-assumption` and step 8 of `socrates-asks`.
+The skills repeat other rules too, sometimes in different words, such as how to wrap up, when to skip a question and when a test is unsafe. These have no master copy. When you change a rule, search `skills/thinking/` for its key words and update every copy that should still match.
 
 ## User-invoked skills
 
