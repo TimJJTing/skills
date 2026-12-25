@@ -23,7 +23,7 @@ export const test = base.extend({
   },
   map: async ({ page }, use) => use(page.getByRole('region', { name: 'What it stands on' })),
   line: async ({ page }, use) => use(page.getByRole('region', { name: 'How you got here' })),
-  text: async ({ page }, use) => use(page.getByRole('region', { name: 'The full text' })),
+  text: async ({ page }, use) => use(page.getByRole('region', { name: 'What you worked out' })),
   details: async ({ page }, use) => use(page.getByRole('complementary', { name: 'Details' })),
 });
 
