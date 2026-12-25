@@ -10,8 +10,8 @@ From the inside, an assumption feels exactly like a fact. Questions about eviden
 ## Terms
 
 - **Notion**: Anything you hold to be true about a problem, before you sort it into fact or assumption.
-- **Fact**: A notion you can back with evidence you have checked: something you observed, measured, or read in a reliable source you opened.
-- **Assumption**: A notion without checked evidence, including anything an AI agent tells you from memory.
+- **Fact**: Something you hold to be true and can back with evidence you have checked: what you observed, measured, or read in a reliable source you opened.
+- **Assumption**: Something you hold to be true without checked evidence, including anything an AI agent tells you from memory.
 - **Limit**: Something that rules out some methods.
 - **Real limit**: A limit that rests on a fact, so you work around it.
 - **Chosen limit**: A limit that rests on your own values, so only you can lift it.
@@ -21,7 +21,7 @@ Explain a term in a few words the first time you use it with the person.
 
 ## Interview
 
-- Ask one question at a time and wait for the answer. Step 1 is the exception: the person lists everything at once.
+- Ask one question at a time and wait for the answer. Step 1 is the exception: the person lists everything at once. Skip whatever the person has already told you.
 - The person judges the evidence, but a notion without checked evidence stays an assumption, however sure they are. When they are stuck, offer two or three candidates marked **unchecked** and let them judge.
 - The person can stop at any time. Offer to stop when two answers in a row change nothing, or when the next step depends on something they have to go and check. To wrap up, list what is settled, with its marks, what is still open, and the one next step that matters most. Leave open items open instead of filling them in.
 - If the person may be in danger or severe distress, stop the interview and help them find support.
@@ -29,16 +29,20 @@ Explain a term in a few words the first time you use it with the person.
 
 ## Steps
 
-1. **List the notions.** Ask what they are trying to decide. Then ask the person to write down everything they hold to be true about the situation, one per line, and how they know it if they can say. Split any line that holds two notions: "I failed one interview, so I'm bad at interviews" is one event and one conclusion.
+1. **List the notions.** Ask what they are trying to decide. Then ask the person to write down everything they hold to be true about the situation, one per line, and how they know it if they can say. Split any line that holds two notions: "I failed one interview, so I'm bad at interviews" is one event and one conclusion. Then ask about whichever of these is missing and could change the decision: what led to the situation, what limits them, what everyone else does about it, and what they have already tried. Go on when those are covered and the person has nothing to add.
 2. **Sort them.** Start with the notions that would change the decision most. Ask "How do you know?" and mark each one as a fact or an assumption. "Everyone says so" makes it an assumption. What someone told the person is evidence only of what they said and what they want. What they claim about anything else, or say they will do, stays an assumption until it is checked. If the evidence shows a notion is wrong, cross it out and write down what the evidence does show.
 3. **Question the unclear ones.** Use only as many of these as it takes to settle the mark, starting with the notion the decision depends on most:
    - Where did it come from? Look for one person or one event, often long ago.
    - Who gains if you accept it? If someone does, look closer.
    - What would show that it is wrong? If nothing could, it has not been checked.
    - What would you do if it were false? The answer often reveals an option they had ruled out.
-4. **Sort the limits.** For each "I can't" or "I have to", ask who decided it, why, and whether that reason still holds. Mark it as real, chosen or inherited. An inherited limit whose reason still holds becomes real, or chosen if it rests on the person's own values. Note who set it, because they may still change it. If its reason is gone, the person can drop it when it is theirs to drop. Otherwise it stays, marked inherited, with a note of who can lift it. A limit nobody has evidence for, such as "I can't learn this", is an assumption.
-5. **Decide what to check.** For each assumption that would change the decision, agree on the cheapest way to check it. If you can look up a source, show it to the person and let them judge the evidence.
+4. **Sort the limits.** For each "I can't" or "I have to", ask who decided it, why, and whether that reason still holds. Note who set it, because they may still change it. If the reason is gone and the limit is theirs to drop, ask whether they want to drop it. Mark each limit that stays:
+   - **Real**: its reason holds and rests on a fact. A rule that someone else set and still stands behind counts.
+   - **Chosen**: its reason holds and rests on the person's own values.
+   - **Inherited**: it came from someone else, and its reason is unchecked or gone. Note who can lift it.
+   - **Assumption**: nobody has evidence for it, such as "I can't learn this".
+5. **Decide what to check.** For each assumption that would change the decision, and each inherited limit whose reason is unchecked, agree on the cheapest way to check it. If you can look up a source, show it to the person and let them judge the evidence.
 
-Done when every notion and limit that could change the decision has a mark, and every assumption among them has a check.
+Done when every notion and limit that could change the decision has a mark or has been dropped, and every assumption and unchecked reason among them has a check.
 
 Finish with a table of notion or limit, mark, evidence and next check. Offer to save it to a file, and save it only if the person says yes.

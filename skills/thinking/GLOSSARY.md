@@ -1,6 +1,6 @@
 # Thinking
 
-The words that the thinking skills use. A **problem** starts as a pile of **notions**. Checking turns some of them into **facts**. A fact plus its checked **reason** becomes **knowledge**. A **framed question** then says what an answer must do. Knowledge lets you build a **method** that fits your **limits**, and its **application** shows whether it works.
+The words that the thinking skills use. A **problem** starts as a pile of **notions**. Checking turns some of them into **facts**, crosses out those that are wrong, and leaves the rest as **assumptions**. A fact plus its checked **reason** becomes **knowledge**. A **framed question** then says what an answer must do. Knowledge lets you build a **method** that fits your **limits**, and its **application** shows whether it works.
 
 ## The problem
 
@@ -23,11 +23,11 @@ Anything you hold to be true about a problem, before you sort it into fact or as
 _Avoid_: Belief, idea, opinion
 
 **Fact**:
-A notion you can back with evidence you have checked: something you observed, measured, or read in a reliable source you opened.
+Something you hold to be true and can back with evidence you have checked: what you observed, measured, or read in a reliable source you opened.
 _Avoid_: Truth, first principle
 
 **Assumption**:
-A notion without checked evidence, including anything an AI agent tells you from memory.
+Something you hold to be true without checked evidence, including anything an AI agent tells you from memory.
 _Avoid_: Guess, hypothesis
 
 **Reason**:

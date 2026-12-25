@@ -78,6 +78,8 @@ The thinking skills help a person think any problem through, including what a pr
 
 When you change a definition, change it in the glossary first, then search `skills/thinking/` for the old wording and update every copy. Use one term for each meaning, and don't use the words listed under `_Avoid_` for it.
 
+The skills repeat other rules too, sometimes in different words, such as how to wrap up, when to skip a question and when a test is unsafe. These have no master copy. When you change a rule, search `skills/thinking/` for its key words and update every copy that should still match.
+
 ## User-invoked skills
 
 By default the agent can start a skill on its own. To make a skill run only when a person starts it, set both of these, or neither:

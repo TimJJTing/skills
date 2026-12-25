@@ -13,8 +13,8 @@ Use Socratic questioning to examine what a person assumes, then help them build 
 - **Problem**: The gap between how things are and what you want, stated without naming a solution.
 - **Goal**: What you want, stated without how to get it.
 - **Notion**: Anything you hold to be true about a problem, before you sort it into fact or assumption.
-- **Fact**: A notion you can back with evidence you have checked: something you observed, measured, or read in a reliable source you opened.
-- **Assumption**: A notion without checked evidence, including anything an AI agent tells you from memory.
+- **Fact**: Something you hold to be true and can back with evidence you have checked: what you observed, measured, or read in a reliable source you opened.
+- **Assumption**: Something you hold to be true without checked evidence, including anything an AI agent tells you from memory.
 - **Reason**: What a notion, method or limit rests on: why it holds, or why it was set.
 - **Knowledge**: A fact together with a checked reason why it holds, so you can tell when it stops holding.
 - **Limit**: Something that rules out some methods.
@@ -33,7 +33,7 @@ Explain a term in a few words the first time you use it with the person.
 
 - Ask one question at a time and wait for the answer. Step 3 is the exception: the person lists everything at once.
 - The person supplies the notions and draws the conclusions. When they are stuck, offer two or three candidates marked **unchecked** and let them judge.
-- Build each question on their last answer. Skip any step they have already done.
+- Build each question on their last answer. Skip whatever the person has already told you, and any step they have already done.
 - The person can stop at any time. Offer to stop when two answers in a row change nothing, or when the next step depends on something they have to go and check. To wrap up, finish with the page below, and leave open items open instead of filling them in.
 - Go back to an earlier step only for something that could change the answer. If the same point comes up a second time, list it as open and move on.
 - If the person may be in danger or severe distress, stop the interview and help them find support.
@@ -69,16 +69,16 @@ Done when all four areas are covered and the person has nothing to add.
 
 Mark each notion as a fact or an assumption. Where the evidence is already clear, show those marks together and let the person correct them. For the rest, starting with those that matter most to the goal, ask "How do you know?" What someone told the person is evidence only of what they said and what they want. What they claim about anything else, or say they will do, stays an assumption until it is checked. Then:
 
-- For the fact the answer depends on most, ask why it holds, then ask "How do you know?" of that reason, once. With a checked reason, the fact becomes knowledge. Without one, it stays a fact, and the reason is an assumption.
+- For the fact the answer depends on most, if there is one, ask why it holds, then ask "How do you know?" of that reason, once. With a checked reason, the fact becomes knowledge: write down the reason and what would make it stop holding. Without one, it stays a fact, and the reason is an assumption.
 - For a notion the evidence shows is wrong, cross it out and write down what the evidence does show.
-- For a limit, ask who set it and why, and mark it as real, chosen or inherited. The person can drop an inherited limit whose reason is gone only if it is theirs to drop. A limit nobody has evidence for, such as "I can't learn this", is an assumption.
+- For a limit, ask who set it and why, and mark it as real, chosen or inherited. A rule that someone else set and still stands behind is real. The person can drop a limit whose reason is gone, but only if it is theirs to drop. A limit nobody has evidence for, such as "I can't learn this", is an assumption.
 - For an assumption that would change the answer, ask whether they can check it now. If you can look up a source, show it to them and let them judge the evidence.
 
 Point out any notions that contradict each other. Then, for the one notion the answer depends on most, ask who would disagree and what they would say, and ask what else must be true if it is true.
 
 An answer can change a mark or add a notion. Show the sorted page. If there are too few facts to build on, name the one or two assumptions most worth checking and how to check them, then offer to stop here until they have.
 
-Done when every notion that could change the answer has a mark. The person judges the evidence, but a notion without checked evidence stays an assumption, however sure they are.
+Done when every notion that could change the answer has a mark, contradictions are settled or listed as open, and the person has said who would disagree and what else must be true, or left that open. If there is a fact the answer depends on most, its reason must also be checked or marked as an assumption. The person judges the evidence, but a notion without checked evidence stays an assumption, however sure they are.
 
 ### 5. Frame the question
 
@@ -106,21 +106,23 @@ Done when there are three methods, or fewer if the person sees no others after l
 
 Ask the person to check each method against every condition and limit in the framed question: it passes, it fails, or nobody knows yet. An unknown is an assumption to test in step 8. Ask them to pick a method that fails nothing. If every method fails, ask which condition or limit can change, or ask for another method. If neither helps, end here with the conflict.
 
-Then ask: "In plain words, what makes this method work, and is that true in your situation?" If it isn't, change the method or pick another. If it is unchecked, mark it as an assumption to test in step 8. Where they get stuck or reach for jargon, return to the notion underneath and sort it again.
+Then ask: "In plain words, what makes this method work, and is that true in your situation?" Ask "How do you know?" of the answer. If it isn't true here, change the method or pick another. If it rests on knowledge from somewhere else, check that the reason holds here too. If it is unchecked, or is a fact from somewhere else without a checked reason, mark it as an assumption to test in step 8. Where they get stuck or reach for jargon, return to the notion underneath and sort it again.
 
 Next, ask: "If you do this, what else will happen?" If a consequence breaks a condition or the goal, change the method or pick another.
 
-Done when they can explain what they will do and why it fits them, without jargon.
+Done when the chosen method fails no condition or limit, its consequences break nothing, every unknown is marked as an assumption, and the person can explain what they will do and why it fits them, without jargon.
 
 ### 8. Design a small test
 
 Ask which assumption the choice depends on most. Together, design the cheapest test that could prove it wrong, with an end date and a maximum cost. Agree beforehand which result means go ahead, which means stop, and what to do if it is unclear. If the choice rests on no important assumption, say so and skip the test.
 
-Done when the person has a test, a date, a maximum cost, and all three results written down, or needs no test.
+If running the test could itself seriously harm someone's health, safety, legal position or savings, don't run it. Look for a safer test. If there is none, agree on which qualified person to ask and what to ask them.
+
+Done when the person has a test, a date, a maximum cost, and all three results written down, needs no test, or knows which qualified person to ask and what to ask them.
 
 ## The page
 
-Finish with this page in the conversation, in the person's own words. Leave out any section that doesn't apply. If the walkthrough stops early, write "Stopped at step <number>" under the title, and "No method chosen yet" if that is so. Offer to save it to a file, and save it only if they say yes.
+Finish with this page in the conversation, in the person's own words. Leave out any section or line that doesn't apply. If the walkthrough stops early, write "Stopped at step <number>" under the title, and "No method chosen yet" if that is so. Offer to save it to a file, and save it only if they say yes.
 
 ```markdown
 # <problem in one sentence>
@@ -129,7 +131,7 @@ Finish with this page in the conversation, in the person's own words. Leave out 
 **What others need:** <who, and what they are trying to do> (fact | assumption)
 
 ## Facts
-- <fact>. Evidence: <what they checked>. Reason: <only if checked>
+- <fact>. Evidence: <what they checked>. Reason: <only if checked>. Stops holding if: <only for knowledge>
 
 ## Assumptions
 - <assumption>. To check: <how>
@@ -154,6 +156,7 @@ Finish with this page in the conversation, in the person's own words. Leave out 
 - Go ahead if: <result>
 - Stop if: <result>
 - If unclear: <what to do>
+- If no test is safe, ask instead: <which qualified person, and what to ask them>
 
 ## Still open
 - <what is not settled, and what would settle it>

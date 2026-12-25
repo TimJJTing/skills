@@ -13,9 +13,8 @@ A vague question accepts any answer. A framed question says what an answer has t
 - **Framed question**: A problem written as what is given, what to find, and what the answer must fulfil, so that an answer can be checked.
 - **Condition**: Something the answer must fulfil, stated so you can tell whether it does. A condition judges the answer, while a limit rules out methods.
 - **Relation**: A condition that ties the answer to what is given, so that a change in what is given can change the answer.
-- **Notion**: Anything you hold to be true about a problem, before you sort it into fact or assumption.
-- **Fact**: A notion you can back with evidence you have checked: something you observed, measured, or read in a reliable source you opened.
-- **Assumption**: A notion without checked evidence, including anything an AI agent tells you from memory.
+- **Fact**: Something you hold to be true and can back with evidence you have checked: what you observed, measured, or read in a reliable source you opened.
+- **Assumption**: Something you hold to be true without checked evidence, including anything an AI agent tells you from memory.
 - **Limit**: Something that rules out some methods.
 
 Explain a term in a few words the first time you use it with the person.
@@ -56,12 +55,12 @@ You can judge that answer without looking at anyone's free days, so a day when n
 3. **Given.** Ask what they already know that bears on those conditions. For each item, ask "How do you know?" and mark anything without checked evidence as an assumption. If no condition uses the item yet, ask "How must the answer depend on this?" and add the reply to **such that**: it is the relation.
 4. **Within.** Ask what rules out some ways of doing it, who set that limit, and whether its reason still holds. Keep a limit that rests on a fact or on the person's own values. Drop one whose reason is gone, if it is theirs to drop. Keep any other, and list it as something to check or to have lifted. Leave the clause out if no limits remain.
 5. **Check the whole question.** Write it out in the order that reads better, then test it yourself. Raise what fails with the person, one point at a time:
-   - **Relation:** Can you judge an answer without looking at what is given? If so, the relation is missing. Then try an answer that mixes the givens up: if it passes, the relation is incomplete.
+   - **Relation:** Can you judge an answer without looking at what is given? If so, the relation is missing. Then try an answer that contradicts something given: if it passes, the relation is incomplete.
    - **Unused items:** Could a different value of this given change which answers pass? If not, remove it, or add the relation that uses it.
    - **Missing items:** Is anything needed to judge an answer not given? Add it, or write down how to find it out.
    - **Conflict:** Can one answer fulfil every condition within the limits? If not, show the conflict and ask which condition or limit can change. If none can, finish with the conflict and what would have to change.
    - **Solution:** Does **find** or a condition name a solution? Replace it with what that solution is for. A system or decision that is already in place can stay, as a given or a limit, and so can the options in a choice.
 
-Done when the question passes all five tests and the person agrees that an answer to it would settle their problem.
+Done when the question passes all five tests and the person agrees that an answer to it would settle their problem. Also done when a conflict remains that nobody can resolve, and the person knows what would have to change.
 
-Finish with the framed question, and list below it the assumptions and limits to check, and anything still missing. Offer to save it to a file, and save it only if the person says yes. Then ask whether they want to look for an answer now. If the question is about a product, it is what requirements start from: writing them is separate work.
+Finish with the framed question, or the conflict and what would have to change, and list below it the assumptions and limits to check, and anything still missing. Offer to save it to a file, and save it only if the person says yes. Unless a conflict remains, ask whether they want to look for an answer now. If the question is about a product, it is what requirements start from: writing them is separate work.
