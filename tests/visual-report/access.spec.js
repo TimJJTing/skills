@@ -64,3 +64,47 @@ test('keeps the order of the page on a phone, with each check after what it chec
   expect(ids.join(' ')).toBe('P G Q C1 C2 L1 L2 O1 L3 M1 M2 M3 K1 F1 F2 F3 F4 F5 F6 A1 A2 T1 A3');
   await expect(item(map, 'A3')).toContainText('Your choice rests on this');
 });
+
+// Tabs on from a selected item, and names every control that ends up behind the open details panel.
+const tabBehindPanel = async (page, details, presses) => {
+  const hidden = [];
+  for (let i = 0; i < presses; i++) {
+    await page.keyboard.press('Tab');
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    hidden.push(...await details.evaluate(panel => {
+      const e = document.activeElement;
+      if (panel.contains(e) || e === document.body) return [];
+      const a = e.getBoundingClientRect(), b = panel.getBoundingClientRect();
+      const x = Math.min(a.right, b.right) - Math.max(a.left, b.left), y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      return x > 2 && y > 2 ? [e.getAttribute('aria-label') || e.textContent] : [];
+    }));
+  }
+  return hidden;
+};
+
+test('never moves the focus behind the details on a phone', async ({ page, open, text, details }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(sample());
+  await text.locator('[data-text="M1"]').getByRole('button').first().focus();
+  await page.keyboard.press('Enter');
+  expect(await tabBehindPanel(page, details, 15)).toEqual([]);
+});
+
+test('never moves the focus behind the details in the journey', async ({ page, open, line, details }) => {
+  await open(sample());
+  await showLine(page);
+  await item(line, 'Q').focus();
+  await page.keyboard.press('Enter');
+  await expect(item(line, 'Q')).toBeInViewport({ ratio: 1 });
+  expect(await tabBehindPanel(page, details, 30)).toEqual([]);
+});
+
+test('tells a screen reader what is finished, in the text too', async ({ open, text }) => {
+  const data = sample();
+  const set = (id, more) => Object.assign(data.items.find(x => x.id === id), more);
+  set('O1', { settled: 'it does' }); set('L2', { lifted: 'the landlord' }); set('T1', { result: 'they slept' });
+  await open(data);
+  await expect(item(text, 'O1')).toHaveAccessibleName(/settled/i);
+  await expect(item(text, 'L2')).toHaveAccessibleName(/lifted/i);
+  await expect(item(text, 'T1')).toHaveAccessibleName(/done/i);
+});

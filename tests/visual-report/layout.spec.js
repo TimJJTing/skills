@@ -93,3 +93,21 @@ test('lays the map out again when the window changes', async ({ page, open, map 
   await page.waitForTimeout(200);
   check(await measure(map));
 });
+
+test('never draws another item’s support as if it were the choice’s', async ({ page, open, map }) => {
+  const color = (from, to) => map.locator(`path[data-from="${from}"][data-to="${to}"]`).getAttribute('stroke');
+  const legend = page.getByRole('list', { name: 'Lines', exact: true });
+  await open(sample());
+  const support = await color('M1', 'K1');
+  await expect(legend).not.toContainText('selected', { useInnerText: true });
+  await item(map, 'M3').click();
+  expect(await color('M3', 'A1')).not.toBe(support);
+  await expect(legend).toContainText('Linked to the selected item', { useInnerText: true });
+  await item(map, 'K1').click();
+  expect(await color('M1', 'K1')).toBe(support);
+  expect(await color('M2', 'K1')).not.toBe(support);
+  const data = sample();
+  delete data.chosen;
+  await open(data);
+  await expect(legend).not.toContainText('Under your choice');
+});
