@@ -59,7 +59,7 @@ Use `socrates-asks` for a difficult problem or a decision that is difficult to c
 
 Only you can start `socrates-asks`. Type `/socrates-asks` in Claude Code and Antigravity CLI, or `$socrates-asks` in Codex. Your agent can start the other skills when they are useful.
 
-These skills ask you questions, and you make the decisions. `socrates-asks` starts with Socratic questioning, which examines what you think and why. Then it helps you to build and test a method. The [glossary](skills/thinking/GLOSSARY.md) gives the meaning of the special words.
+These skills ask you questions, and you make the decisions. `socrates-asks` starts with Socratic questioning, which examines what you think and why. Then it helps you to build and test a method. At the end, it gives you a page that shows what each item rests on and how you got there. The [glossary](skills/thinking/GLOSSARY.md) gives the meaning of the special words.
 
 ## License
 

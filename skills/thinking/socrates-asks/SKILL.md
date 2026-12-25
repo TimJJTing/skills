@@ -26,6 +26,11 @@ Use Socratic questioning to examine what a person assumes, then help them build 
 - **Relation**: A condition that ties the answer to what is given, so that a change in what is given can change the answer.
 - **Method**: A general way to solve a kind of problem, which others can copy.
 - **Application**: A method used in one particular situation: yours.
+- **Layer**: Where an item sits on a finished page, from what you want at the top to what you hold to be true at the bottom: want, question, answer, knowledge or ground.
+- **Journey**: The way your thinking went, from your opening words to where you are now, as a series of moves.
+- **Move**: One question or test result that added or changed something on the page, and where it took you.
+- **Dive**: A move to a lower layer, closer to the evidence.
+- **Climb**: A move to a higher layer, closer to what you want.
 
 Explain a term in a few words the first time you use it with the person.
 
@@ -128,40 +133,93 @@ Finish with this page in the conversation, in the person's own words. Leave out 
 # <problem in one sentence>
 
 **Goal:** <goal>
-**What others need:** <who, and what they are trying to do> (fact | assumption)
+**What others need:** <who, and what they are trying to do> [F2 or A1]
 
 ## Facts
-- <fact>. Evidence: <what they checked>. Reason: <only if checked>. Stops holding if: <only for knowledge>
+- F1. <fact>. Evidence: <what they checked>
+
+## Knowledge
+- K1. <fact> [F1] because <the fact that explains it> [F2]. Stops holding if: <what would end it>
 
 ## Assumptions
-- <assumption>. To check: <how>
+- A1. <assumption>. To check: <how>
+- A2. ~~<crossed-out notion>~~ Disproved by: <fact> [F3]
 
 ## Limits
-- <limit> (real | chosen | inherited). Set by: <who, if someone else>
+- L1. <limit> (real). Rests on: <fact> [F4]. Set by: <who, if someone else>
+- L2. <limit> (chosen | inherited). Set by: <who, if someone else>
 
 ## Question
-<the framed question, in the order that reads better>
+<the framed question, in the order that reads better, with the ID after each given, condition and limit>
+
+- C1. <condition>. Rests on: <fact, knowledge or assumption it is based on, if any> [F1]
 
 ## Methods
-1. <method>. Rests on: <facts>. Assumes: <assumptions, or nothing>
-2. ...
-3. ...
+- M1. <method>
+  - Rests on: <fact> [F3]; <knowledge> [K1]
+  - Assumes: <assumption> [A1]
+  - Ruled out by: <limit> [L2]
+  - Fails: <condition or limit> [C1]
 
 ## Choice
-<method>, because <why it fits this situation>
+<method> [M1], because <why it fits this situation>
 
 ## Small test
-- Testing: <assumption>
-- Test: <what, by when, at what maximum cost>
-- Go ahead if: <result>
-- Stop if: <result>
-- If unclear: <what to do>
+- T1. <what, by when, at what maximum cost>
+  - Checks: <assumption> [A1]
+  - Go ahead if: <result>
+  - Stop if: <result>
+  - If unclear: <what to do>
 - If no test is safe, ask instead: <which qualified person, and what to ask them>
 
 ## Still open
-- <what is not settled, and what would settle it>
+- O1. <what is not settled, and what would settle it>. Checks: <the item it is about> [L2]
+
+## Journey
+Started with: "<their opening words>" → <item> [M3]; <item> [F1]
+1. Climb: "<question>" → <item it added or changed> (goal)
+2. Dive: "<question>" → <item> [F2]; <item> [A1]
+
+**You are here:** <the last items reached> [T1]
 
 **Next step:** <the one that matters most>
 ```
 
-The person can come back with the page or a test result. Keep what is settled, and start from the open items or from the step that the result changes.
+### IDs and refs
+
+An ID is a letter for the kind of item and a number. Give IDs only when you write this page, so that the interview stays a conversation.
+
+- **Every item in a section above has an ID**, crossed-out notions included. The problem, goal, question and choice have none, because there is only one of each.
+- **A ref is the item's full statement, then its ID**, so nobody has to look an ID up. After a label such as "Rests on", repeat the statement as it is written in its own section. Inside a sentence, such as knowledge or the framed question, fit the wording to the sentence. Cross out a ref to a crossed-out notion too.
+- **Label a ref with one of these**: Rests on, Assumes (when it rests on an assumption), Checks, Ruled out by, Fails or Disproved by.
+- **Every notion that something rests on is an item of its own.** If a method assumes something that isn't listed yet, add it to the assumptions.
+- **Knowledge rests on at least two facts**: the one that holds and whatever explains it. List them all under Facts. If the explanation is unchecked, list it as an assumption and leave the knowledge out.
+
+### Journey
+
+List the moves in the order they happened, at most one for each question or test result. Quote the question that was asked, or write "Test result: <result>". Leave out questions that added or changed nothing. Name each move by where it went: **Dive**, **Climb**, or **Across** for the same layer.
+
+| Layer | Items |
+|---|---|
+| Want | problem, goal |
+| Question | framed question, conditions, limits |
+| Answer | methods, choice |
+| Knowledge | knowledge |
+| Ground | facts, assumptions |
+
+A small test is in the layer of the assumption it checks, and an open item is in the layer of the item it is about.
+
+Use only what you can still see in the conversation. Where part of it is missing, write "Earlier moves not recorded" in its place, and quote the opening words only if you can see them.
+
+### Before you show the page
+
+Check that every ID in brackets has an item on the page, that every ref repeats its item's statement, and that no knowledge rests on an assumption. Correct what fails.
+
+## Coming back
+
+The person can come back with the page or a test result. Keep what is settled, and start from the open items or from the step that the result changes. If the page has no IDs, add them first.
+
+- **IDs stay the same.** Give a new item the next unused number.
+- **An item that changes kind gets a new ID** that names the old one, such as "F6 (was A2). <fact>". Move it to its new section, and update every ref to it.
+- **An assumption that turns out wrong keeps its ID.** Cross it out, name the fact that disproves it, and check again whatever rests on it.
+- **The journey continues.** Add the new moves after the old ones, and update "You are here".

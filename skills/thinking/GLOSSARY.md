@@ -1,6 +1,6 @@
 # Thinking
 
-The words that the thinking skills use. A **problem** starts as a pile of **notions**. Checking turns some of them into **facts**, crosses out those that are wrong, and leaves the rest as **assumptions**. A fact plus its checked **reason** becomes **knowledge**. A **framed question** then says what an answer must do. Knowledge lets you build a **method** that fits your **limits**, and its **application** shows whether it works.
+The words that the thinking skills use. A **problem** starts as a pile of **notions**. Checking turns some of them into **facts**, crosses out those that are wrong, and leaves the rest as **assumptions**. A fact plus its checked **reason** becomes **knowledge**. A **framed question** then says what an answer must do. Knowledge lets you build a **method** that fits your **limits**, and its **application** shows whether it works. Your **journey** is how you got there.
 
 ## The problem
 
@@ -76,3 +76,25 @@ _Avoid_: Approach
 **Application**:
 A method used in one particular situation: yours.
 _Avoid_: Implementation, execution
+
+## The way there
+
+**Layer**:
+Where an item sits on a finished page, from what you want at the top to what you hold to be true at the bottom: want, question, answer, knowledge or ground.
+_Avoid_: Level, tier
+
+**Journey**:
+The way your thinking went, from your opening words to where you are now, as a series of moves.
+_Avoid_: History, log
+
+**Move**:
+One question or test result that added or changed something on the page, and where it took you.
+_Avoid_: Step, stop
+
+**Dive**:
+A move to a lower layer, closer to the evidence.
+_Avoid_: Drill down
+
+**Climb**:
+A move to a higher layer, closer to what you want.
+_Avoid_: Float up, zoom out
