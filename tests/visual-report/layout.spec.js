@@ -111,3 +111,10 @@ test('never draws another item’s support as if it were the choice’s', async 
   await open(data);
   await expect(legend).not.toContainText('Under your choice');
 });
+
+test('keeps the choice’s lines on top where lines share an arrow', async ({ open, map }) => {
+  await open(sample());
+  await item(map, 'K1').click();
+  const order = await map.locator('path[data-to="K1"]').evaluateAll(all => all.map(e => e.dataset.from));
+  expect(order.at(-1)).toBe('M1');
+});

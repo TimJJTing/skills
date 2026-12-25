@@ -136,3 +136,28 @@ test('does not move the page under a tapped ref on a phone', async ({ page, open
   expect(await top(), 'after closing').toBeLessThan(3);
   await expect(ref).toBeFocused();
 });
+
+// Every way in, across and out of the details must leave the focus on something the person can see.
+for (const [size, viewport] of [['phone', { width: 390, height: 844 }], ['desktop', { width: 1440, height: 900 }]]) {
+  for (const from of ['map', 'text', 'journey']) for (const via of [null, 'Show on the map', 'Show in the text', 'scrolling away']) for (const out of ['Escape', 'Close']) {
+    test(`closing the details keeps the focus in sight: ${size}, ${from}, ${via || 'straight back'}, ${out}`, async ({ page, open, map, line, text, details }) => {
+      await page.setViewportSize(viewport);
+      await open(sample());
+      if (from === 'journey') await showLine(page);
+      const start = from === 'text' ? text.locator('[data-text="M1"] ul').getByRole('button').first() : item(from === 'map' ? map : line, 'K1');
+      await start.click();
+      const settle = () => page.evaluate(() => new Promise(done => setTimeout(done, 60)));
+      if (via === 'scrolling away') await page.evaluate(() => scrollBy(0, 900));
+      else if (via) await details.getByRole('button', { name: via }).click();
+      await settle();
+      const focused = page.locator(':focus');
+      const before = via !== 'scrolling away' && await focused.boundingBox();
+      if (out === 'Close') await details.getByRole('button', { name: 'Close' }).click();
+      else await page.keyboard.press('Escape');
+      await settle();
+      if (via === 'scrolling away' && out === 'Escape') return;
+      await expect(focused).toBeInViewport({ ratio: 0.9 });
+      if (before) expect(Math.abs((await focused.boundingBox()).y - before.y), 'moved').toBeLessThan(3);
+    });
+  }
+}

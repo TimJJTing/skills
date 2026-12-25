@@ -452,7 +452,7 @@ function drawMap(sel, above, below) {
     const all = plan.ports.get(id + side), b = cards.get(id), step = Math.min(12, (b.r - b.l - 20) / all.length);
     return b.x + (all.indexOf(net) - Math.floor(all.length / 2)) * step + (side === 't' ? 3 : -3);
   };
-  const thin = [], thick = [];
+  const thin = [], marked = [], thick = [];
   for (const e of plan.routes) {
     const rests = e.kind === 'rests', on = sel
       ? e.from === sel || e.to === sel || (rests && ((above.has(e.from) && above.has(e.to)) || (below.has(e.from) && below.has(e.to))))
@@ -466,9 +466,9 @@ function drawMap(sel, above, below) {
       points = [[x1, e.sa === 'b' ? a.b : a.t], [x1, y1], ...(e.g == null ? [] : [[laneX(e.g, e.net), y1], [laneX(e.g, e.net), y2]]), [x2, y2], [x2, e.sb === 'b' ? b.b + 1 : b.t - 1]];
     }
     const strong = rests && core.has(e.from) && core.has(e.to), picked = rests && !strong && sel;
-    (strong || picked ? thick : thin).push(stroke('map', strong ? 'strong' : picked ? 'picked' : rests ? 'rests' : e.kind === 'checks' ? 'checks' : 'x', e, points, strong || picked ? 2 : 1.3, DASH[e.kind]));
+    (strong ? thick : picked ? marked : thin).push(stroke('map', strong ? 'strong' : picked ? 'picked' : rests ? 'rests' : e.kind === 'checks' ? 'checks' : 'x', e, points, strong || picked ? 2 : 1.3, DASH[e.kind]));
   }
-  mapNet.append(...thin, ...thick);
+  mapNet.append(...thin, ...marked, ...thick);
 }
 
 /* ---------- The journey line ---------- */
@@ -613,6 +613,7 @@ function select(id) {
   show();
 }
 // Opening and closing the details changes the layout around them, so hold still what the person selected.
+// The opener is the control that the person last left for the details, and closing them goes back to it.
 let opener = null;
 function holding(e, change) {
   const top = e?.getClientRects().length ? e.getBoundingClientRect().top : null;
@@ -621,14 +622,24 @@ function holding(e, change) {
 }
 function close() {
   const was = sel, inside = side.contains(document.activeElement);
-  holding(opener, () => select(null));
-  const back = opener?.dataset.id === was && opener.isConnected && opener.getClientRects().length ? opener : cardOf(was);
-  if (was && inside) back?.focus({preventScroll: back === opener});
+  const shown = opener?.getClientRects().length > 0, y = shown ? opener.getBoundingClientRect().top : -1;
+  // If the person has scrolled on, hold still what they are reading now.
+  holding(y >= 0 && y < innerHeight ? opener : document.elementFromPoint(innerWidth / 3, 80), () => select(null));
+  const back = shown && opener.dataset.id === was ? opener : cardOf(was);
+  if (!was || !inside || !back) return;
+  // Safari would scroll even to a control that is in sight.
+  const r = back.getBoundingClientRect();
+  back.focus({preventScroll: r.top >= 0 && r.bottom <= innerHeight});
 }
 const DO = {
   close,
-  map() { view = 'map'; show(); const c = cardOf(sel); c.scrollIntoView({block: 'center'}); c.focus({preventScroll: true}) },
-  text() { const t = text.querySelector(`[data-text="${CSS.escape(sel)}"]`); t.scrollIntoView({block: 'center'}); t.querySelector('button').focus({preventScroll: true}) }};
+  map() { view = 'map'; show(); goTo(cardOf(sel)) },
+  text() { const t = text.querySelector(`[data-text="${CSS.escape(sel)}"]`); goTo(t.querySelector('button'), t) }};
+function goTo(control, whole = control) {
+  opener = control;
+  whole.scrollIntoView({block: 'center'});
+  control.focus({preventScroll: true});
+}
 app.addEventListener('click', ev => {
   const b = ev.target.closest('button');
   if (!b) return;
