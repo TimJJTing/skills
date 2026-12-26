@@ -1,4 +1,4 @@
-import { test, expect, sample, item } from './report.js';
+import { test, expect, sample, item, showLine } from './report.js';
 
 const only = (...items) => ({ items, journey: [] });
 const glyphColor = card => card.locator('svg').first().evaluate(svg => getComputedStyle(svg.querySelector('g')).stroke);
@@ -34,7 +34,8 @@ test.describe('state', () => {
     for (const id of ['F1', 'K1', 'L1']) await says(map, id, '✓ Checked');
     for (const id of ['A2', 'A3', 'L2']) await says(map, id, '? Unchecked');
     for (const id of ['M1', 'Q']) await says(map, id, '◐ Rests on something unchecked');
-    for (const id of ['A1', 'M3']) await says(map, id, '✕ Wrong, or rests on something wrong');
+    await says(map, 'A1', '✕ Wrong, or rests on something wrong');
+    await says(map, 'M3', '⊘ Wrong, or rests on something wrong');
     for (const id of ['P', 'G', 'C1', 'C2', 'L3', 'T1', 'O1']) {
       await expect(item(map, id), id).not.toContainText(/checked|wrong/i);
     }
@@ -213,4 +214,33 @@ test('the details have icon buttons in the corners, with a hint on hover and foc
   await expect(button('Close').getByText('Close')).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(item(map, 'K1')).toBeFocused();
+});
+
+test('includes what others need when its direct or indirect support falls', async ({ open, map, details }) => {
+  const data = sample();
+  data.items.find(x => x.id === 'F6').rests = ['F3'];
+  await open(data);
+  const falls = details.getByRole('list', { name: 'If this is wrong, these fall too' });
+  for (const id of ['F6', 'F3']) {
+    await item(map, id).click();
+    await expect(falls).toContainText('What others need: ' + data.others.text);
+  }
+  await expect(item(falls, 'F6')).toBeVisible();
+  await item(map, 'F1').click();
+  await expect(falls).not.toContainText('What others need');
+});
+
+test('uses the unavailable icon for ruled-out and failed methods in every view', async ({ page, open, map, line, text, details }) => {
+  const data = sample();
+  data.journey.push({ direction: 'across', ask: 'Which option fails?', from: ['M2'], to: ['M3'] });
+  await open(data);
+  for (const id of ['M2', 'M3']) {
+    await expect(item(map, id)).toContainText('⊘');
+    await expect(item(text, id)).toContainText('⊘');
+    await item(map, id).click();
+    await expect(details.locator('p').first()).toContainText('⊘');
+    await expect(details.locator('p').first()).not.toContainText('✓');
+  }
+  await showLine(page);
+  for (const id of ['M2', 'M3']) await expect(item(line, id)).toContainText('⊘');
 });

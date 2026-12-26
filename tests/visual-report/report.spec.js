@@ -106,15 +106,74 @@ test.describe('an agent that slips up', () => {
   });
 });
 
-test('the example in the skill makes a sound report that shows every field', async ({ page, open, text }) => {
-  const guide = readFileSync(new URL('../../skills/thinking/socrates-wraps-up/references/visual-report.md', import.meta.url), 'utf8');
-  const example = guide.match(/```json\n([\s\S]*?)```/)[1];
-  await open(example);
-  await expect(page.getByRole('alert')).toHaveCount(0);
-  const flat = (await text.innerText()).replace(/\s+/g, ' ');
-  const skip = ['id', 'kind', 'direction'];
-  JSON.parse(example, (key, value) => {
-    if (typeof value === 'string' && !skip.includes(key)) expect(flat, key).toContain(value.replace(/\.$/, ''));
-    return value;
+test('warns about malformed entries and still reports missing refs', async ({ page, open, map }) => {
+  await open({
+    items: [null, { kind: 'F', text: 'No ID.' }, { id: 'M1', kind: 'M', text: 'Try it.', rests: ['F9'] }],
+    journey: [null, { direction: 1 }, { direction: 'start', to: ['M1'] }],
   });
+  const alert = page.getByRole('alert');
+  for (const fault of ['Item 1', 'Item 2', 'Journey entry 1', 'Journey entry 2', 'M1 refers to F9']) {
+    await expect(alert).toContainText(fault);
+  }
+  await expect(item(map, 'M1')).toBeVisible();
+  await open({ items: [null] });
+  await expect(alert).toContainText('Item 1');
+});
+
+test('the example in the skill makes a sound report that shows every field', async ({ page, open, text, map }) => {
+  const guide = readFileSync(new URL('../../skills/thinking/socrates-wraps-up/references/visual-report.md', import.meta.url), 'utf8');
+  const data = JSON.parse(guide.match(/```json\n([\s\S]*?)```/)[1]);
+  await open(data);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  const kinds = { P: 'Problem', G: 'Goal', Q: 'Question', F: 'Fact', K: 'Knowledge', A: 'Assumption',
+    L: 'Limit', C: 'Condition', M: 'Method', T: 'Small test', O: 'Still open' };
+  const labels = { evidence: 'Evidence', stops: 'Stops holding if', check: 'To check', setBy: 'Set by',
+    lifted: 'Lifted', settled: 'Settled', goAheadIf: 'Go ahead if', stopIf: 'Stop if', ifUnclear: 'If unclear', result: 'Result' };
+  const refs = { checks: 'Checks', ruledOutBy: 'Ruled out by', fails: 'Fails' };
+  for (const { id, kind, text: statement, ...fields } of data.items) {
+    const entry = text.locator(`[data-text="${id}"]`);
+    await expect(item(map, id)).toHaveAccessibleName(new RegExp(`^${id} ${kinds[kind]}:`));
+    await expect(item(entry, id)).toHaveAttribute('title', statement);
+    await expect(entry).toContainText(statement.replace(/\.$/, ''));
+    for (const [key, value] of Object.entries(fields)) {
+      if (key in labels) await expect(entry.locator('.notes')).toContainText(labels[key] + ': ' + value);
+      else if (key === 'was' || key === 'mark') await expect(entry).toContainText(key === 'was' ? `(was ${value})` : `(${value})`);
+      else if (key === 'wrong') await expect(entry.locator('.statement s')).toHaveCount(value ? 1 : 0);
+      else {
+        expect(['rests', 'disproves', ...Object.keys(refs)]).toContain(key);
+        for (const target of value) {
+          const reversed = key === 'disproves';
+          const source = reversed ? text.locator(`[data-text="${target}"]`) : entry;
+          const label = reversed ? 'Disproved by' : refs[key] || (target.startsWith('A') ? 'Assumes' : 'Rests on');
+          await expect(item(source.locator('.notes li').filter({ hasText: label + ':' }), reversed ? id : target)).toBeVisible();
+        }
+      }
+    }
+  }
+  await expect(text).toContainText(data.stopped);
+  const others = text.locator('.intro li').filter({ hasText: 'What others need:' });
+  await expect(others).toContainText(data.others.text);
+  for (const id of data.others.rests) await expect(item(others, id)).toBeVisible();
+  const choice = text.locator('#choice + .meaning + p');
+  await expect(item(choice, data.chosen)).toBeVisible();
+  await expect(choice).toContainText(data.because);
+  await expect(text.locator('p').filter({ hasText: 'Next step:' })).toContainText(data.next);
+  const moves = text.locator('ol li');
+  await expect(moves).toHaveCount(data.journey.length - 1);
+  for (const [i, move] of data.journey.entries()) {
+    const line = i ? moves.nth(i - 1) : text.locator('p').filter({ hasText: 'Started with:' });
+    if (move.gap) {
+      await expect(line).toHaveText('Earlier moves not recorded');
+      continue;
+    }
+    if (move.direction === 'start') await expect(line).toContainText(data.start);
+    else {
+      await expect(line.locator('.direction')).toHaveText(new RegExp(move.direction, 'i'));
+      await expect(line).toContainText(move.ask || 'Test result: “' + move.result + '”');
+    }
+    const ids = [...(move.from || []), ...move.to];
+    if (ids.includes('choice')) await expect(line).toContainText(data.because);
+    const shown = await line.getByRole('button').evaluateAll(bs => bs.map(b => b.getAttribute('aria-label').split(' ')[0]));
+    expect(shown).toEqual(ids.map(id => id === 'choice' ? data.chosen : id));
+  }
 });

@@ -75,3 +75,28 @@ test('names where a move came from when no earlier move reached it', async ({ pa
   await expect(item(move, 'M1')).toBeVisible();
   await expect(line.getByRole('columnheader', { name: /^2\./ })).not.toContainText('From');
 });
+
+test('distinguishes the choice from the method and links both to the same item', async ({ page, open, line, text, details, map }) => {
+  const data = sample();
+  data.journey = [
+    { direction: 'start', to: ['M1'] },
+    { direction: 'across', from: ['M1'], ask: 'Which will you try?', to: ['choice'] },
+  ];
+  await open(data);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(text.locator('ol li')).toContainText('Choice: Swap the bedrooms');
+  await expect(text.locator('ol li')).toContainText(data.because);
+  await showLine(page);
+  await expect(line.locator('p').filter({ hasText: 'You are here:' })).toContainText(data.because);
+  const cards = line.getByRole('table').getByRole('button', { name: /^M1\b/ });
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first()).not.toContainText(data.because);
+  await expect(cards.last()).toContainText(data.because);
+  await cards.last().click();
+  await expect(details).toContainText(data.because);
+  await details.getByRole('button', { name: 'Show on the map' }).click();
+  await expect(item(map, 'M1')).toBeFocused();
+  delete data.chosen;
+  await open(data);
+  await expect(page.getByRole('alert')).toContainText('choice');
+});

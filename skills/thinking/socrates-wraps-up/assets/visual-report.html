@@ -193,39 +193,52 @@ const list = v => v == null ? [] : [].concat(v);
 const warn = (title, lines) => h('div', {role: 'alert', class: 'warn'}, h('b', null, title), h('ul', null, lines.map(l => h('li', null, l))));
 
 /* ---------- Reading the data ---------- */
-let D;
-try { D = JSON.parse(document.getElementById('data').textContent); if (!Array.isArray(D.items)) throw Error('There is no list of items.') }
+let report;
+try { report = JSON.parse(document.getElementById('data').textContent); if (!Array.isArray(report.items)) throw Error('There is no list of items.') }
 catch (e) { app.append(warn('This report is broken: its data can’t be read.', [e.message])); return }
 
 const NAME = {P: 'Problem', G: 'Goal', Q: 'Question', C: 'Condition', L: 'Limit', M: 'Method', K: 'Knowledge', F: 'Fact', A: 'Assumption', T: 'Small test', O: 'Still open'};
 const REFS = ['rests', 'checks', 'ruledOutBy', 'fails', 'disproves'];
 
 // Refs that lead nowhere are reported, then dropped, so that the rest still works.
-const faults = [], I = new Map();
-for (const raw of D.items) {
-  if (!NAME[raw.kind]) faults.push(`${raw.id} has an unknown kind: ${raw.kind}.`);
-  else if (I.has(raw.id)) faults.push(`${raw.id} is used for more than one item.`);
-  else if ('PGQ'.includes(raw.kind) && [...I.values()].some(x => x.kind === raw.kind)) faults.push(`${raw.id} is a second ${NAME[raw.kind]}, and there can be only one.`);
-  else I.set(raw.id, {...raw, text: String(raw.text ?? '')});
+const faults = [], itemsById = new Map();
+const hasText = value => typeof value === 'string' && value.trim().length > 0;
+for (const [index, raw] of report.items.entries()) {
+  if (!hasText(raw?.id) || !hasText(raw.text)) {
+    faults.push(`Item ${index + 1} needs an ID and a statement.`);
+  } else if (raw.id === 'choice') {
+    faults.push(`Item ${index + 1} uses “choice”, which is reserved for the journey.`);
+  } else if (!hasText(raw.kind) || !Object.hasOwn(NAME, raw.kind)) {
+    faults.push(`${raw.id} has an unknown kind: ${raw.kind}.`);
+  } else if (itemsById.has(raw.id)) faults.push(`${raw.id} is used for more than one item.`);
+  else if ('PGQ'.includes(raw.kind) && [...itemsById.values()].some(x => x.kind === raw.kind)) faults.push(`${raw.id} is a second ${NAME[raw.kind]}, and there can be only one.`);
+  else {
+    const item = {...raw};
+    if (item.mark != null && !['real', 'chosen', 'inherited'].includes(item.mark)) {
+      faults.push(`${raw.id} has an unknown limit mark.`);
+      delete item.mark;
+    }
+    itemsById.set(item.id, item);
+  }
 }
-const known = (ids, who) => list(ids).filter(id => I.has(id) || (faults.push(`${who} refers to ${id}, which is not in this report.`), false));
-const items = [...I.values()];
-for (const x of items) for (const k of REFS) x[k] = known(x[k], x.id).filter(id => id !== x.id);
-const others = D.others && {text: D.others.text, rests: known(D.others.rests, 'What others need')};
-let count = 0;
-const J = list(D.journey).map(m => {
-  if (m.gap) return {gap: true, from: [], to: []};
-  const no = m.direction === 'start' ? 0 : ++count, who = no ? `Move ${no}` : 'The start';
-  return {...m, no, from: known(m.from, who), to: known(m.to, who)};
+const known = (ids, who, index = itemsById) => list(ids).filter(id => {
+  if (index.has(id)) return true;
+  faults.push(`${who} refers to ${id}, which is not in this report.`);
+  return false;
 });
-if (D.start && !J.some(m => m.no === 0)) J.unshift({no: 0, from: [], to: []});
-const here = J.findLast(m => m.to.length)?.to || [];
-const chosen = known(D.chosen, 'The choice')[0];
+const items = [...itemsById.values()];
+for (const x of items) for (const k of REFS) x[k] = known(x[k], x.id).filter(id => id !== x.id);
+const others = report.others && {text: report.others.text, rests: known(report.others.rests, 'What others need')};
+const chosen = known(report.chosen, 'The choice').find(id => {
+  if (itemsById.get(id).kind === 'M') return true;
+  faults.push(`The choice refers to ${id}, which is not a method.`);
+  return false;
+});
 
 /* ---------- What rests on what ---------- */
 const reach = step => id => { const seen = new Set(), go = i => step(i).forEach(n => { if (n !== id && !seen.has(n)) { seen.add(n); go(n) } }); go(id); return seen };
 const pointing = (k, id) => items.filter(x => x[k].includes(id)).map(x => x.id);
-const down = reach(id => I.get(id).rests), up = reach(id => pointing('rests', id));
+const down = reach(id => itemsById.get(id).rests), up = reach(id => pointing('rests', id));
 const core = new Set(chosen ? [chosen, ...down(chosen)] : []);
 
 /* ---------- State: the first rule that matches ---------- */
@@ -236,7 +249,7 @@ const crossed = x => x.wrong || pointing('disproves', x.id).length > 0;
 // A limit that someone lifted no longer applies, so it leaves nothing to check.
 const unchecked = x => x.kind === 'A' || (x.mark === 'inherited' && !x.lifted);
 for (const x of items) {
-  const below = [...down(x.id)].map(id => I.get(id));
+  const below = [...down(x.id)].map(id => itemsById.get(id));
   x.state = crossed(x) || below.some(crossed) ? 'bad'
     : unchecked(x) ? 'un'
     : below.some(unchecked) ? 'sh'
@@ -259,7 +272,7 @@ const tags = x => [
 /* ---------- What the text and the details panel both say about an item ---------- */
 const detailsOf = x => [['Evidence', x.evidence], ['Stops holding if', x.stops], ['To check', x.check], ['Set by', x.setBy], ['Lifted', x.lifted], ['Settled', x.settled]].filter(d => d[1]);
 const resultsOf = x => [['Go ahead if', x.goAheadIf], ['Stop if', x.stopIf], ['If unclear', x.ifUnclear], ['Result', x.result]].filter(d => d[1]);
-const assumed = id => I.get(id).kind === 'A';
+const assumed = id => itemsById.get(id).kind === 'A';
 const refsOf = x => [['Rests on', x.rests.filter(id => !assumed(id))], ['Assumes', x.rests.filter(assumed)], ['Ruled out by', x.ruledOutBy], ['Fails', x.fails],
   ['Disproved by', pointing('disproves', x.id)], ['Checks', x.checks]];
 
@@ -272,7 +285,12 @@ const SHAPE = {
 const glyph = (kind, look, label) => svg('svg', {class: 'gl ' + look, viewBox: '0 0 34 30', 'aria-hidden': 'true'},
   svg('g', null, svg('path', {d: SHAPE[kind]})),
   label && svg('text', {x: {M: 15, G: 14}[kind] || 17, y: {O: 17, T: 20}[kind] || 19}, label));
-const icon = x => STATE[x.state][0] && h('span', {'aria-hidden': 'true'}, STATE[x.state][0]);
+const OUT = '⊘';
+const stateIcon = x => x.out ? OUT : STATE[x.state][0];
+const icon = x => {
+  const mark = stateIcon(x);
+  return mark && h('span', {'aria-hidden': 'true'}, mark);
+};
 const spoken = x => h('span', {class: 'vh'}, `${x.id} ${NAME[x.kind]}: `);
 const say = x => h('span', {class: 'tx' + (x.gone ? ' gone' : '')}, x.text);
 
@@ -284,25 +302,24 @@ const under = (x, ...more) => {
 const card = (x, tall) => btn({class: `it ${x.look}${tall ? ' tall' : ''}${core.has(x.id) ? ' core' : ''}${x.id === chosen ? ' chosen' : ''}`, 'data-id': x.id, 'aria-pressed': 'false'},
   glyph(x.kind, x.look, x.id),
   h('span', null, spoken(x), say(x), under(x, core.has(x.id) && x.id !== chosen && h('span', {class: 'vh under'}, '. Your choice rests on this.'))));
-const OUT = '⊘';
 const chip = x => {
   const says = [...tags(x), words(x)].filter(Boolean).map(s => ', ' + s[0].toLowerCase() + s.slice(1)).join('');
   return btn({class: 'chip', 'data-id': x.id, title: x.text, 'aria-label': `${x.id} ${NAME[x.kind]}${says}: ${x.text}`},
-    glyph(x.kind, x.look, x.id), x.out ? h('span', {'aria-hidden': 'true'}, OUT) : icon(x));
+    glyph(x.kind, x.look, x.id), icon(x));
 };
 // A ref in running text: the full statement, then the item's shape.
 const open = s => String(s).replace(/\.\s*$/, ''), shut = s => /[.!?…。！？]["”’)]?\s*$/.test(s) ? String(s) : s + '.';
 const struck = (x, s) => x.gone ? h('s', {class: 'gone'}, s) : s;
-function ref(id) { const x = I.get(id); return [struck(x, open(x.text)), '\u00a0', chip(x)] }
+function ref(id) { const x = journeyItems.get(id); return [struck(x, open(x.text)), '\u00a0', chip(x)] }
 const refs = ids => ids.map((id, i) => [i ? '; ' : '', ref(id)]);
-const row = id => { const x = I.get(id); return h('li', null, btn({class: 'lk', 'data-id': id}, glyph(x.kind, x.look, id), h('span', null, spoken(x), say(x), under(x)))) };
+const row = id => { const x = itemsById.get(id); return h('li', null, btn({class: 'lk', 'data-id': id}, glyph(x.kind, x.look, id), h('span', null, spoken(x), say(x), under(x)))) };
 
 /* ---------- The layer map ---------- */
 const LAYERS = [['Want', 'what you are after'], ['Question', 'what an answer must do'], ['Answer', 'ways to get there'], ['Knowledge', 'facts you can explain'], ['Ground', 'what you hold to be true']];
 const LAYER = {P: 0, G: 0, Q: 1, C: 1, L: 1, M: 2, K: 3, F: 4, A: 4};
 // A small test and an open item sit in the layer of the item they check, the highest one if there are several.
 const layerOf = (id, seen = []) => {
-  const x = I.get(id);
+  const x = itemsById.get(id);
   if (x.kind in LAYER) return LAYER[x.kind];
   const on = x.checks.filter(c => !seen.includes(c)).map(c => layerOf(c, [...seen, id]));
   return on.length ? Math.min(...on) : x.kind === 'T' ? 4 : 1;
@@ -312,7 +329,7 @@ const groups = LAYERS.map(() => []), groupOf = new Map();
 {
   const join = (id, seen = []) => {
     if (groupOf.has(id)) return groupOf.get(id);
-    const x = I.get(id), on = x.kind in LAYER ? null : x.checks.find(c => !seen.includes(c) && layerOf(c) === layerOf(id));
+    const x = itemsById.get(id), on = x.kind in LAYER ? null : x.checks.find(c => !seen.includes(c) && layerOf(c) === layerOf(id));
     const g = on ? join(on, [...seen, id]) : [];
     if (!on) groups[layerOf(id)].push(g);
     if (!groupOf.has(id)) { g.push(id); groupOf.set(id, g) }
@@ -320,9 +337,10 @@ const groups = LAYERS.map(() => []), groupOf = new Map();
   };
   items.forEach(x => join(x.id));
 }
-const EDGES = items.flatMap(x => REFS.flatMap(kind => x[kind].map(to => ({from: x.id, to, kind}))));
+const lineKind = kind => ['rests', 'checks'].includes(kind) ? kind : 'x';
+const EDGES = items.flatMap(x => REFS.flatMap(kind => x[kind].map(to => ({from: x.id, to, kind, look: lineKind(kind)}))));
 // The question rests on almost everything, so its lines show only when they are asked for.
-const quiet = e => I.get(e.from).kind === 'Q';
+const quiet = e => itemsById.get(e.from).kind === 'Q';
 
 // Choose a row and a column for every item, so that lines are short and rarely cross.
 function arrange(C) {
@@ -331,7 +349,7 @@ function arrange(C) {
   pulls.forEach(e => { near.get(e.from).push(e.to); near.get(e.to).push(e.from) });
   const layers = groups.map((gs, l) => {
     const units = gs.flatMap(ids => { const out = []; for (let i = 0; i < ids.length; i += C) out.push({ids: ids.slice(i, i + C)}); return out });
-    const wide = u => I.get(u.ids[0]).kind === 'Q';
+    const wide = u => itemsById.get(u.ids[0]).kind === 'Q';
     const total = units.filter(u => !wide(u)).reduce((s, u) => s + u.ids.length, 0);
     const span = Math.max(1, Math.min(l ? 2 : 3, Math.floor(C / (total || 1))));
     units.forEach(u => { u.span = wide(u) ? Math.max(1, Math.floor(C / u.ids.length)) : span; u.w = u.span * u.ids.length; u.pinned = wide(u) });
@@ -423,7 +441,7 @@ function route(C, pos) {
     const below = b.row > a.row, level = a.row === b.row;
     const sa = below ? 'b' : 't', sb = below || level ? 't' : 'b';
     const c1 = below ? a.row + 1 : a.row, c2 = below || level ? b.row : b.row + 1;
-    const net = quiet(e) ? e.from : [e.to, e.kind === 'rests' || e.kind === 'checks' ? e.kind : 'x', sb].join(' ');
+    const net = quiet(e) ? e.from : [e.to, e.look, sb].join(' ');
     let g = null;
     if (c1 !== c2) {
       const mine = used.get(net) || used.set(net, new Set()).get(net);
@@ -465,11 +483,11 @@ function layMap() {
   const bands = LAYERS.map(([name, hint], l) => layers[l].length > 0 && h('section', {class: 'band', 'aria-label': name},
     h('h2', null, name, h('small', null, hint)),
     h('div', {class: 'rows'}, layers[l].map((ids, i) => {
-      if (!plan) return ids.map(id => card(I.get(id)));
+      if (!plan) return ids.map(id => card(itemsById.get(id)));
       // No lines pass through the top row. Give the problem and goal equal space even on an odd grid.
-      const pair = l === 0 && i === 0 && ids.length === 2 && ids.every(id => 'PG'.includes(I.get(id).kind));
-      const el = h('div', {class: 'row'}, pair ? h('div', {class: 'pair'}, ids.map(id => card(I.get(id)))) : ids.map(id => {
-        const {s, c} = pos.get(id), button = card(I.get(id), s === 1);
+      const pair = l === 0 && i === 0 && ids.length === 2 && ids.every(id => 'PG'.includes(itemsById.get(id).kind));
+      const el = h('div', {class: 'row'}, pair ? h('div', {class: 'pair'}, ids.map(id => card(itemsById.get(id)))) : ids.map(id => {
+        const {s, c} = pos.get(id), button = card(itemsById.get(id), s === 1);
         button.style.gridColumn = `${c * 2 + 2}/span ${s * 2 - 1}`;
         return button;
       }));
@@ -528,30 +546,61 @@ function drawMap(sel, above, below) {
       points = [[x1, e.sa === 'b' ? a.b : a.t], [x1, y1], ...(e.g == null ? [] : [[laneX(e.g, e.net), y1], [laneX(e.g, e.net), y2]]), [x2, y2], [x2, e.sb === 'b' ? b.b + 1 : b.t - 1]];
     }
     const strong = rests && core.has(e.from) && core.has(e.to), picked = rests && !strong && sel;
-    (strong ? thick : picked ? marked : thin).push(stroke('map', strong ? 'strong' : picked ? 'picked' : rests ? 'rests' : e.kind === 'checks' ? 'checks' : 'x', e, points, strong || picked ? 2 : 1.3, DASH[e.kind]));
+    (strong ? thick : picked ? marked : thin).push(stroke('map', strong ? 'strong' : picked ? 'picked' : e.look, e, points, strong || picked ? 2 : 1.3, DASH[e.kind]));
   }
   mapNet.append(...thin, ...marked, ...thick);
 }
 
 /* ---------- The journey line ---------- */
 const DIR = {climb: '↑ Climb', dive: '↓ Dive', across: '→ Across'};
+// A decision is a separate stop in the journey. Its controls still select the original method.
+const journeyItems = new Map(itemsById);
+if (chosen) {
+  const method = itemsById.get(chosen);
+  const reason = report.because ? ', because ' + shut(report.because) : '.';
+  journeyItems.set('choice', {...method, text: 'Choice: ' + open(method.text) + reason});
+}
+const moves = [];
+let count = 0;
+for (const [index, move] of list(report.journey).entries()) {
+  if (move?.gap === true) {
+    moves.push({gap: true, from: [], to: []});
+    continue;
+  }
+  const start = move?.direction === 'start';
+  const validDirection = hasText(move?.direction) && Object.hasOwn(DIR, move.direction);
+  if (!start && !(validDirection && (hasText(move.ask) || hasText(move.result)))) {
+    faults.push(`Journey entry ${index + 1} needs a direction and a question or test result.`);
+    continue;
+  }
+  const no = start ? 0 : ++count, who = no ? `Move ${no}` : 'The start';
+  moves.push({...move, no, from: known(move.from, who, journeyItems), to: known(move.to, who, journeyItems)});
+}
+if (report.start && !moves.some(m => m.no === 0)) moves.unshift({no: 0, from: [], to: []});
+const here = moves.findLast(m => m.to.length)?.to || [];
+const moveLayer = id => layerOf(journeyItems.get(id).id);
+const moveCard = id => {
+  const button = card(journeyItems.get(id));
+  button.dataset.stop = id;
+  return button;
+};
 const asked = m => m.result ? `Test result: “${m.result}”` : m.ask;
 const tripNet = svg('svg', {class: 'net', 'aria-hidden': 'true'});
 // Each move starts from the last place where its item was reached.
-const legs = J.flatMap((m, to) => m.to.length ? m.from.map(id => ({id, to, main: m.to[0], from: J.findLastIndex((p, i) => i < to && p.to.includes(id))})).filter(l => l.from >= 0) : []);
-const hereAndNext = () => [here.length > 0 && h('p', null, h('b', null, 'You are here: '), refs(here)), D.next && h('p', null, h('b', null, 'Next step: '), D.next)];
+const legs = moves.flatMap((m, to) => m.to.length ? m.from.map(id => ({id, to, main: m.to[0], from: moves.findLastIndex((p, i) => i < to && p.to.includes(id))})).filter(l => l.from >= 0) : []);
+const hereAndNext = () => [here.length > 0 && h('p', null, h('b', null, 'You are here: '), refs(here)), report.next && h('p', null, h('b', null, 'Next step: '), report.next)];
 // After a gap, a move can start from an item that no earlier move reached, so there is no line to show it.
 const unseen = (m, i) => m.from.filter(id => !legs.some(l => l.to === i && l.id === id));
-const showCard = (m, i, id) => !i || id === m.to[0] || legs.some(l => l.from === i && l.id === id);
+const showCard = (m, i, id) => !i || id === 'choice' || id === m.to[0] || legs.some(l => l.from === i && l.id === id);
 const line = h('section', {'aria-label': 'How you got here', hidden: true},
   h('div', {class: 'trip', tabindex: 0, role: 'group', 'aria-label': 'Moves, scrolls sideways'},
-    h('div', {class: 'grid', role: 'table', 'aria-label': 'Moves by layer', style: `grid-template-columns:82px ${J.map(m => m.gap ? '90px' : 'minmax(144px,1fr)').join(' ')}`},
+    h('div', {class: 'grid', role: 'table', 'aria-label': 'Moves by layer', style: `grid-template-columns:82px ${moves.map(m => m.gap ? '90px' : 'minmax(144px,1fr)').join(' ')}`},
       tripNet,
-      h('div', {role: 'row'}, h('div', {role: 'cell'}), J.map((m, i) => h('div', {role: 'columnheader', class: 'hd'},
-        m.gap ? 'Earlier moves not recorded' : m.no ? [h('b', null, `${m.no}. ${DIR[m.direction] || ''}`), asked(m), unseen(m, i).length > 0 && h('span', {class: 'chips'}, 'From', unseen(m, i).map(id => chip(I.get(id))))] : [h('b', null, 'Start'), D.start && `“${D.start}”`]))),
-      LAYERS.map(([name], l) => h('div', {role: 'row'}, h('div', {role: 'rowheader', class: 'ly'}, name), J.map((m, i) => {
-        const ids = m.to.filter(id => layerOf(id) === l), cards = ids.filter(id => showCard(m, i, id)), rest = ids.filter(id => !cards.includes(id));
-        return h('div', {role: 'cell', class: 'cell' + (m.gap ? ' gapcol' : ''), 'data-cell': `${l} ${i}`}, cards.map(id => card(I.get(id))), rest.length > 0 && h('div', {class: 'chips'}, rest.map(id => chip(I.get(id)))));
+      h('div', {role: 'row'}, h('div', {role: 'cell'}), moves.map((m, i) => h('div', {role: 'columnheader', class: 'hd'},
+        m.gap ? 'Earlier moves not recorded' : m.no ? [h('b', null, `${m.no}. ${DIR[m.direction] || ''}`), asked(m), unseen(m, i).length > 0 && h('span', {class: 'chips'}, 'From', unseen(m, i).map(id => chip(journeyItems.get(id))))] : [h('b', null, 'Start'), report.start && `“${report.start}”`]))),
+      LAYERS.map(([name], l) => h('div', {role: 'row'}, h('div', {role: 'rowheader', class: 'ly'}, name), moves.map((m, i) => {
+        const ids = m.to.filter(id => moveLayer(id) === l), cards = ids.filter(id => showCard(m, i, id)), rest = ids.filter(id => !cards.includes(id));
+        return h('div', {role: 'cell', class: 'cell' + (m.gap ? ' gapcol' : ''), 'data-cell': `${l} ${i}`}, cards.map(moveCard), rest.length > 0 && h('div', {class: 'chips'}, rest.map(id => chip(journeyItems.get(id)))));
       }))))),
   h('div', {class: 'here'}, hereAndNext()));
 
@@ -561,7 +610,7 @@ function drawTrip() {
   const seen = new Map(), lane = g => { const n = seen.get(g) || 0; seen.set(g, n + 1); return [0, -5, 4, -9][n % 4] };
   let long = 0;
   for (const leg of legs) {
-    const la = layerOf(leg.id), lb = layerOf(leg.main), find = (l, i, id) => box(cell(l, i).querySelector(`.it[data-id="${CSS.escape(id)}"]`));
+    const la = moveLayer(leg.id), lb = moveLayer(leg.main), find = (l, i, id) => box(cell(l, i).querySelector(`.it[data-stop="${CSS.escape(id)}"]`));
     const a = find(la, leg.from, leg.id), b = find(lb, leg.to, leg.main);
     const x2 = box(cell(lb, leg.to)).l + lane(leg.to);
     let points;
@@ -598,7 +647,7 @@ const direction = name => h('b', {class: 'direction'}, Object.hasOwn(arrows, nam
 const step = content => h('span', {class: 'step'}, '→ ', h('span', null, content));
 const reached = ids => ids.map(id => step(ref(id)));
 const prose = h('div', {class: 'prose'},
-  D.stopped && h('p', null, shut(D.stopped)),
+  report.stopped && h('p', null, shut(report.stopped)),
   h('ul', {class: 'intro'}, single('Problem', P), single('Goal', G),
     others && h('li', null, h('b', null, 'What others need: '), others.text, others.rests.length > 0 && [' ', refs(others.rests)])),
   part('Facts', 'What you can back with checked evidence.', all('F')),
@@ -608,12 +657,12 @@ const prose = h('div', {class: 'prose'},
   part('Question', 'What you are given, what to find and what the answer must fulfil.', all('Q'), all('C')),
   part('Methods', 'Ways to solve this kind of problem that others can copy.', all('M')),
   part('Choice', 'Which method fits your situation and why.',
-    h('p', null, chosen ? [ref(chosen), D.because && `, because ${shut(D.because)}`] : 'No method chosen yet.')),
+    h('p', null, chosen ? [ref(chosen), report.because && `, because ${shut(report.because)}`] : 'No method chosen yet.')),
   part('Small test', 'How to check whether an assumption behind your choice is wrong.', all('T')),
   part('Still open', 'What remains unsettled and what would settle it.', all('O')),
   part('Journey', 'How your thinking moved from your opening words to where you are now.',
-    J[0]?.no === 0 && h('p', null, h('b', null, 'Started with: '), D.start && `“${D.start}”`, reached(J[0].to)),
-    J.some(m => m.no !== 0) && h('ol', null, J.filter(m => m.no !== 0).map(m => m.gap ? h('li', {style: 'list-style:none'}, 'Earlier moves not recorded')
+    moves[0]?.no === 0 && h('p', null, h('b', null, 'Started with: '), report.start && `“${report.start}”`, reached(moves[0].to)),
+    moves.some(m => m.no !== 0) && h('ol', null, moves.filter(m => m.no !== 0).map(m => m.gap ? h('li', {style: 'list-style:none'}, 'Earlier moves not recorded')
       : h('li', {value: m.no}, direction(m.direction), refs(m.from),
         step(h('b', null, m.result ? asked(m) : `“${m.ask}”`)), reached(m.to)))),
     hereAndNext()));
@@ -638,28 +687,35 @@ addEventListener('scroll', markSection);
 /* ---------- Details ---------- */
 const side = h('aside', {class: 'side', 'aria-label': 'Details', 'aria-live': 'polite'});
 let groupNo = 0;
-const group = (title, ids) => { const id = 'g' + ++groupNo; return ids.length > 0 && [h('h3', {id}, title), h('ul', {'aria-labelledby': id}, ids.map(row))] };
+const group = (title, ids, extra) => {
+  if (!ids.length && !extra) return false;
+  const id = 'g' + ++groupNo;
+  return [h('h3', {id}, title), h('ul', {'aria-labelledby': id}, ids.map(row), extra)];
+};
 // The map icon is a small tree of items, and the text icon is lines on a page.
 const ACT = {map: 'M7 2.5h6v4H7zM2 13.5h6v4H2zM12 13.5h6v4h-6zM10 6.5V10M5 13.5V10h10v3.5', text: 'M4 2.5h12v15H4zM7 6.5h6M7 10h6M7 13.5h4', close: 'M5 5L15 15M15 5L5 15'};
 const act = (name, hint) => btn({class: 'act', 'data-do': name, 'aria-label': hint},
   svg('svg', {viewBox: '0 0 20 20', 'aria-hidden': 'true'}, svg('path', {d: ACT[name]})), h('span', {class: 'tip', 'aria-hidden': 'true'}, hint));
 function overview() {
-  const more = [D.next && [h('h3', null, 'Next step'), h('p', null, D.next)], items.length > 0 && h('p', {class: 'hint'}, 'Select any item to see what it stands on, and what falls if it is wrong.')];
+  const more = [report.next && [h('h3', null, 'Next step'), h('p', null, report.next)], items.length > 0 && h('p', {class: 'hint'}, 'Select any item to see what it stands on, and what falls if it is wrong.')];
   if (!chosen) return [h('h2', null, 'No method chosen yet'), more];
-  const support = [...down(chosen)].map(id => I.get(id)), inState = s => support.filter(x => x.state === s).map(x => x.id);
+  const support = [...down(chosen)].map(id => itemsById.get(id)), inState = s => support.filter(x => x.state === s).map(x => x.id);
   const doubtful = inState('un'), shaky = inState('sh').length;
   return [h('h2', null, 'What your choice stands on'),
     h('p', null, `${inState('ok').length} checked and ${doubtful.length} unchecked items${shaky ? `, and ${shaky} that rest on something unchecked` : ''}.`),
     group('Wrong, or rests on something wrong', inState('bad')), group('Not checked yet', doubtful), more];
 }
-function about(x) {
-  const [mark] = STATE[x.state], state = words(x), by = k => pointing(k, x.id), isOpen = id => I.get(id).kind === 'O';
+function about(x, dependents) {
+  const falls = items.filter(y => dependents.has(y.id)).map(y => y.id);
+  const affectsOthers = others?.rests.some(id => id === x.id || dependents.has(id));
+  const mark = stateIcon(x), state = words(x), by = k => pointing(k, x.id), isOpen = id => itemsById.get(id).kind === 'O';
   return [h('div', {class: 'acts'}, act('map', 'Show on the map'), act('text', 'Show in the text'), act('close', 'Close')),
     h('h2', {tabindex: -1}, x.text),
     h('p', null, `${NAME[x.kind]} ${x.id}${x.was ? `, was ${x.was}` : ''}.`, state && ` ${mark} ${state}.`, tags(x).length > 0 && ` ${tags(x).join('. ')}.`),
+    x.id === chosen && report.because && h('p', null, 'Why you chose it: ', shut(report.because)),
     [...detailsOf(x), ...resultsOf(x)].map(([label, v]) => h('p', null, `${label}: ${shut(v)}`)),
     refsOf(x).map(([label, ids]) => group(label, ids)),
-    group('If this is wrong, these fall too', items.filter(y => up(x.id).has(y.id)).map(y => y.id)),
+    group('If this is wrong, these fall too', falls, affectsOthers && note('What others need', others.text)),
     group('Checked by', by('checks').filter(id => !isOpen(id))), group('Still open', by('checks').filter(isOpen)),
     group('Rules out', by('ruledOutBy')), group('Failed by', by('fails')), group('Disproves', x.disproves)];
 }
@@ -734,13 +790,13 @@ const lineLegend = legendRow('Lines', 'Lines',
 const states = Object.entries(STATE).filter(([k]) => k !== 'neu' && items.some(x => x.look === 's-' + k))
   .map(([k, [i, w]]) => swatch(k, `${i} ${w}`));
 if (items.some(x => x.out)) states.push(swatch('off', OUT + ' Method ruled out, or fails'));
-const moves = {
+const moveHelp = {
   dive: 'A move to a lower layer, closer to the evidence.',
   across: 'A move to another item on the same layer.',
   climb: 'A move to a higher layer, closer to what you want.'
 };
-const moveLegend = legendRow('Moves', 'Moves', Object.entries(moves)
-  .filter(([name]) => J.some(m => m.direction === name))
+const moveLegend = legendRow('Moves', 'Moves', Object.entries(moveHelp)
+  .filter(([name]) => moves.some(m => m.direction === name))
   .map(([name, meaning]) => explain(arrow(arrows[name]), cap(name), meaning)));
 const legend = h('div', {id: 'legend'},
   states.length > 0 && legendRow('Status', 'Colors and outlines', states),
@@ -763,15 +819,15 @@ if (P) document.title = P.text;
 app.append(...[
   faults.length > 0 && warn('This report is broken. Don’t rely on it until this is fixed.', faults),
   h('header', {id: 'top', tabindex: -1}, h('h1', null, P ? P.text : 'Thinking report'),
-    h('dl', {class: 'top'}, headline('Goal', G?.text), headline('Your choice', chosen ? I.get(chosen).text : 'No method chosen yet'), headline('Next step', D.next), headline('Where you stopped', D.stopped))),
+    h('dl', {class: 'top'}, headline('Goal', G?.text), headline('Your choice', chosen ? itemsById.get(chosen).text : 'No method chosen yet'), headline('Next step', report.next), headline('Where you stopped', report.stopped))),
   h('main', null,
     h('div', {class: 'tools'},
-      J.length > 0 && h('div', {class: 'views', role: 'group', 'aria-label': 'View'}, views.map, views.line),
+      moves.length > 0 && h('div', {class: 'views', role: 'group', 'aria-label': 'View'}, views.map, views.line),
       toggleLegend, h('a', {class: 'jump', href: '#full-text'}, 'Read full text', arrow(arrows.dive))),
     legend, h('div', {class: 'main'}, h('div', null, map, line), side, text)),
 ].filter(Boolean));
 
-let view = 'map', sel = null;
+let view = 'map', sel = null, dependents = new Set();
 function show() {
   views.map.setAttribute('aria-pressed', view === 'map'); views.line.setAttribute('aria-pressed', view === 'line');
   side.parentNode.classList.toggle('wide', view === 'line' && !sel); map.hidden = view !== 'map'; line.hidden = view !== 'line';
@@ -779,9 +835,9 @@ function show() {
   lineLegend.hidden = view !== 'map' || !plan || !EDGES.length; pickedLegend.hidden = !sel;
   moveLegend.hidden = view !== 'line' || !moveLegend.childElementCount;
   showLegend();
-  const above = sel ? up(sel).add(sel) : new Set(), below = sel ? down(sel).add(sel) : new Set();
+  const above = sel ? new Set(dependents).add(sel) : new Set(), below = sel ? down(sel).add(sel) : new Set();
   const lit = new Set([...above, ...below]);
-  if (sel) for (const k of REFS) [...I.get(sel)[k], ...pointing(k, sel)].forEach(id => lit.add(id));
+  if (sel) for (const k of REFS) [...itemsById.get(sel)[k], ...pointing(k, sel)].forEach(id => lit.add(id));
   app.querySelectorAll('.it').forEach(e => {
     e.setAttribute('aria-pressed', e.dataset.id === sel);
     e.classList.toggle('dim', !!sel && map.contains(e) && !lit.has(e.dataset.id));
@@ -792,8 +848,9 @@ function show() {
 const cardOf = id => (view === 'map' ? map : line).querySelector(`[data-id="${CSS.escape(id)}"]`);
 function select(id) {
   sel = id;
+  dependents = id ? up(id) : new Set();
   side.classList.toggle('open', !!id);
-  side.replaceChildren(...(id ? about(I.get(id)) : overview()).flat(9).filter(Boolean));
+  side.replaceChildren(...(id ? about(itemsById.get(id), dependents) : overview()).flat(9).filter(Boolean));
   side.scrollTop = 0;
   show();
 }

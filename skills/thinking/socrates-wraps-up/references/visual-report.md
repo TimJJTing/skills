@@ -6,7 +6,7 @@ The template explains each section in the full text and shows the direction of e
 
 1. Copy `assets/visual-report.html`, in this skill's folder, to a new file with a short name for the problem, such as `quieter-mornings.html`. Copy it as it is. You don't need to read it.
 2. Append the data to the end of the copy, as one JSON object in UTF-8. The last line of the template opens the data block, so nothing may follow the JSON. Escape text for JSON only, and leave `<`, `>` and `&` as they are.
-3. Check the result. Open it in a browser if you can: a red box at the top names whatever is broken. Otherwise, check that the JSON parses and that every ID in a list of refs, in `chosen` and in the journey is an item. An old ID in `was` is not. Correct the data until nothing is broken.
+3. Check the result. Open it in a browser if you can: a red box at the top names whatever is broken. Otherwise, check that the JSON parses and that every ID in a list of refs, in `chosen` and in the journey names an item. In the journey, `choice` refers to the method in `chosen`. An old ID in `was` is not an item. Correct the data until nothing is broken.
 4. Tell the person where the file is.
 
 ## The data
@@ -26,7 +26,7 @@ Say what the page says: the same items, IDs, statements and moves, in the same o
     { "id": "G", "kind": "G", "text": "Everyone sleeps until 7 on weekdays." },
     { "id": "Q", "kind": "Q", "text": "Find a way to sleep past the noise at 6, given a quiet back bedroom, within the landlord's rules.", "rests": ["K1", "F3", "C1", "L1"] },
     { "id": "F1", "kind": "F", "text": "The kids woke at 6 on 9 of the last 10 weekdays.", "evidence": "sleep diary" },
-    { "id": "F2", "kind": "F", "text": "The street sweeper passes the front at 6.", "evidence": "watched it for a week" },
+    { "id": "F2", "kind": "F", "text": "The sweeper noise wakes the kids as it passes their window.", "evidence": "both parents saw them startle awake at the first sweep, even when it came an hour late" },
     { "id": "F3", "kind": "F", "was": "A4", "text": "The back bedroom is quiet at 6.", "evidence": "slept there three times" },
     { "id": "F4", "kind": "F", "text": "The kids slept until 7:30 in a smaller flat.", "evidence": "both parents were there", "disproves": ["A1"] },
     { "id": "K1", "kind": "K", "text": "The kids wake at 6 because the sweeper passes their window.", "rests": ["F1", "F2"], "stops": "the sweeper's route changes" },
@@ -46,6 +46,8 @@ Say what the page says: the same items, IDs, statements and moves, in the same o
     { "direction": "start", "to": ["M3", "P"] },
     { "ask": "What would a bigger flat give you?", "direction": "climb", "from": ["M3"], "to": ["G"] },
     { "gap": true },
+    { "ask": "Which method fits best and why?", "direction": "across", "from": ["M1"], "to": ["choice"] },
+    { "ask": "What has to be true for the swap to work?", "direction": "dive", "from": ["choice"], "to": ["A2"] },
     { "ask": "What is the cheapest way to find out?", "direction": "across", "from": ["A2"], "to": ["T1"] },
     { "result": "they slept until 7 on two days", "direction": "across", "from": ["T1"], "to": ["A2"] }
   ]
@@ -63,9 +65,13 @@ Say what the page says: the same items, IDs, statements and moves, in the same o
 - `mark` is `real`, `chosen` or `inherited`.
 - `was` is the old ID of an item that changed kind.
 
+The report includes “What others need” among the statements that fall if a supporting item is wrong. List its direct support in `others.rests`. The report follows those refs through the other items.
+
 **Journey**
 
 - The first entry has the direction `start`, and `to` lists what the opening words contained. Leave out `start` at the top if you can't see the opening words.
 - A move has the question in `ask`, or a test result in `result`. `direction` is `dive`, `climb` or `across`, and `to` names the main item first.
+- Use a method ID such as `M1` in `from` or `to` when the move concerns the method. Use `choice` when it concerns the decision to use that method. The report shows the method and its reason from `chosen` and `because`. Use `choice` only with a chosen method. Do not add another item.
+- When the choice changes, replace `choice` in the earlier moves with the previous method ID before you change `chosen`. Otherwise, the report would show the new method in earlier moves.
 - `{ "gap": true }` stands where moves are not recorded.
 - "You are here" is whatever the last move reached, so leave it out.

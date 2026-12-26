@@ -130,6 +130,8 @@ List the moves in the order they happened, at most one for each question or test
 2. The question as it was asked, or "Test result: <result>".
 3. The items it added or changed, with the main one first.
 
+Distinguish proposing a method from choosing it. For a move about the choice, give the chosen method and the reason, if known. Mark it as "(choice)". In a visual report, use `choice` for that reference.
+
 Name the move by comparing the layer of the first part with the layer of the main item reached: **Dive**, **Climb**, or **Across** for the same layer.
 
 | Layer | Items |
@@ -167,4 +169,4 @@ The person can come back with the page, a visual report or a test result. The da
 - **An item that changes kind gets a new ID**, and its line names the old one, such as "F6 (was A2). <fact>". Move it to its new section, and update every ref to "[F6]". Where an assumption became a fact, change "Assumes" to "Rests on".
 - **An assumption that turns out wrong keeps its ID.** Cross it out, name the fact that disproves it, and check again whatever rests on it.
 - **A finished item keeps its ID and stays on the page**, because the journey refers to it. Give a test its result. Cross out an open item that is settled and add "Settled: <what settled it>". Cross out a limit that was lifted, add "Lifted: <who lifted it and when>", and remove every "Ruled out by" that names it.
-- **The journey continues.** Add the new moves after the old ones, and update "You are here".
+- **The journey continues.** Add the new moves after the old ones, and update "You are here". If the choice changes, keep the original method in each earlier move.
