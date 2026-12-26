@@ -21,6 +21,8 @@ These skills help you to think about a problem, make a plan, and make a decision
 
 Use `socrates-asks` for a difficult problem or a decision that is difficult to change. It takes more time. Use one of the other skills when you need only that type of help.
 
+Each skill works on its own. If you install related skills, your agent can use them in the same interview. For example, `frame-question` can use `find-goal` if you are unsure what you want.
+
 ## Install the skills
 
 You must have [Node.js](https://nodejs.org) 22.20 or a later version on your computer.

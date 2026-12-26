@@ -78,13 +78,17 @@ The thinking skills help a person think any problem through, including what a pr
 
 When you change a definition, change it in the glossary first, then search `skills/thinking/` for the old wording and update every copy. Use one term for each meaning, and don't use the words listed under `_Avoid_` for it.
 
-The skills repeat other rules too, sometimes in different words, such as how to wrap up, when to skip a question and when a test is unsafe. These have no master copy. When you change a rule, search `skills/thinking/` for its key words and update every copy that should still match.
+Keep the interview rules each skill needs on its own, including when to stop and how to keep the person safe. When you change a shared rule, search `skills/thinking/` for its key words and update every copy that still applies.
 
 ## Skills that call another skill
 
-Keep each skill useful on its own. Only the person starts `socrates-asks`. When the interview ends, it calls `socrates-wraps-up` by name if available. Otherwise, it recaps the journey and lists what became clear before recommending the optional reporting skill. Keep the report format, checks and rules for saved pages in `socrates-wraps-up`. Keep its list of steps in sync with the interview headings.
+Keep each thinking technique in one skill. At each call, name the skill to invoke, when to use it and the result to return. Put a short fallback beside the call because people can install any combination. Call only skills the agent can start. Avoid cycles. Reach another skill's references by invoking that skill.
 
-The installer lets people select either skill alone. Document the paired install in `README.md`. Check that the agent can invoke `socrates-wraps-up` and that a person can still start it directly. Test a natural-language stop, a completed interview and an installation missing the reporting skill.
+The skill that starts the interview handles stops, wrapping up and saving. A called skill uses the answers so far and returns as soon as it has the requested result. Check both paths. On its own, the skill gives its usual result. During another interview, it asks only for missing answers and leaves the ending to that interview.
+
+Only the person starts `socrates-asks`. When a report is due, it hands the whole reply to `socrates-wraps-up` if available. Keep the report format, checks and saved pages there. Keep its step list in sync with the interview headings. Document the optional pairing in `README.md`.
+
+Test a completed interview and a natural-language stop during a call. Check the stopping step, a declined report, the recap without the reporting skill and a direct request for the report. Try each caller with and without its other skills.
 
 ## Visual report
 

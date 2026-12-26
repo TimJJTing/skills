@@ -40,20 +40,28 @@ You can judge that answer without looking at anyone's free days, so a day when n
 
 ## Interview
 
+When another skill calls you, build on the answers so far. Use the sorted page. Keep inherited limits marked and add what others need as conditions. Return the agreed question or the unresolved conflict and what must change. If the person stops, return immediately to the skill that started the interview.
+
 - Ask one question at a time and wait for the answer. Skip whatever the person has already told you.
 - The person decides what goes in each clause. When they are stuck, offer two or three candidates marked **unchecked** and let them judge.
 - When the problem affects other people, such as users or customers, ask what those people are trying to do, and keep it apart from what the person wants. What the person says about them is an assumption until checked.
 - Frame the question first, and leave answering it until the person agrees with the framing.
-- The person can stop at any time. Offer to stop when two answers in a row change nothing, or when the next step depends on something they have to go and check. To wrap up, list what is settled, with its marks, what is still open, and the one next step that matters most. Leave open items open instead of filling them in.
+- The person can stop at any time. Offer to stop when two answers in a row change nothing, or when the next step depends on something they have to go and check.
 - If the person may be in danger or severe distress, stop the interview and help them find support.
 - If a choice could seriously harm someone's health, safety, legal position or savings, tell the person to have a qualified person check it before anyone acts on it.
 
 ## Steps
 
-1. **Find.** Ask what they want to know or have at the end. It can be a choice, a cause, an amount or a way to do something. If it names a solution, ask what that would give them. For a product, a feature is a solution: ask what it would let its users do, and write **find** as "a way for them to do that". If there are two unknowns, write two questions and pick the one to answer first.
+1. **Find.** Ask what they want to know or have at the end. It can be a choice, a cause, an amount or a way to do something. If it names a solution, ask what that would give them. For a product feature, ask what it would let users do. Write **find** as "a way for them to do that". If there are two unknowns, write two questions and pick one to answer first.
+
+   If the goal is still too vague to write **find**, invoke `find-goal` by name for the goal alone. If unavailable, ask what outcome would satisfy them without the proposed solution.
+
 2. **Such that.** Ask how they would tell a good answer from a bad one. Turn each vague word, such as "affordable" or "soon", into something they can check.
-3. **Given.** Ask what they already know that bears on those conditions. For each item, ask "How do you know?" and mark anything without checked evidence as an assumption. If no condition uses the item yet, ask "How must the answer depend on this?" and add the reply to **such that**: it is the relation.
-4. **Within.** Ask what rules out some ways of doing it, who set that limit, and whether its reason still holds. Keep a limit that rests on a fact or on the person's own values. Drop one whose reason is gone, if it is theirs to drop. Keep any other, and list it as something to check or to have lifted. Leave the clause out if no limits remain.
+3. **Given.** Ask what they already know that bears on those conditions. Use existing marks. For each new item, ask "How do you know?" Mark anything without checked evidence as an assumption. If no condition uses the item yet, ask "How must the answer depend on this?" and add the reply to **such that**: it is the relation.
+4. **Within.** Use established limits. Ask what else rules out a method, who set the limit and whether its reason still holds. If the reason is gone and the limit is theirs to lift, ask whether to drop it. Omit **within** if no limits remain.
+
+   If unclear evidence or a disputed limit still blocks **given** or **within**, invoke `sort-facts` by name for that item alone. If unavailable, mark unchecked claims as assumptions. Keep disputed limits until someone who can lift them does. List what needs checking.
+
 5. **Check the whole question.** Write it out in the order that reads better, then test it yourself. Raise what fails with the person, one point at a time:
    - **Relation:** Can you judge an answer without looking at what is given? If so, the relation is missing. Then try an answer that contradicts something given: if it passes, the relation is incomplete.
    - **Unused items:** Could a different value of this given change which answers pass? If not, remove it, or add the relation that uses it.
@@ -62,5 +70,9 @@ You can judge that answer without looking at anyone's free days, so a day when n
    - **Solution:** Does **find** or a condition name a solution? Replace it with what that solution is for. A system or decision that is already in place can stay, as a given or a limit, and so can the options in a choice.
 
 Done when the question passes all five tests and the person agrees that an answer to it would settle their problem. Also done when a conflict remains that nobody can resolve, and the person knows what would have to change.
+
+## When you lead the interview
+
+If the person stops early, list what is settled with its marks, what is open and the one next step that matters most. Leave open items open.
 
 Finish with the framed question, or the conflict and what would have to change, and list below it the assumptions and limits to check, and anything still missing. Offer to save it to a file, and save it only if the person says yes. Unless a conflict remains, ask whether they want to look for an answer now. If the question is about a product, it is what requirements start from: writing them is separate work.
