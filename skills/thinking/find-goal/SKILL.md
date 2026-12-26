@@ -18,10 +18,12 @@ Explain a term in a few words the first time you use it with the person.
 
 ## Interview
 
+When another skill calls you, build on the answers so far. After step 3, return the agreed goal, what others need and any limits you found. If the person stops, return immediately to the skill that started the interview.
+
 - Ask one question at a time and wait for the answer. Skip whatever the person has already told you.
 - The person decides what the goal is. When they are stuck, offer two or three candidates marked **unchecked** and let them judge.
 - When the problem affects other people, such as users or customers, ask what those people are trying to do, and keep it apart from what the person wants. Treat what the person says about them as unchecked.
-- The person can stop at any time. Offer to stop when two answers in a row change nothing, or when the next step depends on something they have to go and check. To wrap up, list what is settled, with its marks, what is still open, and the one next step that matters most. Leave open items open instead of filling them in.
+- The person can stop at any time. Offer to stop when two answers in a row change nothing, or when the next step depends on something they have to go and check.
 - If the person may be in danger or severe distress, stop the interview and help them find support.
 - If a choice could seriously harm someone's health, safety, legal position or savings, tell the person to have a qualified person check it before anyone acts on it.
 
@@ -32,7 +34,12 @@ Explain a term in a few words the first time you use it with the person.
 
    For example: a standing desk → less back pain by evening → able to play with the kids after work. The desk is a method, and the goal is playing with the kids after work.
 3. **Test the goal.** Ask: "If you had this without <method>, would you be satisfied?" If they started with no plan, ask: "If you had this and nothing else changed, would you be satisfied?" If not, something is missing. Find it, and add it to the goal or write it down as a limit, chosen if it rests on their own values.
-4. **Reopen the methods.** Ask for three ways to reach the goal, including one that costs almost nothing. Fewer will do if the person sees no others after looking at your candidates. Their first idea may still win.
+
+## When you lead the interview
+
+If the person stops early, list what is settled with its marks, what is open and the one next step that matters most. Leave open items open.
+
+**Reopen the methods.** Ask for three ways to reach the goal, including one that costs almost nothing. Fewer will do if the person sees no others after looking at your candidates. Their first idea may still win.
 
 Done when the person agrees with one sentence that names no method, and has their methods to compare.
 

@@ -21,16 +21,18 @@ Explain a term in a few words the first time you use it with the person.
 
 ## Interview
 
+When another skill calls you, build on the answers so far. To list notions, return after step 1. To sort an existing list or a single item, start at step 2. Return the marks, evidence and requested checks for those items only. If the person stops, return immediately to the skill that started the interview.
+
 - Ask one question at a time and wait for the answer. Step 1 is the exception: the person lists everything at once. Skip whatever the person has already told you.
 - The person judges the evidence, but a notion without checked evidence stays an assumption, however sure they are. When they are stuck, offer two or three candidates marked **unchecked** and let them judge.
-- The person can stop at any time. Offer to stop when two answers in a row change nothing, or when the next step depends on something they have to go and check. To wrap up, list what is settled, with its marks, what is still open, and the one next step that matters most. Leave open items open instead of filling them in.
+- The person can stop at any time. Offer to stop when two answers in a row change nothing, or when the next step depends on something they have to go and check.
 - If the person may be in danger or severe distress, stop the interview and help them find support.
 - If a choice could seriously harm someone's health, safety, legal position or savings, tell the person to have a qualified person check it before anyone acts on it.
 
 ## Steps
 
 1. **List the notions.** Ask what they are trying to decide. Then ask the person to write down everything they hold to be true about the situation, one per line, and how they know it if they can say. Split any line that holds two notions: "I failed one interview, so I'm bad at interviews" is one event and one conclusion. Then ask about whichever of these is missing and could change the decision: what led to the situation, what limits them, what everyone else does about it, and what they have already tried. Go on when those are covered and the person has nothing to add.
-2. **Sort them.** Start with the notions that would change the decision most. Ask "How do you know?" and mark each one as a fact or an assumption. "Everyone says so" makes it an assumption. What someone told the person is evidence only of what they said and what they want. What they claim about anything else, or say they will do, stays an assumption until it is checked. If the evidence shows a notion is wrong, cross it out and write down what the evidence does show.
+2. **Sort them.** Show clear marks together for correction. For the rest, start with the notions that would change the decision most. Ask "How do you know?" and mark each one as a fact or an assumption. "Everyone says so" makes it an assumption. What someone told the person is evidence only of what they said and what they want. What they claim about anything else, or say they will do, stays an assumption until it is checked. If the evidence shows a notion is wrong, cross it out and write down what the evidence does show.
 3. **Question the unclear ones.** Use only as many of these as it takes to settle the mark, starting with the notion the decision depends on most:
    - Where did it come from? Look for one person or one event, often long ago.
    - Who gains if you accept it? If someone does, look closer.
@@ -41,7 +43,11 @@ Explain a term in a few words the first time you use it with the person.
    - **Chosen**: its reason holds and rests on the person's own values.
    - **Inherited**: it came from someone else, and its reason is unchecked or gone. Note who can lift it.
    - **Assumption**: nobody has evidence for it, such as "I can't learn this".
-5. **Decide what to check.** For each assumption that would change the decision, and each inherited limit whose reason is unchecked, agree on the cheapest way to check it. If you can look up a source, show it to the person and let them judge the evidence.
+5. **Decide what to check.** If the caller asks for immediate checks only, take each assumption that could change the decision and ask whether they can check it now. Otherwise, agree on the cheapest way to check each assumption that could change the decision and each inherited limit whose reason is unchecked. In either case, if you can look up a source, show it to the person and let them judge the evidence.
+
+## When you lead the interview
+
+If the person stops early, list what is settled with its marks, what is open and the one next step that matters most. Leave open items open.
 
 Done when every notion and limit that could change the decision has a mark or has been dropped, and every assumption and unchecked reason among them has a check.
 

@@ -10,6 +10,10 @@ Use Socratic questioning to examine what a person assumes, then help them build 
 
 ## Stopping and reporting
 
+During calls to other skills, keep the current step of this walkthrough. Handle any stop here.
+
+If the person may be in danger or severe distress, stop the interview and help them find support. Skip the report, recap and installation suggestion in that reply.
+
 If the person asks to stop, pause, finish or wrap up, stop asking questions immediately. A request such as “Could we stop now?” is enough. No special command is needed.
 
 When the person stops, the walkthrough ends early or you finish step 8, wrap up in the same reply. If the person explicitly declines a report, stop without a recap or installation suggestion.
@@ -40,13 +44,13 @@ Explain a term in a few words the first time you use it with the person.
 
 ## Interview
 
+- When a step calls a skill, load its instructions before asking the next question. Use the fallback only if the skill is unavailable.
 - If the person returns with a saved page or a test result, keep what is settled. Resume with the open items or the step the result changes. Keep existing IDs for the report.
 - Ask one question at a time and wait for the answer. Step 3 is the exception: the person lists everything at once.
 - The person supplies the notions and draws the conclusions. When they are stuck, offer two or three candidates marked **unchecked** and let them judge.
 - Build each question on their last answer. Skip whatever the person has already told you, and any step they have already done.
 - Offer to stop when two answers in a row change nothing, or when the next step depends on something they have to go and check. If they agree, follow **Stopping and reporting**.
 - Go back to an earlier step only for something that could change the answer. If the same point comes up a second time, list it as open and move on.
-- If the person may be in danger or severe distress, stop the interview and help them find support.
 - If a choice could seriously harm someone's health, safety, legal position or savings, tell the person to have a qualified person check it before anyone acts on it.
 
 ## Steps
@@ -65,24 +69,31 @@ If none is true, say so and suggest copying a method that already works for othe
 
 ### 2. State the problem and the goal
 
-Ask what is happening now and what they want instead. If the answer names a solution ("I need a bigger flat"), ask what it would give them. When the problem affects other people, such as users or customers, ask what those people are trying to do, and keep it apart from what the person wants. What the person says about them is an assumption until checked.
+Invoke `find-goal` by name before asking about the goal. Get the agreed goal, what others need and any limits found. Leave comparing methods until step 6.
+
+If unavailable, ask what they want. If they name a solution, ask what it would give them. If the problem affects other people, ask separately what they need. Mark unchecked needs as assumptions.
+
+If the current situation is still unclear, ask what is happening now. State the gap between that and the goal.
 
 Done when the person agrees with one sentence for the problem and one for the goal, and neither names a solution.
 
 ### 3. List the notions
 
-Ask the person to write down everything they hold to be true about the problem, one per line, without judging it, and next to each how they know it if they can say. Then probe for whatever is missing: what causes the problem, what limits them, what everyone else does about it, and what they have already tried.
+Invoke `sort-facts` by name to list the notions without judging them. If unavailable, ask for everything they hold to be true, one notion per line, with how they know it if they can say.
 
-Done when all four areas are covered and the person has nothing to add.
+Done when the list covers causes, limits, what others usually do and what the person has tried, and they have nothing to add.
 
 ### 4. Sort the notions
 
-Mark each notion as a fact or an assumption. Where the evidence is already clear, show those marks together and let the person correct them. For the rest, starting with those that matter most to the goal, ask "How do you know?" What someone told the person is evidence only of what they said and what they want. What they claim about anything else, or say they will do, stays an assumption until it is checked. Then:
+Invoke `sort-facts` by name for the marks, evidence and immediate checks on the notions and limits. Start with what matters most to the goal.
 
-- For the fact the answer depends on most, if there is one, ask why it holds, then ask "How do you know?" of that reason, once. With a checked reason, the fact becomes knowledge: write down the reason and what would make it stop holding. Without one, it stays a fact, and the reason is an assumption.
-- For a notion the evidence shows is wrong, cross it out and write down what the evidence does show.
-- For a limit, ask who set it and why, and mark it as real, chosen or inherited. A rule that someone else set and still stands behind is real. The person can drop a limit whose reason is gone, but only if it is theirs to drop. A limit nobody has evidence for, such as "I can't learn this", is an assumption.
-- For an assumption that would change the answer, ask whether they can check it now. If you can look up a source, show it to them and let them judge the evidence.
+If unavailable:
+
+- Show clear marks together for correction. For the rest, ask "How do you know?" Mark each notion as a fact or an assumption. Someone's words establish what they said or want. Claims and promises need checking. Cross out disproved notions and record what the evidence shows.
+- Ask who set each limit and why. Mark it real, chosen or inherited. A rule its maker still stands behind is real. Drop a limit only if its reason is gone and it is theirs to drop. An unsupported "I can't" is an assumption.
+- For each assumption that could change the answer, ask whether they can check it now. Show any source you find and let them judge it.
+
+For the fact the answer depends on most, if any, ask why it holds. Ask "How do you know?" of that reason once. If checked, record the knowledge and when it stops holding. Otherwise, keep the fact and mark the reason as an assumption.
 
 Point out any notions that contradict each other. Then, for the one notion the answer depends on most, ask who would disagree and what they would say, and ask what else must be true if it is true.
 
@@ -92,15 +103,11 @@ Done when every notion that could change the answer has a mark, contradictions a
 
 ### 5. Frame the question
 
-Ask the person to put the sorted page into one framed question:
+Invoke `frame-question` by name for one agreed question from the sorted page.
 
-> **Given** <facts, and assumptions marked as such>, **find** <the unknown, without naming a solution>, **such that** <the relation to what is given, and any other conditions>, **within** <limits, with inherited ones marked>.
+If unavailable, ask what to **find** without naming a solution, **such that** it meets checkable conditions, **given** the facts and marked assumptions, **within** the limits. Mark inherited limits. If other people must accept the answer, add what they need as conditions. Mark unchecked needs as assumptions. If you can judge an answer without the givens, ask how it must depend on them. If no answer fits, ask which condition or limit can change.
 
-Work it out in the order find, such that, given, within, because what the answer must fulfil shows which facts matter. Write the result in whichever order reads better: starting with **find** often suits a long list of givens.
-
-People often leave out the relation. Ask: "Can you judge an answer without looking at what is given?" If so, ask how the answer must depend on what is given, and add that. If other people have to accept the answer, add what they need as a condition.
-
-Then ask whether one answer could fulfil every condition within the limits. If not, show the conflict and ask which condition or limit can change. If none can, end the walkthrough here, with the conflict and what would have to change.
+End here if a conflict remains that nobody can resolve. State what would have to change.
 
 Done when judging an answer requires what is given, every condition can be checked, one answer could fulfil them all within the limits, and the person agrees that an answer would reach the goal.
 
@@ -124,9 +131,11 @@ Done when the chosen method fails no condition or limit, its consequences break 
 
 ### 8. Design a small test
 
-Ask which assumption the choice depends on most. Together, design the cheapest test that could prove it wrong, with an end date and a maximum cost. Agree beforehand which result means go ahead, which means stop, and what to do if it is unclear. If the choice rests on no important assumption, say so and skip the test.
+Consider every unchecked assumption the chosen method depends on, wherever it first came up. Invoke `test-assumption` by name to design a small test for the one that matters most.
 
-If running the test could itself seriously harm someone's health, safety, legal position or savings, don't run it. Look for a safer test. If there is none, agree on which qualified person to ask and what to ask them.
+If unavailable, ask which assumption matters most. If none matters, say so and skip the test. For an important assumption, agree on the cheapest test that could prove it wrong, an end date and a maximum cost. Decide beforehand when to go ahead, when to stop and what to do if the result is unclear.
+
+Never run a test that risks serious harm to health, safety, legal position or savings. Find a safer test or, if none is safe, agree on which qualified person to ask and what to ask them.
 
 Done when the person has a test, a date, a maximum cost, and all three results written down, needs no test, or knows which qualified person to ask and what to ask them.
 
