@@ -43,7 +43,7 @@ You can judge that answer without looking at anyone's free days, so a day when n
 
 ## Interview
 
-When another skill calls you, build on the answers so far. Use the facts, assumptions and limits already identified. Keep inherited limits marked and add what others need as conditions. Return the agreed question or the unresolved conflict and what must change. If the person stops, return immediately to the skill that started the interview.
+When another skill calls you, build on the answers so far. Use the facts, assumptions and limits already identified. Return the agreed question or the unresolved conflict and what must change. If the person stops, return immediately to the skill that started the interview.
 
 - Ask one question at a time and wait for the answer. Skip whatever the person has already told you.
 - The person decides what goes in each clause. When they are stuck, offer two or three candidates marked **unchecked** and let them judge.
@@ -58,11 +58,11 @@ When another skill calls you, build on the answers so far. Use the facts, assump
 
 1. **Find.** Ask what they want to know or have at the end. It can be a choice, a cause, an amount or a way to do something. If it names a solution, ask what that would give them. For a product feature, ask what it would let users do. Write **find** as "a way for them to do that". If there are two unknowns, write two questions and pick one to answer first.
 
-   If the goal is still too vague to write **find**, invoke `find-goal` by name for the agreed goal. Use any other needs and limits it identifies in the remaining clauses. If unavailable, ask what outcome would satisfy them without the proposed solution.
+   If the goal is still too vague to write **find**, invoke `find-goal` by name for the agreed goal. If unavailable, ask what outcome would satisfy them without the proposed solution.
 
-2. **Such that.** Ask how they would tell a good answer from a bad one. Turn each vague word, such as "affordable" or "soon", into something they can check.
+2. **Such that.** Ask how they would tell a good answer from a bad one. If other people must accept the answer, add what they need as conditions. Mark unchecked needs as assumptions. Turn each vague word, such as "affordable" or "soon", into something they can check.
 3. **Given.** Ask what they already know that bears on those conditions. Use existing marks. For each new item, ask "How do you know?" Mark anything without checked evidence as an assumption. If no condition uses the item yet, ask "How must the answer depend on this?" and add the reply to **such that**: it is the relation.
-4. **Within.** Use established limits. Ask what else rules out a method, who set the limit and whether its reason still holds. If the reason is gone and the limit is theirs to lift, ask whether to drop it. Omit **within** if no limits remain.
+4. **Within.** Use established limits. Ask what else rules out a method, who set the limit and whether its reason still holds. If the reason is gone and the limit is theirs to lift, ask whether to drop it. Keep inherited limits marked until someone lifts them. Note who can check the reason and who can lift the limit. Omit **within** if no limits remain.
 5. **Check the whole question.** Write it out in the order that reads better, then test it yourself. Raise what fails with the person, one point at a time:
    - **Relation:** Can you judge an answer without looking at what is given? If so, the relation is missing. Then try an answer that contradicts something given: if it passes, the relation is incomplete.
    - **Unused items:** Could a different value of this given change which answers pass? If not, remove it, or add the relation that uses it.
@@ -76,4 +76,4 @@ Done when the question passes all five tests and the person agrees that an answe
 
 If the person stops early, list what is settled with its marks, what is open and the one next step that matters most. Leave open items open.
 
-Finish with the framed question, or the conflict and what would have to change, and list below it the assumptions and limits to check, and anything still missing. Offer to save it to a file, and save it only if the person says yes. Unless a conflict remains, ask whether they want to look for an answer now. If the question is about a product, it is what requirements start from: writing them is separate work.
+Finish with the framed question, or the conflict and what would have to change, and list below it the assumptions to check, limits to check or have lifted, and anything still missing. Offer to save it to a file, and save it only if the person says yes. Unless a conflict remains, ask whether they want to look for an answer now. If the question is about a product, it is what requirements start from: writing them is separate work.

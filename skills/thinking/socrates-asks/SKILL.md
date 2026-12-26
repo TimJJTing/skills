@@ -12,6 +12,8 @@ Use Socratic questioning to examine what a person assumes, then help them build 
 
 During calls to other skills, keep the current step of this walkthrough. Handle any stop here.
 
+If the person may be in danger or severe distress, stop the interview and help them find support. Skip the report, recap and installation suggestion in that reply.
+
 If the person asks to stop, pause, finish or wrap up, stop asking questions immediately. A request such as “Could we stop now?” is enough. No special command is needed.
 
 When the person stops, the walkthrough ends early or you finish step 8, wrap up in the same reply. If the person explicitly declines a report, stop without a recap or installation suggestion.
@@ -49,7 +51,6 @@ Explain a term in a few words the first time you use it with the person.
 - Build each question on their last answer. Skip whatever the person has already told you, and any step they have already done.
 - Offer to stop when two answers in a row change nothing, or when the next step depends on something they have to go and check. If they agree, follow **Stopping and reporting**.
 - Go back to an earlier step only for something that could change the answer. If the same point comes up a second time, list it as open and move on.
-- If the person may be in danger or severe distress, stop the interview and help them find support.
 - If a choice could seriously harm someone's health, safety, legal position or savings, tell the person to have a qualified person check it before anyone acts on it.
 
 ## Steps
@@ -70,7 +71,7 @@ If none is true, say so and suggest copying a method that already works for othe
 
 Invoke `find-goal` by name before asking about the goal. Get the agreed goal, what others need and any limits found. Leave comparing methods until step 6.
 
-If unavailable, ask what they want. If they name a solution, ask what it would give them. Ask separately what others need and mark that as unchecked.
+If unavailable, ask what they want. If they name a solution, ask what it would give them. If the problem affects other people, ask separately what they need. Mark unchecked needs as assumptions.
 
 If the current situation is still unclear, ask what is happening now. State the gap between that and the goal.
 
@@ -104,7 +105,7 @@ Done when every notion that could change the answer has a mark, contradictions a
 
 Invoke `frame-question` by name for one agreed question from the sorted page.
 
-If unavailable, ask what to **find** without naming a solution, **such that** it meets checkable conditions, **given** the facts and marked assumptions, **within** the limits. Mark inherited limits. Include what others need. If you can judge an answer without the givens, ask how it must depend on them. If no answer fits, ask which condition or limit can change.
+If unavailable, ask what to **find** without naming a solution, **such that** it meets checkable conditions, **given** the facts and marked assumptions, **within** the limits. Mark inherited limits. If other people must accept the answer, add what they need as conditions. Mark unchecked needs as assumptions. If you can judge an answer without the givens, ask how it must depend on them. If no answer fits, ask which condition or limit can change.
 
 End here if a conflict remains that nobody can resolve. State what would have to change.
 
