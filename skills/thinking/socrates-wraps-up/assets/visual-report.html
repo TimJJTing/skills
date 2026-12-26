@@ -16,22 +16,41 @@ html{overflow-anchor:none}
 [hidden]{display:none!important}
 body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 24px 80px;overflow-wrap:anywhere}
 button{font:inherit;color:inherit;cursor:pointer;text-align:left}
+a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--line)}
+a:hover{color:var(--ink);text-decoration-color:currentColor}
 :focus-visible{outline:2px solid var(--trip);outline-offset:2px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #app{max-width:1500px;margin:auto}
 .warn{border:2px solid var(--bad);background:var(--badT);border-radius:10px;padding:12px 16px;margin-bottom:20px}.warn ul{margin:6px 0 0;padding-left:20px}
-h1{font-size:23px;line-height:1.25;margin:0 0 14px;max-width:32em;font-weight:650}
-.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 20px;margin:0 0 18px;max-width:1160px}
-.top dt{font-size:12px;color:var(--ink2);font-weight:600}.top dd{margin:2px 0 0}
-.views{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card);margin-bottom:14px}
-.views button{border:0;background:none;padding:8px 13px}.views button:focus-visible{outline-offset:-3px}
+header{scroll-margin-top:24px}
+h1{font-size:1.75rem;line-height:1.2;letter-spacing:-.025em;text-wrap:balance;margin:0 0 20px;max-width:32em;font-weight:650}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:16px 32px;margin:0 0 24px;max-width:1280px}
+.top dt{font-size:.8125rem;color:var(--ink2);font-weight:600}.top dd{margin:4px 0 0;font-size:.9375rem;max-width:52ch}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;border-top:1px solid var(--line);padding:16px 0}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.views button{border:0;background:none;padding:10px 16px;text-align:center;font-weight:550}.views button:focus-visible{outline-offset:-3px}
+.views button:hover,.chip:hover{background:var(--hair)}
 .views button[aria-pressed=true]{background:var(--ink);color:var(--card)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--ink2);margin:0 0 10px;padding:0;list-style:none}
-.legend li{display:inline-flex;gap:6px;align-items:center}
+.jump,.legend-toggle{display:inline-flex;gap:6px;align-items:center;font-size:.875rem;font-weight:550;min-height:40px}
+.jump{margin-left:auto}.legend-toggle{background:none;border:0;padding:0 8px;color:var(--ink2)}
+.legend-toggle:hover{color:var(--ink)}.legend-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.arrow{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#legend{display:grid;gap:6px;padding-bottom:16px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:.8125rem;color:var(--ink2);margin:0;padding:0 0 0 118px;position:relative;list-style:none}
+.legend::before{content:attr(data-label);position:absolute;left:0;line-height:24px;font-weight:600;color:var(--ink)}
+.legend li{position:relative;display:flex}
+.legend button{display:flex;gap:6px;align-items:center;background:none;border:0;padding:0;min-height:24px;cursor:help}
+.legend button:is(:hover,:focus-visible){color:var(--ink);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+.legend button svg{flex:none}
+.legend .gl{width:27px;height:24px}
+/* The transparent padding lets the pointer move from the symbol to its explanation. */
+.definition{position:absolute;z-index:10;top:100%;width:min(21rem,100vw - 32px);padding:6px 0}
+.definition.above{top:auto;bottom:100%}
+.definition span{display:block;padding:12px 16px;border-radius:8px;background:var(--ink);color:var(--page);font-size:.875rem;line-height:1.5;overflow:auto}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 310px;column-gap:20px;align-items:start}
 .main>*{grid-column:1;min-width:0}
-/* The journey line takes the whole width until something is selected. */
-.main.wide{grid-template-columns:minmax(0,1fr)}
+/* Only the journey expands. The text below keeps its place when the details open. */
+.main.wide>div{grid-column:1/-1}
 
 /* Color shows state and shape shows kind. The outline, icon and words repeat the state. */
 .s-ok{--c:var(--ok);--t:var(--okT);--w:2;--d:none}
@@ -44,7 +63,7 @@ h1{font-size:23px;line-height:1.25;margin:0 0 14px;max-width:32em;font-weight:65
 .gl g{fill:var(--t);stroke:var(--c);stroke-width:var(--w);stroke-dasharray:var(--d)}
 .gl text{font:700 11px system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
 
-.it{background:var(--card);border:1px solid var(--hair);border-radius:10px;padding:9px 10px;display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.35;min-width:0;width:100%;scroll-margin:20px}
+.it{background:var(--card);border:1px solid var(--hair);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;font-size:.875rem;line-height:1.4;min-width:0;width:100%;scroll-margin:20px}
 .it>span{min-width:0}
 .it:hover{border-color:var(--ink2)}
 .it.core{border-color:var(--ink2)}
@@ -53,7 +72,7 @@ h1{font-size:23px;line-height:1.25;margin:0 0 14px;max-width:32em;font-weight:65
 .it.dim{opacity:.35}
 .it[aria-pressed=true]{outline:2px solid var(--trip);outline-offset:1px}
 .tx{display:block}.gone{text-decoration:line-through;color:var(--ink2)}
-.it small,.lk small{display:block;font-size:11px;color:var(--ink2);margin-top:3px}
+.it small,.lk small{display:block;font-size:.75rem;color:var(--ink2);margin-top:4px}
 .it small b,.lk small b{font-weight:650;color:var(--ink)}
 .net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .net path{fill:none}
@@ -61,8 +80,9 @@ h1{font-size:23px;line-height:1.25;margin:0 0 14px;max-width:32em;font-weight:65
 
 .map{position:relative}
 .band{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;padding:0 0 16px;border-top:1px solid var(--hair)}
-.band h2{font-size:14px;margin:26px 0 0;font-weight:650}.band h2 small{display:block;font-weight:400;color:var(--ink2);font-size:12px;margin-top:2px}
+.band h2{font-size:1rem;margin:26px 0 0;font-weight:650}.band h2 small{display:block;font-weight:400;color:var(--ink2);font-size:.75rem;margin-top:4px}
 .row{display:grid}
+.pair{grid-column:2/-2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .row .it.tall{flex-direction:column;gap:5px}
 .one .rows{display:grid;gap:10px;padding-top:22px}
 .one .under{position:static;clip-path:none;white-space:normal;font-weight:650;color:var(--ink)}
@@ -74,6 +94,7 @@ h1{font-size:23px;line-height:1.25;margin:0 0 14px;max-width:32em;font-weight:65
 .ly{position:sticky;left:0;background:var(--page);z-index:2;font-weight:650;border-top:1px solid var(--hair);padding:14px 6px 0 0}
 .cell{border-top:1px solid var(--hair);padding:16px 14px;display:flex;flex-direction:column;gap:10px;justify-content:center;min-height:76px}
 .cell .it{flex-direction:column;gap:4px;font-size:12px;padding:8px;z-index:1}
+.cell .it small{font-size:11px}
 .cell .tx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 .gapcol{background:repeating-linear-gradient(45deg,transparent 0 6px,var(--hair) 6px 7px)}
 .chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
@@ -84,8 +105,8 @@ h1{font-size:23px;line-height:1.25;margin:0 0 14px;max-width:32em;font-weight:65
 .side{grid-row:1/span 2;position:sticky;top:16px;background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:16px;max-height:calc(100vh - 32px);overflow:auto}
 .wide .side{display:none}
 .side h2:first-child{margin-top:0}
-.side h2{font-size:15px;margin:10px 0 8px;line-height:1.35}.side h3{font-size:12px;color:var(--ink2);margin:16px 0 6px;font-weight:600}
-.side p{margin:6px 0}.side .hint{color:var(--ink2);font-size:12px;margin-top:14px}.side ul{list-style:none;margin:0;padding:0}.side li{margin:0 0 6px}
+.side h2{font-size:1rem;margin:10px 0 8px;line-height:1.35}.side h3{font-size:.8125rem;color:var(--ink2);margin:20px 0 8px;font-weight:600}
+.side p{margin:6px 0}.side .hint{border-top:1px solid var(--hair);padding-top:12px;color:var(--ink2);font-size:.8125rem;margin:16px 0 0}.side ul{list-style:none;margin:0;padding:0}.side li+li{margin-top:12px}
 .lk{border:0;background:none;padding:0;display:flex;gap:8px;align-items:flex-start;width:100%}.lk:hover .tx{text-decoration:underline}
 .acts{position:relative;display:flex;gap:2px;margin:-8px -8px 6px}
 .act{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:7px;background:none;color:var(--ink2)}
@@ -95,14 +116,43 @@ h1{font-size:23px;line-height:1.25;margin:0 0 14px;max-width:32em;font-weight:65
 .tip{position:absolute;top:4px;left:72px;visibility:hidden;white-space:nowrap;padding:3px 8px;border-radius:6px;background:var(--ink);color:var(--card);font-size:12px;pointer-events:none}
 .act:last-child .tip{left:auto;right:38px}.act:hover .tip,.act:focus-visible .tip{visibility:visible}
 
-.page{margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
-.page>*{max-width:78ch}
-.page h2{font-size:19px;margin:0 0 10px}.page h3{font-size:16px;margin:24px 0 6px}
-.page ul,.page ol{padding-left:20px;margin:0}.page li{margin:5px 0;scroll-margin:80px}.page>ul{padding:0;list-style:none}
+/* Keep the text readable beside the map's details, even in a narrow window. */
+.page{container-type:inline-size;margin-top:40px;padding-top:28px;border-top:1px solid var(--line);font-size:1rem;line-height:1.55}
+.page h2{font-size:1.5rem;line-height:1.25;letter-spacing:-.02em;margin:0 0 24px}
+.page h3{font-size:1.1875rem;line-height:1.3;margin:32px 0 4px;border-top:1px solid var(--hair);padding-top:20px}
+.page :is(h2,h3){scroll-margin-top:24px;font-weight:650}
+.contents{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:24px;color:var(--ink2);font-size:.875rem}
+.contents a{display:flex;align-items:center;min-height:32px}
+.contents [aria-current]{color:var(--ink);text-decoration-color:var(--trip);text-decoration-thickness:2px}
+.prose{max-width:74ch;min-width:0;text-wrap:pretty}
+.prose p{margin:0 0 12px}
+.prose .meaning{font-size:.9375rem;color:var(--ink2);margin-bottom:16px}
+.prose ul{padding:0;margin:0;list-style:none}
+.intro>li+li{margin-top:12px}
+.entry{display:grid;grid-template-columns:3rem minmax(0,1fr);gap:12px;align-items:start;margin-top:20px}
+.entry>.chip{justify-self:start}
+.statement{font-weight:500}
+.prose .notes{font-size:.9375rem;color:var(--ink2);margin-top:4px}
+.notes li+li{margin-top:4px}
+.notes b{font-weight:600}
+.prose ol{margin:20px 0 28px;padding-left:24px}
+.prose ol li{margin-top:20px;padding-left:4px;color:var(--ink2)}
+.prose ol li::marker,.prose ol b{font-weight:650;color:var(--ink)}
+.direction{white-space:nowrap}
+.direction .arrow,.legend .arrow{width:1.15em;height:1.15em;color:var(--trip);stroke-width:2.2}
+.direction .arrow{vertical-align:-.2em;margin-right:4px}
+.step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin-top:4px}
+.page li{scroll-margin:80px}
 .page li.on{background:var(--unT);box-shadow:0 0 0 4px var(--unT);border-radius:4px}
-.page .chip .gl{width:27px;height:24px}
+.page .chip{color:var(--ink);min-height:26px}
+.page .chip .gl{width:30px;height:26px}
+@container (min-width:48rem){
+  .reading{display:grid;grid-template-columns:9rem minmax(0,1fr);gap:32px;align-items:start}
+  .contents{position:sticky;top:20px;display:grid;gap:2px;max-height:calc(100vh - 40px);overflow:auto;padding:4px;margin:-4px}
+  .contents .jump{margin:12px 0 0}.reading+.jump{display:none}
+}
 
-@media(max-width:900px){
+@media(max-width:999px){
 body{padding:16px 16px 60px}
 .main{grid-template-columns:minmax(0,1fr)}
 .main:not(.wide) .side{grid-column:1}
@@ -111,7 +161,13 @@ body{padding:16px 16px 60px}
 body:has(.side.open){padding-bottom:50vh}
 .it,.page li{scroll-margin-bottom:50vh}
 }
-@media(max-width:640px){.band{grid-template-columns:minmax(0,1fr);gap:0}.band h2{margin-top:16px}.one .rows{padding-top:10px}}
+@media(max-width:640px){
+h1{font-size:1.5rem;margin-bottom:16px}.top{gap:12px;margin-bottom:16px}.top dd{margin-top:2px}
+.tools{padding:12px 0 4px}.views{width:100%}.views button{padding:10px 6px}.legend-toggle{padding:0}
+#legend{gap:12px}.legend{gap:6px 16px;padding:0}.legend::before{position:static;width:100%}.legend button{min-height:32px}
+.band{grid-template-columns:minmax(0,1fr);gap:0}.band h2{margin-top:16px}.band h2 small{display:inline;margin-left:8px}.one .rows{padding-top:10px}
+.entry{gap:6px}.page h2{margin-bottom:16px}.page h3{margin-top:24px;padding-top:16px}
+}
 </style>
 </head>
 <body>
@@ -237,7 +293,7 @@ const chip = x => {
 // A ref in running text: the full statement, then the item's shape.
 const open = s => String(s).replace(/\.\s*$/, ''), shut = s => /[.!?…。！？]["”’)]?\s*$/.test(s) ? String(s) : s + '.';
 const struck = (x, s) => x.gone ? h('s', {class: 'gone'}, s) : s;
-function ref(id) { const x = I.get(id); return [struck(x, open(x.text)), ' ', chip(x)] }
+function ref(id) { const x = I.get(id); return [struck(x, open(x.text)), '\u00a0', chip(x)] }
 const refs = ids => ids.map((id, i) => [i ? '; ' : '', ref(id)]);
 const row = id => { const x = I.get(id); return h('li', null, btn({class: 'lk', 'data-id': id}, glyph(x.kind, x.look, id), h('span', null, spoken(x), say(x), under(x)))) };
 
@@ -400,7 +456,7 @@ function layMap() {
   const C = innerWidth <= 640 ? 1 : Math.max(1, Math.min(6, Math.floor((map.clientWidth - 118) / 164)));
   if (C === columns) return;
   columns = C;
-  const {pos, layers} = C > 1 ? arrange(C) : {layers: groups.map(g => [g.flat()])};
+  const {pos, layers} = C > 1 ? arrange(C) : {layers: groups.map(g => g.length ? [g.flat()] : [])};
   plan = C > 1 ? route(C, pos) : null;
   const gutter = g => Math.max(18, 14 + LANE * (plan.gutters.get(g)?.n || 0)) + 'px';
   const template = plan && Array.from({length: C}, (_, i) => gutter(i) + ' minmax(0,1fr) ').join('') + gutter(C);
@@ -410,7 +466,13 @@ function layMap() {
     h('h2', null, name, h('small', null, hint)),
     h('div', {class: 'rows'}, layers[l].map((ids, i) => {
       if (!plan) return ids.map(id => card(I.get(id)));
-      const el = h('div', {class: 'row'}, ids.map(id => { const c = card(I.get(id), pos.get(id).s === 1); c.style.gridColumn = `${pos.get(id).c * 2 + 2}/span ${pos.get(id).s * 2 - 1}`; return c }));
+      // No lines pass through the top row. Give the problem and goal equal space even on an odd grid.
+      const pair = l === 0 && i === 0 && ids.length === 2 && ids.every(id => 'PG'.includes(I.get(id).kind));
+      const el = h('div', {class: 'row'}, pair ? h('div', {class: 'pair'}, ids.map(id => card(I.get(id)))) : ids.map(id => {
+        const {s, c} = pos.get(id), button = card(I.get(id), s === 1);
+        button.style.gridColumn = `${c * 2 + 2}/span ${s * 2 - 1}`;
+        return button;
+      }));
       el.style.gridTemplateColumns = template;
       el.style.marginTop = 26 + LANE * (plan.channels.get(r++)?.n || 0) + 'px';
       tracks.push(el);
@@ -514,29 +576,64 @@ function drawTrip() {
 }
 
 /* ---------- What you worked out ---------- */
-const refLines = x => refsOf(x).flatMap(([label, ids]) => ids.map(id => h('li', null, label + ': ', ref(id))));
+const note = (label, value) => h('li', null, h('b', null, label + ': '), value);
+const refLines = x => refsOf(x).flatMap(([label, ids]) => ids.map(id => note(label, ref(id))));
+const notes = lines => lines.length > 0 && h('ul', {class: 'notes'}, lines);
 const entry = x => {
-  const sub = [...refLines(x), ...resultsOf(x).map(([label, v]) => h('li', null, `${label}: ${shut(v)}`))];
-  return h('li', {'data-text': x.id}, chip(x), ' ', x.was && `(was ${x.was}) `, x.mark ? [struck(x, open(x.text)), ` (${x.mark}).`] : struck(x, shut(x.text)),
-    detailsOf(x).map(([label, v]) => ` ${label}: ${shut(v)}`), sub.length > 0 && h('ul', null, sub));
+  const detail = ([label, v]) => note(label, shut(v));
+  return h('li', {class: 'entry', 'data-text': x.id}, chip(x),
+    h('div', null, h('span', {class: 'statement'}, x.was && `(was ${x.was}) `,
+      x.mark ? [struck(x, open(x.text)), ` (${x.mark}).`] : struck(x, shut(x.text))),
+      notes([...detailsOf(x).map(detail), ...refLines(x), ...resultsOf(x).map(detail)])));
 };
-const part = (title, ...body) => body.flat(9).some(Boolean) && [h('h3', null, title), ...body];
+const part = (title, meaning, ...body) => body.flat(9).some(Boolean) && [
+  h('h3', {id: title.toLowerCase().replaceAll(' ', '-'), tabindex: -1}, title),
+  h('p', {class: 'meaning'}, meaning), ...body];
 const all = kinds => { const xs = items.filter(x => kinds.includes(x.kind)); return xs.length > 0 && h('ul', null, xs.map(entry)) };
-const single = (label, x) => x && h('li', {'data-text': x.id}, h('b', null, label + ': '), x.text, ' ', chip(x), refLines(x).length > 0 && h('ul', null, refLines(x)));
+const single = (label, x) => x && h('li', {'data-text': x.id}, h('b', null, label + ': '), x.text, '\u00a0', chip(x), notes(refLines(x)));
 const P = items.find(x => x.kind === 'P'), G = items.find(x => x.kind === 'G');
-const text = h('section', {class: 'page', 'aria-label': 'What you worked out'},
-  h('h2', null, 'What you worked out'),
+const arrow = d => svg('svg', {class: 'arrow', viewBox: '0 0 20 20', 'aria-hidden': 'true'}, svg('path', {d}));
+const arrows = {climb: 'M10 17V3M4 9L10 3L16 9', dive: 'M10 3V17M4 11L10 17L16 11', across: 'M3 10H17M11 4L17 10L11 16'};
+const direction = name => h('b', {class: 'direction'}, Object.hasOwn(arrows, name) && arrow(arrows[name]), cap(name || 'move') + ': ');
+const step = content => h('span', {class: 'step'}, '→ ', h('span', null, content));
+const reached = ids => ids.map(id => step(ref(id)));
+const prose = h('div', {class: 'prose'},
   D.stopped && h('p', null, shut(D.stopped)),
-  h('ul', null, single('Problem', P), single('Goal', G),
+  h('ul', {class: 'intro'}, single('Problem', P), single('Goal', G),
     others && h('li', null, h('b', null, 'What others need: '), others.text, others.rests.length > 0 && [' ', refs(others.rests)])),
-  part('Facts', all('F')), part('Knowledge', all('K')), part('Assumptions', all('A')), part('Limits', all('L')), part('Question', all('Q'), all('C')), part('Methods', all('M')),
-  part('Choice', h('p', null, chosen ? [ref(chosen), D.because && `, because ${shut(D.because)}`] : 'No method chosen yet.')),
-  part('Small test', all('T')), part('Still open', all('O')),
-  part('Journey',
-    J[0]?.no === 0 && h('p', null, 'Started with: ', D.start && `“${D.start}”`, J[0].to.length > 0 && [' → ', refs(J[0].to)]),
+  part('Facts', 'What you can back with checked evidence.', all('F')),
+  part('Knowledge', 'Facts and the checked reasons why they hold.', all('K')),
+  part('Assumptions', 'What you hold to be true without checked evidence.', all('A')),
+  part('Limits', 'What rules out some methods.', all('L')),
+  part('Question', 'What you are given, what to find and what the answer must fulfil.', all('Q'), all('C')),
+  part('Methods', 'Ways to solve this kind of problem that others can copy.', all('M')),
+  part('Choice', 'Which method fits your situation and why.',
+    h('p', null, chosen ? [ref(chosen), D.because && `, because ${shut(D.because)}`] : 'No method chosen yet.')),
+  part('Small test', 'How to check whether an assumption behind your choice is wrong.', all('T')),
+  part('Still open', 'What remains unsettled and what would settle it.', all('O')),
+  part('Journey', 'How your thinking moved from your opening words to where you are now.',
+    J[0]?.no === 0 && h('p', null, h('b', null, 'Started with: '), D.start && `“${D.start}”`, reached(J[0].to)),
     J.some(m => m.no !== 0) && h('ol', null, J.filter(m => m.no !== 0).map(m => m.gap ? h('li', {style: 'list-style:none'}, 'Earlier moves not recorded')
-      : h('li', {value: m.no}, `${cap(m.direction || 'move')}: `, m.from.length > 0 && [refs(m.from), ' → '], m.result ? asked(m) : `“${m.ask}”`, ' → ', refs(m.to)))),
+      : h('li', {value: m.no}, direction(m.direction), refs(m.from),
+        step(h('b', null, m.result ? asked(m) : `“${m.ask}”`)), reached(m.to)))),
     hereAndNext()));
+const back = () => h('a', {class: 'jump', href: '#top'}, 'Back to top', arrow(arrows.climb));
+const headings = [...prose.querySelectorAll('h3')];
+const links = headings.map(e => h('a', {href: '#' + e.id}, e.textContent));
+const text = h('section', {class: 'page', 'aria-label': 'What you worked out'},
+  h('h2', {id: 'full-text', tabindex: -1}, 'What you worked out'),
+  links.length > 1 ? h('div', {class: 'reading'},
+    h('nav', {class: 'contents', 'aria-label': 'Full text sections'}, links, back()),
+    prose) : prose, back());
+let current;
+function markSection() {
+  const link = links[headings.findLastIndex(e => e.getBoundingClientRect().top <= 64)];
+  if (link === current) return;
+  current?.removeAttribute('aria-current');
+  link?.setAttribute('aria-current', 'location');
+  current = link;
+}
+addEventListener('scroll', markSection);
 
 /* ---------- Details ---------- */
 const side = h('aside', {class: 'side', 'aria-label': 'Details', 'aria-live': 'polite'});
@@ -547,7 +644,7 @@ const ACT = {map: 'M7 2.5h6v4H7zM2 13.5h6v4H2zM12 13.5h6v4h-6zM10 6.5V10M5 13.5V
 const act = (name, hint) => btn({class: 'act', 'data-do': name, 'aria-label': hint},
   svg('svg', {viewBox: '0 0 20 20', 'aria-hidden': 'true'}, svg('path', {d: ACT[name]})), h('span', {class: 'tip', 'aria-hidden': 'true'}, hint));
 function overview() {
-  const more = [D.next && [h('h3', null, 'Next step'), h('p', null, D.next)], h('p', {class: 'hint'}, 'Select any item to see what it stands on, and what falls if it is wrong.')];
+  const more = [D.next && [h('h3', null, 'Next step'), h('p', null, D.next)], items.length > 0 && h('p', {class: 'hint'}, 'Select any item to see what it stands on, and what falls if it is wrong.')];
   if (!chosen) return [h('h2', null, 'No method chosen yet'), more];
   const support = [...down(chosen)].map(id => I.get(id)), inState = s => support.filter(x => x.state === s).map(x => x.id);
   const doubtful = inState('un'), shaky = inState('sh').length;
@@ -567,25 +664,111 @@ function about(x) {
     group('Rules out', by('ruledOutBy')), group('Failed by', by('fails')), group('Disproves', x.disproves)];
 }
 
-/* ---------- Page ---------- */
+/* ---------- Legend ---------- */
+// Keep the definitions here so the report needs no external glossary.
+const terms = {
+  F: 'Something you hold to be true and can back with evidence you have checked: what you observed, measured, or read in a reliable source you opened.',
+  K: 'A fact together with a checked reason why it holds, so you can tell when it stops holding.',
+  A: 'Something you hold to be true without checked evidence, including anything an AI agent tells you from memory.',
+  L: 'Something that rules out some methods. A real limit rests on a fact. Only you can lift a limit you chose. An inherited limit comes from someone else and its reason is unchecked or gone.',
+  C: 'Something the answer must fulfil, stated so you can tell whether it does. A condition judges the answer, while a limit rules out methods.',
+  M: 'A general way to solve a kind of problem, which others can copy. Its application is how you use it in your situation.',
+  T: 'A check that could prove an assumption behind your choice wrong. Decide in advance when to go ahead, when to stop and what to do if the result is unclear.',
+  O: 'A question or conflict that still needs an answer. The item says what would settle it. A crossed-out item shows what settled it.'
+};
+const statusHelp = {
+  ok: 'A fact has checked evidence, knowledge has a checked reason and a real limit rests on a fact. A method with this mark rests on nothing unchecked. It may still need a test.',
+  un: 'An assumption lacks checked evidence. An inherited limit has a reason you have not checked or one that no longer holds.',
+  sh: 'This item depends on an assumption or an unchecked inherited limit, directly or through other items.',
+  bad: 'This item is wrong or depends on something wrong. Follow the arrows to see which item you need to reconsider.',
+  off: 'A limit rules out this method, or the method fails a condition or limit. Select the method to see which one.'
+};
+let definition, termNo = 0;
+function dismissDefinition() {
+  if (definition) definition.hidden = true;
+  definition = null;
+}
+function explain(symbol, label, meaning) {
+  const id = 'term-' + ++termNo;
+  const control = btn({'aria-describedby': id}, symbol, label);
+  const tip = h('span', {id, class: 'definition', role: 'tooltip', hidden: true}, h('span', null, meaning));
+  const entry = h('li', null, control, tip);
+  function reveal() {
+    dismissDefinition();
+    definition = tip;
+    tip.hidden = false;
+    const r = control.getBoundingClientRect(), width = tip.offsetWidth;
+    const left = Math.max(16, Math.min(r.left + (r.width - width) / 2, document.documentElement.clientWidth - width - 16));
+    tip.style.left = left - r.left + 'px';
+    const above = r.top, below = innerHeight - r.bottom;
+    tip.classList.toggle('above', above >= below || tip.firstChild.scrollHeight + 20 <= above);
+    tip.firstChild.style.maxHeight = Math.max(above, below) - 20 + 'px';
+  }
+  control.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') reveal() });
+  entry.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && definition === tip) dismissDefinition() });
+  control.addEventListener('focus', () => { if (control.matches(':focus-visible')) reveal() });
+  control.addEventListener('blur', () => { if (definition === tip) dismissDefinition() });
+  control.addEventListener('click', e => {
+    if (definition === tip && e.pointerType !== 'mouse') dismissDefinition();
+    else reveal();
+  });
+  return entry;
+}
+document.addEventListener('pointerdown', e => {
+  if (definition && !definition.parentNode.contains(e.target)) dismissDefinition();
+});
+addEventListener('resize', dismissDefinition);
 const kinds = [...new Set(items.map(x => x.kind))].filter(k => !'PGQ'.includes(k));
-const swatch = (look, label) => h('li', null, glyph('F', look), label);
-const sample = (look, dash, label) => h('li', null, svg('svg', {width: 30, height: 10, 'aria-hidden': 'true'}, svg('path', {d: 'M0 5H30', stroke: LOOK[look], 'stroke-width': 2, 'stroke-dasharray': dash})), label);
-const legend = [
-  h('ul', {class: 'legend', 'aria-label': 'Colors and outlines'}, Object.entries(STATE).filter(([k]) => k !== 'neu').map(([k, [i, w]]) => swatch('s-' + k, `${i} ${w}`)), items.some(x => x.out) && swatch('s-off', OUT + ' Method ruled out, or fails')),
-  h('ul', {class: 'legend', 'aria-label': 'Shapes'}, kinds.map(k => h('li', null, glyph(k, 's-neu', k), NAME[k])))];
-const pickedLegend = sample('picked', null, 'Linked to the selected item');
-const lineLegend = h('ul', {class: 'legend', 'aria-label': 'Lines'}, chosen && sample('strong', null, 'Under your choice'), pickedLegend, sample('rests', null, 'Rests on'), sample('checks', DASH.checks, 'Checks'), sample('x', DASH.ruledOutBy, 'Ruled out by'), sample('x', null, 'Fails, or disproves'));
+const swatch = (state, label) => explain(glyph('F', 's-' + state), label, statusHelp[state]);
+const sample = (look, dash, label, meaning) => explain(svg('svg', {width: 30, height: 10, 'aria-hidden': 'true'},
+  svg('path', {d: 'M0 5H30', stroke: LOOK[look], 'stroke-width': 2, 'stroke-dasharray': dash})), label, meaning);
+const legendRow = (label, name, ...entries) => h('ul', {class: 'legend', 'data-label': label, 'aria-label': name}, entries);
+const pickedLegend = sample('picked', null, 'Linked to the selected item', 'These arrows show what the selected item rests on and what depends on it. Arrows under your choice stay bold.');
+const lineLegend = legendRow('Lines', 'Lines',
+  chosen && sample('strong', null, 'Under your choice', 'Follow these arrows from your chosen method to the items it rests on, then to the reasons behind them.'),
+  pickedLegend,
+  sample('rests', null, 'Rests on', 'The arrow points to a reason for the item. If that reason is wrong, check the item again.'),
+  sample('checks', DASH.checks, 'Checks', 'The arrow points from a small test or an open question to the item it checks.'),
+  sample('x', DASH.ruledOutBy, 'Ruled out by', 'The arrow points from a method to the limit that rules it out. The method remains on the page so you can see why.'),
+  sample('x', null, 'Fails, or disproves', 'A method points to a condition or limit it fails. A fact points to the notion it proves wrong.'));
+const states = Object.entries(STATE).filter(([k]) => k !== 'neu' && items.some(x => x.look === 's-' + k))
+  .map(([k, [i, w]]) => swatch(k, `${i} ${w}`));
+if (items.some(x => x.out)) states.push(swatch('off', OUT + ' Method ruled out, or fails'));
+const moves = {
+  dive: 'A move to a lower layer, closer to the evidence.',
+  across: 'A move to another item on the same layer.',
+  climb: 'A move to a higher layer, closer to what you want.'
+};
+const moveLegend = legendRow('Moves', 'Moves', Object.entries(moves)
+  .filter(([name]) => J.some(m => m.direction === name))
+  .map(([name, meaning]) => explain(arrow(arrows[name]), cap(name), meaning)));
+const legend = h('div', {id: 'legend'},
+  states.length > 0 && legendRow('Status', 'Colors and outlines', states),
+  kinds.length > 0 && legendRow('Shapes', 'Shapes', kinds.map(k => explain(glyph(k, 's-neu', k), NAME[k], terms[k]))),
+  lineLegend, moveLegend);
+const toggleLegend = btn({class: 'legend-toggle', 'aria-controls': 'legend'}, 'Legend', arrow('M5 8L10 13L15 8'));
+// Follow the screen size until the reader explicitly opens or closes the legend.
+let legendOpen;
+function showLegend() {
+  toggleLegend.hidden = !legend.querySelector('ul:not([hidden])');
+  legend.hidden = toggleLegend.hidden || !(legendOpen ?? innerWidth >= 1000);
+  toggleLegend.setAttribute('aria-expanded', !legend.hidden);
+}
+toggleLegend.addEventListener('click', () => { legendOpen = legend.hidden; showLegend() });
+
+/* ---------- Page ---------- */
 const views = {map: btn({'data-view': 'map'}, 'What it stands on'), line: btn({'data-view': 'line'}, 'How you got here')};
 const headline = (t, v) => v && h('div', null, h('dt', null, t), h('dd', null, v));
 if (P) document.title = P.text;
 app.append(...[
   faults.length > 0 && warn('This report is broken. Don’t rely on it until this is fixed.', faults),
-  h('header', null, h('h1', null, P ? P.text : 'Thinking report'),
+  h('header', {id: 'top', tabindex: -1}, h('h1', null, P ? P.text : 'Thinking report'),
     h('dl', {class: 'top'}, headline('Goal', G?.text), headline('Your choice', chosen ? I.get(chosen).text : 'No method chosen yet'), headline('Next step', D.next), headline('Where you stopped', D.stopped))),
   h('main', null,
-    J.length > 0 && h('div', {class: 'views', role: 'group', 'aria-label': 'View'}, views.map, views.line),
-    legend, h('div', {class: 'main'}, h('div', null, lineLegend, map, line), side, text)),
+    h('div', {class: 'tools'},
+      J.length > 0 && h('div', {class: 'views', role: 'group', 'aria-label': 'View'}, views.map, views.line),
+      toggleLegend, h('a', {class: 'jump', href: '#full-text'}, 'Read full text', arrow(arrows.dive))),
+    legend, h('div', {class: 'main'}, h('div', null, map, line), side, text)),
 ].filter(Boolean));
 
 let view = 'map', sel = null;
@@ -593,7 +776,9 @@ function show() {
   views.map.setAttribute('aria-pressed', view === 'map'); views.line.setAttribute('aria-pressed', view === 'line');
   side.parentNode.classList.toggle('wide', view === 'line' && !sel); map.hidden = view !== 'map'; line.hidden = view !== 'line';
   if (view === 'map') layMap();
-  lineLegend.hidden = view !== 'map' || !plan; pickedLegend.hidden = !sel;
+  lineLegend.hidden = view !== 'map' || !plan || !EDGES.length; pickedLegend.hidden = !sel;
+  moveLegend.hidden = view !== 'line' || !moveLegend.childElementCount;
+  showLegend();
   const above = sel ? up(sel).add(sel) : new Set(), below = sel ? down(sel).add(sel) : new Set();
   const lit = new Set([...above, ...below]);
   if (sel) for (const k of REFS) [...I.get(sel)[k], ...pointing(k, sel)].forEach(id => lit.add(id));
@@ -665,8 +850,12 @@ function keepInSight(e) {
   if (over > 0) scrollBy(0, over);
 }
 app.addEventListener('focusin', ev => requestAnimationFrame(() => keepInSight(ev.target)));
-addEventListener('keydown', ev => { if (ev.key === 'Escape' && sel) close() });
-new ResizeObserver(() => requestAnimationFrame(show)).observe(app);
+addEventListener('keydown', ev => {
+  if (ev.key !== 'Escape') return;
+  if (definition) dismissDefinition();
+  else if (sel) close();
+});
+new ResizeObserver(() => requestAnimationFrame(() => { show(); markSection() })).observe(app);
 select(null);
 });
 </script>

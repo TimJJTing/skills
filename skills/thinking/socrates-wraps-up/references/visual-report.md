@@ -2,6 +2,8 @@
 
 The report is the finished template plus one block of data. The template works out color, layout, state and what falls, so write only the data.
 
+The template explains each section in the full text and shows the direction of each move with an arrow. Readers can hover over, focus or tap a symbol in the legend for its meaning. Leave these explanations and icons out of the data.
+
 1. Copy `assets/visual-report.html`, in this skill's folder, to a new file with a short name for the problem, such as `quieter-mornings.html`. Copy it as it is. You don't need to read it.
 2. Append the data to the end of the copy, as one JSON object in UTF-8. The last line of the template opens the data block, so nothing may follow the JSON. Escape text for JSON only, and leave `<`, `>` and `&` as they are.
 3. Check the result. Open it in a browser if you can: a red box at the top names whatever is broken. Otherwise, check that the JSON parses and that every ID in a list of refs, in `chosen` and in the journey is an item. An old ID in `was` is not. Correct the data until nothing is broken.

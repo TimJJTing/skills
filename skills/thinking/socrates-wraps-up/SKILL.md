@@ -155,7 +155,7 @@ After the page, make one offer, as a statement and not a question: they can have
 Save nothing until they say yes, so that private thoughts stay in the conversation. Then:
 
 - **Text**: write the page to a Markdown file.
-- **Visual report**: follow [references/visual-report.md](references/visual-report.md).
+- **Visual report**: follow [references/visual-report.md](references/visual-report.md). The template explains the sections and legend and adds direction arrows to the journey.
 
 If you can't write files, leave out the offer. The page in the conversation is the result.
 

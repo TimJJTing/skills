@@ -1,6 +1,41 @@
 import { test, expect, sample, item, showLine } from './report.js';
 import { large } from './large.js';
 
+test('keeps the legend available without pushing the first items off a phone screen', async ({ page, open, map }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  await open(sample());
+  const legend = page.getByRole('button', { name: 'Legend', exact: true });
+  const shapes = page.getByRole('list', { name: 'Shapes' });
+  await expect(legend).toHaveAttribute('aria-expanded', 'false');
+  await expect(shapes).toBeHidden();
+  await expect(item(map, 'G')).toBeInViewport({ ratio: 1 });
+  await legend.click();
+  await expect(legend).toHaveAttribute('aria-expanded', 'true');
+  await expect(shapes).toBeVisible();
+  await legend.click();
+  await expect(item(map, 'G')).toBeInViewport({ ratio: 1 });
+});
+
+test('omits empty layers and the unused legend when a session stops early', async ({ page, open, map, text }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  await open({ stopped: 'Stopped at step 2', items: [{ id: 'P', kind: 'P', text: 'Work drains me.' }] });
+  await expect(map.getByRole('heading')).toHaveText([/^Want/]);
+  await expect(page.getByRole('button', { name: 'Legend', exact: true })).toBeHidden();
+  await expect(text.getByRole('navigation')).toHaveCount(0);
+  await expect(text.getByRole('heading', { level: 3 })).toHaveText(['Choice']);
+});
+
+test('gives the problem and goal the full width of the question together', async ({ page, open, map }) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await open(large());
+  const at = id => item(map, id).boundingBox();
+  const [p, g, q] = await Promise.all(['P', 'G', 'Q'].map(at));
+  expect(p.y).toBe(g.y);
+  expect(Math.abs(p.x - q.x)).toBeLessThan(1);
+  expect(Math.abs(g.x + g.width - q.x - q.width)).toBeLessThan(1);
+  check(await measure(map));
+});
+
 // Everything the eye would catch, measured in the page.
 const measure = view => view.evaluate(root => {
   const box = e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, r: r.right, b: r.bottom }; };

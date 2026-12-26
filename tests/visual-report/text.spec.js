@@ -6,6 +6,65 @@ test('has every section of the text page that applies', async ({ open, text }) =
     ['Facts', 'Knowledge', 'Assumptions', 'Limits', 'Question', 'Methods', 'Choice', 'Small test', 'Still open', 'Journey']);
   await open({ next: 'Ask.', items: [{ id: 'A1', kind: 'A', text: 'It will not change.' }], journey: [] });
   await expect(text.getByRole('heading', { level: 3 })).toHaveText(['Assumptions', 'Choice', 'Journey']);
+  await expect(text.getByRole('navigation').getByRole('link')).toHaveText(['Assumptions', 'Choice', 'Journey', 'Back to top']);
+  await expect(text.locator('h3 + p.meaning')).toHaveCount(3);
+});
+
+test('explains each section just below its heading', async ({ open, text }) => {
+  await open(sample());
+  const explanations = text.locator('h3 + p.meaning');
+  await expect(explanations).toHaveText([
+    /back with checked evidence/, /checked reasons/, /without checked evidence/, /rules out some methods/,
+    /what the answer must fulfil/, /others can copy/, /fits your situation/, /assumption behind your choice/,
+    /what would settle it/, /opening words/,
+  ]);
+  for (const explanation of await explanations.all()) {
+    await expect(explanation).toBeVisible();
+    expect(await explanation.evaluate(e => e.offsetHeight <= parseFloat(getComputedStyle(e).lineHeight) + 1)).toBe(true);
+  }
+});
+
+test('shows the direction of each move with an arrow beside its name', async ({ open, text }) => {
+  await open(sample());
+  const directions = text.locator('ol .direction');
+  await expect(directions).toHaveCount(8);
+  for (const [name, vector] of [['Climb', [0, -1]], ['Dive', [0, 1]], ['Across', [1, 0]]]) {
+    const arrow = directions.filter({ hasText: name }).first().locator('svg');
+    await expect(arrow).toBeVisible();
+    await expect(arrow).toHaveAttribute('aria-hidden', 'true');
+    expect(await arrow.locator('path').evaluate(path => {
+      const a = path.getPointAtLength(0), b = path.getPointAtLength(10);
+      return [Math.sign(b.x - a.x), Math.sign(b.y - a.y)];
+    })).toEqual(vector);
+  }
+});
+
+for (const width of [390, 1440]) {
+  test(`jumps to the full text, a section and the top by keyboard at ${width} px`, async ({ page, open, text }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await open(sample());
+    const jump = async (name, target) => {
+      await page.getByRole('link', { name, exact: true }).first().press('Enter');
+      await expect(target).toBeFocused();
+      await expect(target).toBeInViewport({ ratio: 1 });
+    };
+    await jump('Read full text', text.getByRole('heading', { level: 2 }));
+    await jump('Small test', text.getByRole('heading', { name: 'Small test' }));
+    await expect(text.getByRole('link', { name: 'Small test' })).toHaveAttribute('aria-current', 'location');
+    await jump('Back to top', page.getByRole('banner'));
+  });
+}
+
+test('aligns evidence under the statement even when the statement wraps', async ({ page, open, text }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await open(sample());
+  const fact = text.locator('[data-text="F2"]');
+  const id = await item(fact, 'F2').boundingBox();
+  const statement = await fact.getByText('The street sweeper passes the front').boundingBox();
+  const evidence = await fact.getByText('Evidence: watched it').boundingBox();
+  expect(statement.x).toBeGreaterThan(id.x + id.width);
+  expect(evidence.y).toBeGreaterThanOrEqual(statement.y + statement.height);
+  expect(Math.abs(evidence.x - statement.x)).toBeLessThan(1);
 });
 
 test('gives each detail and the full statement of each ref', async ({ open, text }) => {
