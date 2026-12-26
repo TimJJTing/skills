@@ -9,7 +9,7 @@ End the interview now. Give the full page below in this reply, even if the perso
 
 Use the conversation and any previous page or test result the person supplied. If none of these contains an interview or a problem, say what is missing and stop.
 
-Leave unresolved items open. Keep estimates as estimates and unchecked claims as assumptions. Never invent evidence, reasons, decisions, tests or missing turns. Run the checks under "Before you show the page". Offer to save the page without asking a follow-up question.
+Leave unresolved items open. Keep estimates as estimates and unchecked claims as assumptions. Never invent evidence, reasons, decisions, tests or missing turns. Run the checks under "Before you show the page". Close with the offer under "Saving".
 
 ## Terms
 
@@ -52,7 +52,7 @@ Use the last step the person was working on. Do not perform any of these steps. 
 
 ## The page
 
-Finish with this page in the conversation, in the person's own words. Leave out any section or line that doesn't apply. If the walkthrough stops early, write "Stopped at step <number>" under the title, and "No method chosen yet" if that is so. Offer to save it to a file, and save it only if they say yes.
+Finish with this page in the conversation, in the person's own words. Leave out any section or line that doesn't apply. If the walkthrough stops early, write "Stopped at step <number>" under the title, and "No method chosen yet" if that is so.
 
 ```markdown
 # <problem in one sentence>
@@ -130,6 +130,8 @@ List the moves in the order they happened, at most one for each question or test
 2. The question as it was asked, or "Test result: <result>".
 3. The items it added or changed, with the main one first.
 
+Distinguish proposing a method from choosing it. For a move about the choice, give the chosen method and the reason, if known. Mark it as "(choice)". In a visual report, use `choice` for that reference.
+
 Name the move by comparing the layer of the first part with the layer of the main item reached: **Dive**, **Climb**, or **Across** for the same layer.
 
 | Layer | Items |
@@ -148,12 +150,23 @@ Use only what you can still see in the conversation. Where part of it is missing
 
 Check that every ID in brackets has an item on the page, that every ref repeats its item's statement, that every move names the item it came from, and that no knowledge rests on an assumption. Correct what fails.
 
+## Saving
+
+After the page, make one offer, as a statement and not a question: they can have it saved as text, as a visual report, or both. A visual report is one HTML file that opens in any browser, works offline and shows what the choice stands on.
+
+Save nothing until they say yes, so that private thoughts stay in the conversation. Then:
+
+- **Text**: write the page to a Markdown file.
+- **Visual report**: follow [references/visual-report.md](references/visual-report.md). The template explains the sections and legend and adds direction arrows to the journey.
+
+If you can't write files, leave out the offer. The page in the conversation is the result.
+
 ## Coming back
 
-The person can come back with the page or a test result. Keep what is settled, and start from the open items or from the step that the result changes. If the page has no IDs, add them when you write the new page, and leave out any evidence and earlier moves that the old page doesn't give.
+The person can come back with the page, a visual report or a test result. The data of a visual report is the JSON at the very end of the file. Keep what is settled, and start from the open items or from the step that the result changes. If the page has no IDs, add them when you write the new page, and leave out any evidence and earlier moves that the old page doesn't give.
 
 - **IDs stay the same.** Give a new item the next unused number.
 - **An item that changes kind gets a new ID**, and its line names the old one, such as "F6 (was A2). <fact>". Move it to its new section, and update every ref to "[F6]". Where an assumption became a fact, change "Assumes" to "Rests on".
 - **An assumption that turns out wrong keeps its ID.** Cross it out, name the fact that disproves it, and check again whatever rests on it.
 - **A finished item keeps its ID and stays on the page**, because the journey refers to it. Give a test its result. Cross out an open item that is settled and add "Settled: <what settled it>". Cross out a limit that was lifted, add "Lifted: <who lifted it and when>", and remove every "Ruled out by" that names it.
-- **The journey continues.** Add the new moves after the old ones, and update "You are here".
+- **The journey continues.** Add the new moves after the old ones, and update "You are here". If the choice changes, keep the original method in each earlier move.

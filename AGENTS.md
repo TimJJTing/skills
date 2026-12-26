@@ -86,6 +86,21 @@ Keep each skill useful on its own. Only the person starts `socrates-asks`. When 
 
 The installer lets people select either skill alone. Document the paired install in `README.md`. Check that the agent can invoke `socrates-wraps-up` and that a person can still start it directly. Test a natural-language stop, a completed interview and an installation missing the reporting skill.
 
+## Visual report
+
+`socrates-wraps-up` ships one finished template, `assets/visual-report.html`. The agent copies it and appends data. The template works out everything else, such as color, layout and what falls, so that every agent produces the same report.
+
+- Keep it one file that needs no build step and loads nothing. Its content security policy blocks every request.
+- Session text is private and can hold anything. Build nodes with `h()` and `svg()`, which only ever add text. Don't use `innerHTML`.
+- The file ends with an open `<plaintext>` element, which no text can close. Add nothing after it.
+- `references/visual-report.md` describes the data. When a field or a section of the text page changes, update `SKILL.md`, that file and the template. A test checks that the report shows every field of the example there.
+
+After each change, run the browser tests. They open filled reports from disk and check what a person can see:
+
+```bash
+cd tests/visual-report && npm install && npx playwright install && npm test
+```
+
 ## User-invoked skills
 
 By default the agent can start a skill on its own. To make a skill run only when a person starts it, set both of these, or neither:

@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- The report can hold private thoughts, so the browser may load nothing from anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Thinking report</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--card:#fff;--ink:#191919;--ink2:#626262;--line:#c2c2c2;--hair:#e7e7e7;--link:#a3a3a3;--trip:#1f6fd0;
+--ok:#0a8f1e;--okT:#e6f6e8;--un:#a86e00;--unT:#fff3d6;--sh:#c95a24;--shT:#fdeadf;--bad:#d33;--badT:#fce7e7;--off:#7a7a7a;--offT:#ececec}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--card:#191919;--ink:#efefef;--ink2:#a6a6a6;--line:#474747;--hair:#303030;--link:#6d6d6d;--trip:#519ced;
+--ok:#35bd4a;--okT:#12301a;--un:#fbb315;--unT:#3a2c0a;--sh:#f18a59;--shT:#3d2114;--bad:#eb6263;--badT:#3d1717;--off:#8f8f8f;--offT:#262626}}
+*{box-sizing:border-box}
+html{overflow-anchor:none}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 24px 80px;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer;text-align:left}
+a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--line)}
+a:hover{color:var(--ink);text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--trip);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#app{max-width:1500px;margin:auto}
+.warn{border:2px solid var(--bad);background:var(--badT);border-radius:10px;padding:12px 16px;margin-bottom:20px}.warn ul{margin:6px 0 0;padding-left:20px}
+header{scroll-margin-top:24px}
+h1{font-size:1.75rem;line-height:1.2;letter-spacing:-.025em;text-wrap:balance;margin:0 0 20px;max-width:32em;font-weight:650}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:16px 32px;margin:0 0 24px;max-width:1280px}
+.top dt{font-size:.8125rem;color:var(--ink2);font-weight:600}.top dd{margin:4px 0 0;font-size:.9375rem;max-width:52ch}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;border-top:1px solid var(--line);padding:16px 0}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.views button{border:0;background:none;padding:10px 16px;text-align:center;font-weight:550}.views button:focus-visible{outline-offset:-3px}
+.views button:hover,.chip:hover{background:var(--hair)}
+.views button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.jump,.legend-toggle{display:inline-flex;gap:6px;align-items:center;font-size:.875rem;font-weight:550;min-height:40px}
+.jump{margin-left:auto}.legend-toggle{background:none;border:0;padding:0 8px;color:var(--ink2)}
+.legend-toggle:hover{color:var(--ink)}.legend-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.arrow{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#legend{display:grid;gap:6px;padding-bottom:16px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:.8125rem;color:var(--ink2);margin:0;padding:0 0 0 118px;position:relative;list-style:none}
+.legend::before{content:attr(data-label);position:absolute;left:0;line-height:24px;font-weight:600;color:var(--ink)}
+.legend li{position:relative;display:flex}
+.legend button{display:flex;gap:6px;align-items:center;background:none;border:0;padding:0;min-height:24px;cursor:help}
+.legend button:is(:hover,:focus-visible){color:var(--ink);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+.legend button svg{flex:none}
+.legend .gl{width:27px;height:24px}
+/* The transparent padding lets the pointer move from the symbol to its explanation. */
+.definition{position:absolute;z-index:10;top:100%;width:min(21rem,100vw - 32px);padding:6px 0}
+.definition.above{top:auto;bottom:100%}
+.definition span{display:block;padding:12px 16px;border-radius:8px;background:var(--ink);color:var(--page);font-size:.875rem;line-height:1.5;overflow:auto}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 310px;column-gap:20px;align-items:start}
+.main>*{grid-column:1;min-width:0}
+/* Only the journey expands. The text below keeps its place when the details open. */
+.main.wide>div{grid-column:1/-1}
+
+/* Color shows state and shape shows kind. The outline, icon and words repeat the state. */
+.s-ok{--c:var(--ok);--t:var(--okT);--w:2;--d:none}
+.s-un{--c:var(--un);--t:var(--unT);--w:2;--d:4 2.5}
+.s-sh{--c:var(--sh);--t:var(--shT);--w:2;--d:9 2 2 2}
+.s-bad{--c:var(--bad);--t:var(--badT);--w:3.2;--d:none}
+.s-neu{--c:var(--ink);--t:var(--card);--w:1.1;--d:none}
+.s-off{--c:var(--off);--t:var(--offT);--w:1.8;--d:1.5 2.5}
+.gl{flex:none;width:34px;height:30px}
+.gl g{fill:var(--t);stroke:var(--c);stroke-width:var(--w);stroke-dasharray:var(--d)}
+.gl text{font:700 11px system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
+
+.it{background:var(--card);border:1px solid var(--hair);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;font-size:.875rem;line-height:1.4;min-width:0;width:100%;scroll-margin:20px}
+.it>span{min-width:0}
+.it:hover{border-color:var(--ink2)}
+.it.core{border-color:var(--ink2)}
+.it.chosen{border:2px solid var(--ink)}
+.it.s-off{background:var(--page);color:var(--ink2)}
+.it.dim{opacity:.35}
+.it[aria-pressed=true]{outline:2px solid var(--trip);outline-offset:1px}
+.tx{display:block}.gone{text-decoration:line-through;color:var(--ink2)}
+.it small,.lk small{display:block;font-size:.75rem;color:var(--ink2);margin-top:4px}
+.it small b,.lk small b{font-weight:650;color:var(--ink)}
+.net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.net path{fill:none}
+.net marker path{fill:var(--mc)}
+
+.map{position:relative}
+.band{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;padding:0 0 16px;border-top:1px solid var(--hair)}
+.band h2{font-size:1rem;margin:26px 0 0;font-weight:650}.band h2 small{display:block;font-weight:400;color:var(--ink2);font-size:.75rem;margin-top:4px}
+.row{display:grid}
+.pair{grid-column:2/-2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.row .it.tall{flex-direction:column;gap:5px}
+.one .rows{display:grid;gap:10px;padding-top:22px}
+.one .under{position:static;clip-path:none;white-space:normal;font-weight:650;color:var(--ink)}
+
+.trip{overflow-x:auto;scroll-padding-left:96px;padding-bottom:12px}
+.grid{position:relative;display:grid}
+.grid [role=row]{display:contents}
+.hd{padding:0 14px 12px;font-size:12px;line-height:1.35;color:var(--ink2)}.hd b{color:var(--ink);display:block;font-size:13px;margin-bottom:2px}
+.ly{position:sticky;left:0;background:var(--page);z-index:2;font-weight:650;border-top:1px solid var(--hair);padding:14px 6px 0 0}
+.cell{border-top:1px solid var(--hair);padding:16px 14px;display:flex;flex-direction:column;gap:10px;justify-content:center;min-height:76px}
+.cell .it{flex-direction:column;gap:4px;font-size:12px;padding:8px;z-index:1}
+.cell .it small{font-size:11px}
+.cell .tx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.gapcol{background:repeating-linear-gradient(45deg,transparent 0 6px,var(--hair) 6px 7px)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.chip{border:0;background:none;padding:0;border-radius:4px;display:inline-flex;align-items:center;gap:2px;font-size:12px;vertical-align:middle}
+.here{border-top:1px solid var(--hair);padding-top:12px;margin:0}.here p{margin:0 0 6px}
+
+.main:not(.wide) .side{grid-column:2}
+.side{grid-row:1/span 2;position:sticky;top:16px;background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:16px;max-height:calc(100vh - 32px);overflow:auto}
+.wide .side{display:none}
+.side h2:first-child{margin-top:0}
+.side h2{font-size:1rem;margin:10px 0 8px;line-height:1.35}.side h3{font-size:.8125rem;color:var(--ink2);margin:20px 0 8px;font-weight:600}
+.side p{margin:6px 0}.side .hint{border-top:1px solid var(--hair);padding-top:12px;color:var(--ink2);font-size:.8125rem;margin:16px 0 0}.side ul{list-style:none;margin:0;padding:0}.side li+li{margin-top:12px}
+.lk{border:0;background:none;padding:0;display:flex;gap:8px;align-items:flex-start;width:100%}.lk:hover .tx{text-decoration:underline}
+.acts{position:relative;display:flex;gap:2px;margin:-8px -8px 6px}
+.act{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:7px;background:none;color:var(--ink2)}
+.act:hover{background:var(--page);color:var(--ink)}.act:last-child{margin-left:auto}
+.act svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* The hints use the empty space between the icons, so they never cover the text. */
+.tip{position:absolute;top:4px;left:72px;visibility:hidden;white-space:nowrap;padding:3px 8px;border-radius:6px;background:var(--ink);color:var(--card);font-size:12px;pointer-events:none}
+.act:last-child .tip{left:auto;right:38px}.act:hover .tip,.act:focus-visible .tip{visibility:visible}
+
+/* Keep the text readable beside the map's details, even in a narrow window. */
+.page{container-type:inline-size;margin-top:40px;padding-top:28px;border-top:1px solid var(--line);font-size:1rem;line-height:1.55}
+.page h2{font-size:1.5rem;line-height:1.25;letter-spacing:-.02em;margin:0 0 24px}
+.page h3{font-size:1.1875rem;line-height:1.3;margin:32px 0 4px;border-top:1px solid var(--hair);padding-top:20px}
+.page :is(h2,h3){scroll-margin-top:24px;font-weight:650}
+.contents{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:24px;color:var(--ink2);font-size:.875rem}
+.contents a{display:flex;align-items:center;min-height:32px}
+.contents [aria-current]{color:var(--ink);text-decoration-color:var(--trip);text-decoration-thickness:2px}
+.prose{max-width:74ch;min-width:0;text-wrap:pretty}
+.prose p{margin:0 0 12px}
+.prose .meaning{font-size:.9375rem;color:var(--ink2);margin-bottom:16px}
+.prose ul{padding:0;margin:0;list-style:none}
+.intro>li+li{margin-top:12px}
+.entry{display:grid;grid-template-columns:3rem minmax(0,1fr);gap:12px;align-items:start;margin-top:20px}
+.entry>.chip{justify-self:start}
+.statement{font-weight:500}
+.prose .notes{font-size:.9375rem;color:var(--ink2);margin-top:4px}
+.notes li+li{margin-top:4px}
+.notes b{font-weight:600}
+.prose ol{margin:20px 0 28px;padding-left:24px}
+.prose ol li{margin-top:20px;padding-left:4px;color:var(--ink2)}
+.prose ol li::marker,.prose ol b{font-weight:650;color:var(--ink)}
+.direction{white-space:nowrap}
+.direction .arrow,.legend .arrow{width:1.15em;height:1.15em;color:var(--trip);stroke-width:2.2}
+.direction .arrow{vertical-align:-.2em;margin-right:4px}
+.step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin-top:4px}
+.page li{scroll-margin:80px}
+.page li.on{background:var(--unT);box-shadow:0 0 0 4px var(--unT);border-radius:4px}
+.page .chip{color:var(--ink);min-height:26px}
+.page .chip .gl{width:30px;height:26px}
+@container (min-width:48rem){
+  .reading{display:grid;grid-template-columns:9rem minmax(0,1fr);gap:32px;align-items:start}
+  .contents{position:sticky;top:20px;display:grid;gap:2px;max-height:calc(100vh - 40px);overflow:auto;padding:4px;margin:-4px}
+  .contents .jump{margin:12px 0 0}.reading+.jump{display:none}
+}
+
+@media(max-width:999px){
+body{padding:16px 16px 60px}
+.main{grid-template-columns:minmax(0,1fr)}
+.main:not(.wide) .side{grid-column:1}
+.side{grid-row:auto;position:static;max-height:none;margin-top:20px}
+.main .side.open{position:fixed;inset:auto 0 0;width:auto;z-index:9;margin:0;max-height:45vh;border-radius:14px 14px 0 0;box-shadow:0 -8px 40px #0005}
+body:has(.side.open){padding-bottom:50vh}
+.it,.page li{scroll-margin-bottom:50vh}
+}
+@media(max-width:640px){
+h1{font-size:1.5rem;margin-bottom:16px}.top{gap:12px;margin-bottom:16px}.top dd{margin-top:2px}
+.tools{padding:12px 0 4px}.views{width:100%}.views button{padding:10px 6px}.legend-toggle{padding:0}
+#legend{gap:12px}.legend{gap:6px 16px;padding:0}.legend::before{position:static;width:100%}.legend button{min-height:32px}
+.band{grid-template-columns:minmax(0,1fr);gap:0}.band h2{margin-top:16px}.band h2 small{display:inline;margin-left:8px}.one .rows{padding-top:10px}
+.entry{gap:6px}.page h2{margin-bottom:16px}.page h3{margin-top:24px;padding-top:16px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>This report needs JavaScript. Its text is at the end of this file.</noscript>
+<script>
+addEventListener('DOMContentLoaded', () => {
+'use strict';
+
+/* ---------- Building nodes ---------- */
+// Every node is built here, so text from the session is only ever text.
+const fill = (e, props, kids) => {
+  for (const [k, v] of Object.entries(props || {})) if (v != null && v !== false) e.setAttribute(k, v === true ? '' : v);
+  e.append(...kids.flat(9).filter(k => k != null && k !== false && k !== ''));
+  return e;
+};
+const h = (tag, props, ...kids) => fill(document.createElement(tag), props, kids);
+const svg = (tag, props, ...kids) => fill(document.createElementNS('http://www.w3.org/2000/svg', tag), props, kids);
+// Safari's Tab key passes over buttons that have no tabindex.
+const btn = (props, ...kids) => h('button', {type: 'button', tabindex: 0, ...props}, ...kids);
+const app = document.getElementById('app');
+const list = v => v == null ? [] : [].concat(v);
+const warn = (title, lines) => h('div', {role: 'alert', class: 'warn'}, h('b', null, title), h('ul', null, lines.map(l => h('li', null, l))));
+
+/* ---------- Reading the data ---------- */
+let report;
+try { report = JSON.parse(document.getElementById('data').textContent); if (!Array.isArray(report.items)) throw Error('There is no list of items.') }
+catch (e) { app.append(warn('This report is broken: its data can’t be read.', [e.message])); return }
+
+const NAME = {P: 'Problem', G: 'Goal', Q: 'Question', C: 'Condition', L: 'Limit', M: 'Method', K: 'Knowledge', F: 'Fact', A: 'Assumption', T: 'Small test', O: 'Still open'};
+const REFS = ['rests', 'checks', 'ruledOutBy', 'fails', 'disproves'];
+
+// Refs that lead nowhere are reported, then dropped, so that the rest still works.
+const faults = [], itemsById = new Map();
+const hasText = value => typeof value === 'string' && value.trim().length > 0;
+for (const [index, raw] of report.items.entries()) {
+  if (!hasText(raw?.id) || !hasText(raw.text)) {
+    faults.push(`Item ${index + 1} needs an ID and a statement.`);
+  } else if (raw.id === 'choice') {
+    faults.push(`Item ${index + 1} uses “choice”, which is reserved for the journey.`);
+  } else if (!hasText(raw.kind) || !Object.hasOwn(NAME, raw.kind)) {
+    faults.push(`${raw.id} has an unknown kind: ${raw.kind}.`);
+  } else if (itemsById.has(raw.id)) faults.push(`${raw.id} is used for more than one item.`);
+  else if ('PGQ'.includes(raw.kind) && [...itemsById.values()].some(x => x.kind === raw.kind)) faults.push(`${raw.id} is a second ${NAME[raw.kind]}, and there can be only one.`);
+  else {
+    const item = {...raw};
+    if (item.mark != null && !['real', 'chosen', 'inherited'].includes(item.mark)) {
+      faults.push(`${raw.id} has an unknown limit mark.`);
+      delete item.mark;
+    }
+    itemsById.set(item.id, item);
+  }
+}
+const known = (ids, who, index = itemsById) => list(ids).filter(id => {
+  if (index.has(id)) return true;
+  faults.push(`${who} refers to ${id}, which is not in this report.`);
+  return false;
+});
+const items = [...itemsById.values()];
+for (const x of items) for (const k of REFS) x[k] = known(x[k], x.id).filter(id => id !== x.id);
+const others = report.others && {text: report.others.text, rests: known(report.others.rests, 'What others need')};
+const chosen = known(report.chosen, 'The choice').find(id => {
+  if (itemsById.get(id).kind === 'M') return true;
+  faults.push(`The choice refers to ${id}, which is not a method.`);
+  return false;
+});
+
+/* ---------- What rests on what ---------- */
+const reach = step => id => { const seen = new Set(), go = i => step(i).forEach(n => { if (n !== id && !seen.has(n)) { seen.add(n); go(n) } }); go(id); return seen };
+const pointing = (k, id) => items.filter(x => x[k].includes(id)).map(x => x.id);
+const down = reach(id => itemsById.get(id).rests), up = reach(id => pointing('rests', id));
+const core = new Set(chosen ? [chosen, ...down(chosen)] : []);
+
+/* ---------- State: the first rule that matches ---------- */
+const STATE = {
+  ok: ['✓', 'Checked'], un: ['?', 'Unchecked'], sh: ['◐', 'Rests on something unchecked'],
+  bad: ['✕', 'Wrong, or rests on something wrong'], neu: ['', '']};
+const crossed = x => x.wrong || pointing('disproves', x.id).length > 0;
+// A limit that someone lifted no longer applies, so it leaves nothing to check.
+const unchecked = x => x.kind === 'A' || (x.mark === 'inherited' && !x.lifted);
+for (const x of items) {
+  const below = [...down(x.id)].map(id => itemsById.get(id));
+  x.state = crossed(x) || below.some(crossed) ? 'bad'
+    : unchecked(x) ? 'un'
+    : below.some(unchecked) ? 'sh'
+    : 'FKM'.includes(x.kind) || (x.mark === 'real' && !x.lifted) ? 'ok' : 'neu';
+  x.out = x.kind === 'M' && x.ruledOutBy.length + x.fails.length > 0;
+  x.look = 's-' + (x.out ? 'off' : x.state);
+  x.gone = crossed(x) || x.lifted || x.settled;
+}
+const words = x => x.kind === 'M' && x.state === 'ok' ? 'Rests on nothing unchecked' : STATE[x.state][1];
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const tags = x => [
+  x.id === chosen && 'Your choice',
+  x.ruledOutBy.length && 'Ruled out by ' + x.ruledOutBy.join(', '),
+  x.fails.length && 'Fails ' + x.fails.join(', '),
+  x.mark && cap(x.mark) + ' limit',
+  x.lifted && 'Lifted', x.settled && 'Settled', x.result && 'Done',
+  crossed(x) && pointing('disproves', x.id).length && 'Disproved by ' + pointing('disproves', x.id).join(', '),
+  x.checks.length && 'Checks ' + x.checks.join(', ')].filter(Boolean);
+
+/* ---------- What the text and the details panel both say about an item ---------- */
+const detailsOf = x => [['Evidence', x.evidence], ['Stops holding if', x.stops], ['To check', x.check], ['Set by', x.setBy], ['Lifted', x.lifted], ['Settled', x.settled]].filter(d => d[1]);
+const resultsOf = x => [['Go ahead if', x.goAheadIf], ['Stop if', x.stopIf], ['If unclear', x.ifUnclear], ['Result', x.result]].filter(d => d[1]);
+const assumed = id => itemsById.get(id).kind === 'A';
+const refsOf = x => [['Rests on', x.rests.filter(id => !assumed(id))], ['Assumes', x.rests.filter(assumed)], ['Ruled out by', x.ruledOutBy], ['Fails', x.fails],
+  ['Disproved by', pointing('disproves', x.id)], ['Checks', x.checks]];
+
+/* ---------- Items as shapes, cards and refs ---------- */
+const SHAPE = {
+  F: 'M3 4H31V26H3Z', A: 'M2 15A15 12 0 0 1 32 15A15 12 0 0 1 2 15Z', K: 'M9 3H25L32 15L25 27H9L2 15Z',
+  L: 'M10 3H24L31 10V20L24 27H10L3 20V10Z', C: 'M17 1L33 15L17 29L1 15Z', M: 'M2 4H23L32 15L23 26H2Z',
+  T: 'M5 26L10 4H24L29 26Z', O: 'M3 4H31V21H20L15 28V21H3Z', P: 'M14 4H20A11 11 0 0 1 20 26H14A11 11 0 0 1 14 4Z',
+  G: 'M4 3H31L25 14L31 25H4Z', Q: 'M10 4H24A7 7 0 0 1 31 11V19A7 7 0 0 1 24 26H10A7 7 0 0 1 3 19V11A7 7 0 0 1 10 4Z'};
+const glyph = (kind, look, label) => svg('svg', {class: 'gl ' + look, viewBox: '0 0 34 30', 'aria-hidden': 'true'},
+  svg('g', null, svg('path', {d: SHAPE[kind]})),
+  label && svg('text', {x: {M: 15, G: 14}[kind] || 17, y: {O: 17, T: 20}[kind] || 19}, label));
+const OUT = '⊘';
+const stateIcon = x => x.out ? OUT : STATE[x.state][0];
+const icon = x => {
+  const mark = stateIcon(x);
+  return mark && h('span', {'aria-hidden': 'true'}, mark);
+};
+const spoken = x => h('span', {class: 'vh'}, `${x.id} ${NAME[x.kind]}: `);
+const say = x => h('span', {class: 'tx' + (x.gone ? ' gone' : '')}, x.text);
+
+// The words under a statement: what it is to the choice, and its state.
+const under = (x, ...more) => {
+  const t = tags(x), w = words(x);
+  return h('small', null, t.length ? h('b', null, t.join(' · ')) : !w && NAME[x.kind], t.length > 0 && w && ' · ', w && [icon(x), '\u00a0', w], more);
+};
+const card = (x, tall) => btn({class: `it ${x.look}${tall ? ' tall' : ''}${core.has(x.id) ? ' core' : ''}${x.id === chosen ? ' chosen' : ''}`, 'data-id': x.id, 'aria-pressed': 'false'},
+  glyph(x.kind, x.look, x.id),
+  h('span', null, spoken(x), say(x), under(x, core.has(x.id) && x.id !== chosen && h('span', {class: 'vh under'}, '. Your choice rests on this.'))));
+const chip = x => {
+  const says = [...tags(x), words(x)].filter(Boolean).map(s => ', ' + s[0].toLowerCase() + s.slice(1)).join('');
+  return btn({class: 'chip', 'data-id': x.id, title: x.text, 'aria-label': `${x.id} ${NAME[x.kind]}${says}: ${x.text}`},
+    glyph(x.kind, x.look, x.id), icon(x));
+};
+// A ref in running text: the full statement, then the item's shape.
+const open = s => String(s).replace(/\.\s*$/, ''), shut = s => /[.!?…。！？]["”’)]?\s*$/.test(s) ? String(s) : s + '.';
+const struck = (x, s) => x.gone ? h('s', {class: 'gone'}, s) : s;
+function ref(id) { const x = journeyItems.get(id); return [struck(x, open(x.text)), '\u00a0', chip(x)] }
+const refs = ids => ids.map((id, i) => [i ? '; ' : '', ref(id)]);
+const row = id => { const x = itemsById.get(id); return h('li', null, btn({class: 'lk', 'data-id': id}, glyph(x.kind, x.look, id), h('span', null, spoken(x), say(x), under(x)))) };
+
+/* ---------- The layer map ---------- */
+const LAYERS = [['Want', 'what you are after'], ['Question', 'what an answer must do'], ['Answer', 'ways to get there'], ['Knowledge', 'facts you can explain'], ['Ground', 'what you hold to be true']];
+const LAYER = {P: 0, G: 0, Q: 1, C: 1, L: 1, M: 2, K: 3, F: 4, A: 4};
+// A small test and an open item sit in the layer of the item they check, the highest one if there are several.
+const layerOf = (id, seen = []) => {
+  const x = itemsById.get(id);
+  if (x.kind in LAYER) return LAYER[x.kind];
+  const on = x.checks.filter(c => !seen.includes(c)).map(c => layerOf(c, [...seen, id]));
+  return on.length ? Math.min(...on) : x.kind === 'T' ? 4 : 1;
+};
+// A group is an item with whatever checks it, kept side by side.
+const groups = LAYERS.map(() => []), groupOf = new Map();
+{
+  const join = (id, seen = []) => {
+    if (groupOf.has(id)) return groupOf.get(id);
+    const x = itemsById.get(id), on = x.kind in LAYER ? null : x.checks.find(c => !seen.includes(c) && layerOf(c) === layerOf(id));
+    const g = on ? join(on, [...seen, id]) : [];
+    if (!on) groups[layerOf(id)].push(g);
+    if (!groupOf.has(id)) { g.push(id); groupOf.set(id, g) }
+    return groupOf.get(id);
+  };
+  items.forEach(x => join(x.id));
+}
+const lineKind = kind => ['rests', 'checks'].includes(kind) ? kind : 'x';
+const EDGES = items.flatMap(x => REFS.flatMap(kind => x[kind].map(to => ({from: x.id, to, kind, look: lineKind(kind)}))));
+// The question rests on almost everything, so its lines show only when they are asked for.
+const quiet = e => itemsById.get(e.from).kind === 'Q';
+
+// Choose a row and a column for every item, so that lines are short and rarely cross.
+function arrange(C) {
+  const near = new Map(items.map(x => [x.id, []]));
+  const pulls = EDGES.filter(e => !quiet(e));
+  pulls.forEach(e => { near.get(e.from).push(e.to); near.get(e.to).push(e.from) });
+  const layers = groups.map((gs, l) => {
+    const units = gs.flatMap(ids => { const out = []; for (let i = 0; i < ids.length; i += C) out.push({ids: ids.slice(i, i + C)}); return out });
+    const wide = u => itemsById.get(u.ids[0]).kind === 'Q';
+    const total = units.filter(u => !wide(u)).reduce((s, u) => s + u.ids.length, 0);
+    const span = Math.max(1, Math.min(l ? 2 : 3, Math.floor(C / (total || 1))));
+    units.forEach(u => { u.span = wide(u) ? Math.max(1, Math.floor(C / u.ids.length)) : span; u.w = u.span * u.ids.length; u.pinned = wide(u) });
+    return {units: units.sort((a, b) => !!b.pinned - !!a.pinned), rows: []};
+  });
+  const at = new Map();
+  const middle = id => at.get(id).c + at.get(id).s / 2;
+  const wish = u => { let s = 0, n = 0; for (const id of u.ids) for (const o of near.get(id)) if (at.has(o) && !u.ids.includes(o)) { s += middle(o); n++ } return n ? s / n : null };
+  const pack = L => {
+    const rows = Array.from({length: Math.ceil(L.units.reduce((s, u) => s + u.w, 0) / C)}, () => ({used: 0, units: []}));
+    for (const u of L.units) {
+      let r = rows.filter(r => r.used + u.w <= C).sort((a, b) => a.used - b.used)[0];
+      if (!r) rows.push(r = {used: 0, units: []});
+      r.units.push(u); r.used += u.w;
+    }
+    L.rows = rows.filter(r => r.units.length);
+    const places = [];
+    L.rows.forEach((r, i) => {
+      let next = 0, left = r.used;
+      for (const u of r.units) {
+        const w = wish(u), c = Math.max(next, Math.min(C - left, w == null ? next : Math.round(w - u.w / 2)));
+        u.ids.forEach((id, k) => places.push([id, {l: L, r: i, c: c + k * u.span, s: u.span}]));
+        next = c + u.w; left -= u.w;
+      }
+    });
+    places.forEach(([id, p]) => at.set(id, p));
+  };
+  const cost = () => {
+    let first = 0, sum = 0;
+    for (const L of layers) { L.first = first; first += L.rows.length }
+    for (const e of pulls) {
+      const a = at.get(e.from), b = at.get(e.to), rows = Math.abs(a.l.first + a.r - b.l.first - b.r);
+      const main = core.has(e.from) && core.has(e.to);
+      sum += (main ? 2 : 1) * Math.abs(middle(e.from) - middle(e.to)) + (rows ? (rows - 1) * (main ? 5 : 1.2) : .5);
+    }
+    return sum;
+  };
+  layers.forEach(pack);
+  let best = cost();
+  const attempt = (L, order) => {
+    const old = L.units; L.units = order; pack(L);
+    const now = cost();
+    if (now < best - 1e-9) { best = now; return true }
+    L.units = old; pack(L); return false;
+  };
+  for (let pass = 0, better = true; pass < 6 && better; pass++) {
+    better = false;
+    for (const L of layers) {
+      const key = new Map(L.units.map((u, i) => [u, u.pinned ? -1 : wish(u) ?? i % C]));
+      if (attempt(L, [...L.units].sort((a, b) => key.get(a) - key.get(b)))) better = true;
+      for (let i = 0; i < L.units.length; i++) for (let j = i + 1; j < L.units.length; j++) {
+        if (L.units[i].pinned) continue;
+        const order = [...L.units]; [order[i], order[j]] = [order[j], order[i]];
+        if (attempt(L, order)) better = true;
+      }
+    }
+  }
+  layers.forEach(pack); cost();
+  const pos = new Map([...at].map(([id, p]) => [id, {row: p.l.first + p.r, c: p.c, s: p.s, x: p.c + p.s / 2}]));
+  return {pos, layers: layers.map(L => L.rows.map(r => r.units.flatMap(u => u.ids).sort((a, b) => pos.get(a).c - pos.get(b).c)))};
+}
+
+// Give the first free lane to each net. Nets that share a stretch get different lanes.
+const lanes = spans => {
+  const out = new Map(), ends = [];
+  [...spans].sort((a, b) => a[1][0] - b[1][0]).forEach(([net, [lo, hi]]) => {
+    let i = ends.findIndex(end => end < lo); if (i < 0) i = ends.length;
+    ends[i] = hi; out.set(net, i);
+  });
+  return {of: out, n: ends.length};
+};
+const widen = (map, key, net, lo, hi) => {
+  if (!map.has(key)) map.set(key, new Map());
+  const s = map.get(key).get(net);
+  map.get(key).set(net, s ? [Math.min(s[0], lo), Math.max(s[1], hi)] : [lo, hi]);
+};
+
+// Lines run only in the gaps between rows (channels) and between columns (gutters), never through a card.
+// Lines to the same item form one net and may merge. Other lines never do.
+function route(C, pos) {
+  const rowCards = new Map();
+  pos.forEach((p, id) => rowCards.set(p.row, [...(rowCards.get(p.row) || []), p]));
+  const free = (g, lo, hi) => { for (let r = lo; r < hi; r++) if ((rowCards.get(r) || []).some(p => g > p.c && g < p.c + p.s)) return false; return true };
+  const channels = new Map(), gutters = new Map(), ports = new Map(), used = new Map(), routes = [];
+  const port = (id, side, net, toward) => { const k = id + side; if (!ports.has(k)) ports.set(k, new Map()); const m = ports.get(k); m.set(net, [...(m.get(net) || []), toward]) };
+  for (const e of EDGES) {
+    const a = pos.get(e.from), b = pos.get(e.to);
+    if (a.row === b.row && (a.c + a.s === b.c || b.c + b.s === a.c)) { routes.push({...e, beside: true}); continue }
+    const below = b.row > a.row, level = a.row === b.row;
+    const sa = below ? 'b' : 't', sb = below || level ? 't' : 'b';
+    const c1 = below ? a.row + 1 : a.row, c2 = below || level ? b.row : b.row + 1;
+    const net = quiet(e) ? e.from : [e.to, e.look, sb].join(' ');
+    let g = null;
+    if (c1 !== c2) {
+      const mine = used.get(net) || used.set(net, new Set()).get(net);
+      let low = Infinity;
+      for (let i = 0; i <= C; i++) if (free(i, Math.min(c1, c2), Math.max(c1, c2))) {
+        const far = Math.abs(a.x - i) + Math.abs(b.x - i) - (mine.has(i) ? .8 : 0);
+        if (far < low) { low = far; g = i }
+      }
+      mine.add(g);
+      widen(gutters, g, net, Math.min(c1, c2), Math.max(c1, c2));
+    }
+    const mid = g ?? b.x, mid2 = g ?? a.x, pad = .3;
+    widen(channels, c1, net, Math.min(a.x, mid) - pad, Math.max(a.x, mid) + pad);
+    widen(channels, c2, net, Math.min(b.x, mid2) - pad, Math.max(b.x, mid2) + pad);
+    port(e.from, sa, net, mid); port(e.to, sb, net, mid2);
+    routes.push({...e, sa, sb, c1, c2, g, net});
+  }
+  const mean = v => v.reduce((s, n) => s + n, 0) / v.length;
+  ports.forEach((m, k) => ports.set(k, [...m].sort((p, q) => mean(p[1]) - mean(q[1])).map(p => p[0])));
+  const each = m => new Map([...m].map(([k, spans]) => [k, lanes(spans)]));
+  return {routes, ports, channels: each(channels), gutters: each(gutters)};
+}
+
+const LANE = 6;
+const mapNet = svg('svg', {class: 'net', 'aria-hidden': 'true'});
+const map = h('section', {class: 'map', 'aria-label': 'What it stands on'});
+let plan = null, columns = 0;
+function layMap() {
+  // On a phone the items form one column, where lines would only run past each other.
+  const C = innerWidth <= 640 ? 1 : Math.max(1, Math.min(6, Math.floor((map.clientWidth - 118) / 164)));
+  if (C === columns) return;
+  columns = C;
+  const {pos, layers} = C > 1 ? arrange(C) : {layers: groups.map(g => g.length ? [g.flat()] : [])};
+  plan = C > 1 ? route(C, pos) : null;
+  const gutter = g => Math.max(18, 14 + LANE * (plan.gutters.get(g)?.n || 0)) + 'px';
+  const template = plan && Array.from({length: C}, (_, i) => gutter(i) + ' minmax(0,1fr) ').join('') + gutter(C);
+  let r = 0;
+  const tracks = [];
+  const bands = LAYERS.map(([name, hint], l) => layers[l].length > 0 && h('section', {class: 'band', 'aria-label': name},
+    h('h2', null, name, h('small', null, hint)),
+    h('div', {class: 'rows'}, layers[l].map((ids, i) => {
+      if (!plan) return ids.map(id => card(itemsById.get(id)));
+      // No lines pass through the top row. Give the problem and goal equal space even on an odd grid.
+      const pair = l === 0 && i === 0 && ids.length === 2 && ids.every(id => 'PG'.includes(itemsById.get(id).kind));
+      const el = h('div', {class: 'row'}, pair ? h('div', {class: 'pair'}, ids.map(id => card(itemsById.get(id)))) : ids.map(id => {
+        const {s, c} = pos.get(id), button = card(itemsById.get(id), s === 1);
+        button.style.gridColumn = `${c * 2 + 2}/span ${s * 2 - 1}`;
+        return button;
+      }));
+      el.style.gridTemplateColumns = template;
+      el.style.marginTop = 26 + LANE * (plan.channels.get(r++)?.n || 0) + 'px';
+      tracks.push(el);
+      return el;
+    }))));
+  if (plan) plan.tracks = tracks;
+  map.classList.toggle('one', !plan);
+  map.replaceChildren(mapNet, ...bands.filter(Boolean));
+}
+
+/* ---------- Drawing lines ---------- */
+const LOOK = {rests: 'var(--link)', strong: 'var(--ink)', picked: 'var(--trip)', checks: 'var(--ink2)', x: 'var(--bad)', trip: 'var(--trip)'};
+const heads = where => svg('defs', null, Object.entries(LOOK).map(([k, color]) =>
+  svg('marker', {id: `${where}-${k}`, viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 8, markerHeight: 8, markerUnits: 'userSpaceOnUse', orient: 'auto', style: `--mc:${color}`}, svg('path', {d: 'M0 0L8 4L0 8Z'}))));
+// A path through the points, with rounded corners.
+function bend(points) {
+  const p = points.filter((q, i) => !i || Math.hypot(q[0] - points[i - 1][0], q[1] - points[i - 1][1]) > .5);
+  let d = `M${p[0]}`;
+  for (let i = 1; i < p.length - 1; i++) {
+    const near = to => { const dx = to[0] - p[i][0], dy = to[1] - p[i][1], len = Math.hypot(dx, dy), k = Math.min(6, len / 2) / len; return [p[i][0] + dx * k, p[i][1] + dy * k] };
+    d += `L${near(p[i - 1])}Q${p[i]} ${near(p[i + 1])}`;
+  }
+  return d + `L${p.at(-1)}`;
+}
+const stroke = (where, look, e, points, width, dash) => svg('path', {d: bend(points), 'data-from': e.from, 'data-to': e.to, stroke: LOOK[look], 'stroke-width': width, 'stroke-dasharray': dash, 'marker-end': `url(#${where}-${look})`});
+const DASH = {checks: '2 4', ruledOutBy: '8 4'};
+const boxIn = net => { const o = net.getBoundingClientRect(); return e => { const r = e.getBoundingClientRect(); return {l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top, x: (r.left + r.right) / 2 - o.left, y: (r.top + r.bottom) / 2 - o.top} } };
+
+function drawMap(sel, above, below) {
+  mapNet.replaceChildren(heads('map'));
+  if (!plan?.tracks.length) return;
+  const box = boxIn(mapNet), cards = new Map([...map.querySelectorAll('.it')].map(e => [e.dataset.id, box(e)]));
+  const tops = plan.tracks.map(e => box(e)), first = plan.tracks[0], tracksOf = getComputedStyle(first).gridTemplateColumns.split(' ').map(parseFloat);
+  const gutterX = g => tops[0].l + tracksOf.slice(0, g * 2).reduce((s, w) => s + w, 0) + tracksOf[g * 2] / 2;
+  const laneX = (g, net) => { const L = plan.gutters.get(g); return gutterX(g) + (L.of.get(net) - Math.floor(L.n / 2)) * LANE };
+  const laneY = (c, net) => tops[c].t - 12 - plan.channels.get(c).of.get(net) * LANE;
+  // Ports above and below sit on different offsets, so that lines from two cards in one column stay apart.
+  const portX = (id, side, net) => {
+    const all = plan.ports.get(id + side), b = cards.get(id), step = Math.min(12, (b.r - b.l - 20) / all.length);
+    return b.x + (all.indexOf(net) - Math.floor(all.length / 2)) * step + (side === 't' ? 3 : -3);
+  };
+  const thin = [], marked = [], thick = [];
+  for (const e of plan.routes) {
+    const rests = e.kind === 'rests', on = sel
+      ? e.from === sel || e.to === sel || (rests && ((above.has(e.from) && above.has(e.to)) || (below.has(e.from) && below.has(e.to))))
+      : !quiet(e);
+    if (!on) continue;
+    const a = cards.get(e.from), b = cards.get(e.to);
+    let points;
+    if (e.beside) { const y = a.t + 24, right = b.l > a.l; points = [[right ? a.r : a.l, y], [right ? b.l - 1 : b.r + 1, y]] }
+    else {
+      const x1 = portX(e.from, e.sa, e.net), x2 = portX(e.to, e.sb, e.net), y1 = laneY(e.c1, e.net), y2 = laneY(e.c2, e.net);
+      points = [[x1, e.sa === 'b' ? a.b : a.t], [x1, y1], ...(e.g == null ? [] : [[laneX(e.g, e.net), y1], [laneX(e.g, e.net), y2]]), [x2, y2], [x2, e.sb === 'b' ? b.b + 1 : b.t - 1]];
+    }
+    const strong = rests && core.has(e.from) && core.has(e.to), picked = rests && !strong && sel;
+    (strong ? thick : picked ? marked : thin).push(stroke('map', strong ? 'strong' : picked ? 'picked' : e.look, e, points, strong || picked ? 2 : 1.3, DASH[e.kind]));
+  }
+  mapNet.append(...thin, ...marked, ...thick);
+}
+
+/* ---------- The journey line ---------- */
+const DIR = {climb: '↑ Climb', dive: '↓ Dive', across: '→ Across'};
+// A decision is a separate stop in the journey. Its controls still select the original method.
+const journeyItems = new Map(itemsById);
+if (chosen) {
+  const method = itemsById.get(chosen);
+  const reason = report.because ? ', because ' + shut(report.because) : '.';
+  journeyItems.set('choice', {...method, text: 'Choice: ' + open(method.text) + reason});
+}
+const moves = [];
+let count = 0;
+for (const [index, move] of list(report.journey).entries()) {
+  if (move?.gap === true) {
+    moves.push({gap: true, from: [], to: []});
+    continue;
+  }
+  const start = move?.direction === 'start';
+  const validDirection = hasText(move?.direction) && Object.hasOwn(DIR, move.direction);
+  if (!start && !(validDirection && (hasText(move.ask) || hasText(move.result)))) {
+    faults.push(`Journey entry ${index + 1} needs a direction and a question or test result.`);
+    continue;
+  }
+  const no = start ? 0 : ++count, who = no ? `Move ${no}` : 'The start';
+  moves.push({...move, no, from: known(move.from, who, journeyItems), to: known(move.to, who, journeyItems)});
+}
+if (report.start && !moves.some(m => m.no === 0)) moves.unshift({no: 0, from: [], to: []});
+const here = moves.findLast(m => m.to.length)?.to || [];
+const moveLayer = id => layerOf(journeyItems.get(id).id);
+const moveCard = id => {
+  const button = card(journeyItems.get(id));
+  button.dataset.stop = id;
+  return button;
+};
+const asked = m => m.result ? `Test result: “${m.result}”` : m.ask;
+const tripNet = svg('svg', {class: 'net', 'aria-hidden': 'true'});
+// Each move starts from the last place where its item was reached.
+const legs = moves.flatMap((m, to) => m.to.length ? m.from.map(id => ({id, to, main: m.to[0], from: moves.findLastIndex((p, i) => i < to && p.to.includes(id))})).filter(l => l.from >= 0) : []);
+const hereAndNext = () => [here.length > 0 && h('p', null, h('b', null, 'You are here: '), refs(here)), report.next && h('p', null, h('b', null, 'Next step: '), report.next)];
+// After a gap, a move can start from an item that no earlier move reached, so there is no line to show it.
+const unseen = (m, i) => m.from.filter(id => !legs.some(l => l.to === i && l.id === id));
+const showCard = (m, i, id) => !i || id === 'choice' || id === m.to[0] || legs.some(l => l.from === i && l.id === id);
+const line = h('section', {'aria-label': 'How you got here', hidden: true},
+  h('div', {class: 'trip', tabindex: 0, role: 'group', 'aria-label': 'Moves, scrolls sideways'},
+    h('div', {class: 'grid', role: 'table', 'aria-label': 'Moves by layer', style: `grid-template-columns:82px ${moves.map(m => m.gap ? '90px' : 'minmax(144px,1fr)').join(' ')}`},
+      tripNet,
+      h('div', {role: 'row'}, h('div', {role: 'cell'}), moves.map((m, i) => h('div', {role: 'columnheader', class: 'hd'},
+        m.gap ? 'Earlier moves not recorded' : m.no ? [h('b', null, `${m.no}. ${DIR[m.direction] || ''}`), asked(m), unseen(m, i).length > 0 && h('span', {class: 'chips'}, 'From', unseen(m, i).map(id => chip(journeyItems.get(id))))] : [h('b', null, 'Start'), report.start && `“${report.start}”`]))),
+      LAYERS.map(([name], l) => h('div', {role: 'row'}, h('div', {role: 'rowheader', class: 'ly'}, name), moves.map((m, i) => {
+        const ids = m.to.filter(id => moveLayer(id) === l), cards = ids.filter(id => showCard(m, i, id)), rest = ids.filter(id => !cards.includes(id));
+        return h('div', {role: 'cell', class: 'cell' + (m.gap ? ' gapcol' : ''), 'data-cell': `${l} ${i}`}, cards.map(moveCard), rest.length > 0 && h('div', {class: 'chips'}, rest.map(id => chip(journeyItems.get(id)))));
+      }))))),
+  h('div', {class: 'here'}, hereAndNext()));
+
+function drawTrip() {
+  tripNet.replaceChildren(heads('trip'));
+  const box = boxIn(tripNet), cell = (l, i) => line.querySelector(`[data-cell="${l} ${i}"]`);
+  const seen = new Map(), lane = g => { const n = seen.get(g) || 0; seen.set(g, n + 1); return [0, -5, 4, -9][n % 4] };
+  let long = 0;
+  for (const leg of legs) {
+    const la = moveLayer(leg.id), lb = moveLayer(leg.main), find = (l, i, id) => box(cell(l, i).querySelector(`.it[data-stop="${CSS.escape(id)}"]`));
+    const a = find(la, leg.from, leg.id), b = find(lb, leg.to, leg.main);
+    const x2 = box(cell(lb, leg.to)).l + lane(leg.to);
+    let points;
+    if (leg.to === leg.from + 1) points = [[a.r, a.y], [x2, a.y], [x2, b.y], [b.l - 1, b.y]];
+    else {
+      // Pass the moves in between along the edge of a layer, where no card can be.
+      const x1 = box(cell(la, leg.from + 1)).l + lane(leg.from + 1), y = box(cell(Math.max(la, lb), leg.to)).t + 4 + 4 * (long++ % 3);
+      points = [[a.r, a.y], [x1, a.y], [x1, y], [x2, y], [x2, b.y], [b.l - 1, b.y]];
+    }
+    tripNet.append(stroke('trip', 'trip', {from: leg.id, to: leg.main}, points, 2.5));
+  }
+}
+
+/* ---------- What you worked out ---------- */
+const note = (label, value) => h('li', null, h('b', null, label + ': '), value);
+const refLines = x => refsOf(x).flatMap(([label, ids]) => ids.map(id => note(label, ref(id))));
+const notes = lines => lines.length > 0 && h('ul', {class: 'notes'}, lines);
+const entry = x => {
+  const detail = ([label, v]) => note(label, shut(v));
+  return h('li', {class: 'entry', 'data-text': x.id}, chip(x),
+    h('div', null, h('span', {class: 'statement'}, x.was && `(was ${x.was}) `,
+      x.mark ? [struck(x, open(x.text)), ` (${x.mark}).`] : struck(x, shut(x.text))),
+      notes([...detailsOf(x).map(detail), ...refLines(x), ...resultsOf(x).map(detail)])));
+};
+const part = (title, meaning, ...body) => body.flat(9).some(Boolean) && [
+  h('h3', {id: title.toLowerCase().replaceAll(' ', '-'), tabindex: -1}, title),
+  h('p', {class: 'meaning'}, meaning), ...body];
+const all = kinds => { const xs = items.filter(x => kinds.includes(x.kind)); return xs.length > 0 && h('ul', null, xs.map(entry)) };
+const single = (label, x) => x && h('li', {'data-text': x.id}, h('b', null, label + ': '), x.text, '\u00a0', chip(x), notes(refLines(x)));
+const P = items.find(x => x.kind === 'P'), G = items.find(x => x.kind === 'G');
+const arrow = d => svg('svg', {class: 'arrow', viewBox: '0 0 20 20', 'aria-hidden': 'true'}, svg('path', {d}));
+const arrows = {climb: 'M10 17V3M4 9L10 3L16 9', dive: 'M10 3V17M4 11L10 17L16 11', across: 'M3 10H17M11 4L17 10L11 16'};
+const direction = name => h('b', {class: 'direction'}, Object.hasOwn(arrows, name) && arrow(arrows[name]), cap(name || 'move') + ': ');
+const step = content => h('span', {class: 'step'}, '→ ', h('span', null, content));
+const reached = ids => ids.map(id => step(ref(id)));
+const prose = h('div', {class: 'prose'},
+  report.stopped && h('p', null, shut(report.stopped)),
+  h('ul', {class: 'intro'}, single('Problem', P), single('Goal', G),
+    others && h('li', null, h('b', null, 'What others need: '), others.text, others.rests.length > 0 && [' ', refs(others.rests)])),
+  part('Facts', 'What you can back with checked evidence.', all('F')),
+  part('Knowledge', 'Facts and the checked reasons why they hold.', all('K')),
+  part('Assumptions', 'What you hold to be true without checked evidence.', all('A')),
+  part('Limits', 'What rules out some methods.', all('L')),
+  part('Question', 'What you are given, what to find and what the answer must fulfil.', all('Q'), all('C')),
+  part('Methods', 'Ways to solve this kind of problem that others can copy.', all('M')),
+  part('Choice', 'Which method fits your situation and why.',
+    h('p', null, chosen ? [ref(chosen), report.because && `, because ${shut(report.because)}`] : 'No method chosen yet.')),
+  part('Small test', 'How to check whether an assumption behind your choice is wrong.', all('T')),
+  part('Still open', 'What remains unsettled and what would settle it.', all('O')),
+  part('Journey', 'How your thinking moved from your opening words to where you are now.',
+    moves[0]?.no === 0 && h('p', null, h('b', null, 'Started with: '), report.start && `“${report.start}”`, reached(moves[0].to)),
+    moves.some(m => m.no !== 0) && h('ol', null, moves.filter(m => m.no !== 0).map(m => m.gap ? h('li', {style: 'list-style:none'}, 'Earlier moves not recorded')
+      : h('li', {value: m.no}, direction(m.direction), refs(m.from),
+        step(h('b', null, m.result ? asked(m) : `“${m.ask}”`)), reached(m.to)))),
+    hereAndNext()));
+const back = () => h('a', {class: 'jump', href: '#top'}, 'Back to top', arrow(arrows.climb));
+const headings = [...prose.querySelectorAll('h3')];
+const links = headings.map(e => h('a', {href: '#' + e.id}, e.textContent));
+const text = h('section', {class: 'page', 'aria-label': 'What you worked out'},
+  h('h2', {id: 'full-text', tabindex: -1}, 'What you worked out'),
+  links.length > 1 ? h('div', {class: 'reading'},
+    h('nav', {class: 'contents', 'aria-label': 'Full text sections'}, links, back()),
+    prose) : prose, back());
+let current;
+function markSection() {
+  const link = links[headings.findLastIndex(e => e.getBoundingClientRect().top <= 64)];
+  if (link === current) return;
+  current?.removeAttribute('aria-current');
+  link?.setAttribute('aria-current', 'location');
+  current = link;
+}
+addEventListener('scroll', markSection);
+
+/* ---------- Details ---------- */
+const side = h('aside', {class: 'side', 'aria-label': 'Details', 'aria-live': 'polite'});
+let groupNo = 0;
+const group = (title, ids, extra) => {
+  if (!ids.length && !extra) return false;
+  const id = 'g' + ++groupNo;
+  return [h('h3', {id}, title), h('ul', {'aria-labelledby': id}, ids.map(row), extra)];
+};
+// The map icon is a small tree of items, and the text icon is lines on a page.
+const ACT = {map: 'M7 2.5h6v4H7zM2 13.5h6v4H2zM12 13.5h6v4h-6zM10 6.5V10M5 13.5V10h10v3.5', text: 'M4 2.5h12v15H4zM7 6.5h6M7 10h6M7 13.5h4', close: 'M5 5L15 15M15 5L5 15'};
+const act = (name, hint) => btn({class: 'act', 'data-do': name, 'aria-label': hint},
+  svg('svg', {viewBox: '0 0 20 20', 'aria-hidden': 'true'}, svg('path', {d: ACT[name]})), h('span', {class: 'tip', 'aria-hidden': 'true'}, hint));
+function overview() {
+  const more = [report.next && [h('h3', null, 'Next step'), h('p', null, report.next)], items.length > 0 && h('p', {class: 'hint'}, 'Select any item to see what it stands on, and what falls if it is wrong.')];
+  if (!chosen) return [h('h2', null, 'No method chosen yet'), more];
+  const support = [...down(chosen)].map(id => itemsById.get(id)), inState = s => support.filter(x => x.state === s).map(x => x.id);
+  const doubtful = inState('un'), shaky = inState('sh').length;
+  return [h('h2', null, 'What your choice stands on'),
+    h('p', null, `${inState('ok').length} checked and ${doubtful.length} unchecked items${shaky ? `, and ${shaky} that rest on something unchecked` : ''}.`),
+    group('Wrong, or rests on something wrong', inState('bad')), group('Not checked yet', doubtful), more];
+}
+function about(x, dependents) {
+  const falls = items.filter(y => dependents.has(y.id)).map(y => y.id);
+  const affectsOthers = others?.rests.some(id => id === x.id || dependents.has(id));
+  const mark = stateIcon(x), state = words(x), by = k => pointing(k, x.id), isOpen = id => itemsById.get(id).kind === 'O';
+  return [h('div', {class: 'acts'}, act('map', 'Show on the map'), act('text', 'Show in the text'), act('close', 'Close')),
+    h('h2', {tabindex: -1}, x.text),
+    h('p', null, `${NAME[x.kind]} ${x.id}${x.was ? `, was ${x.was}` : ''}.`, state && ` ${mark} ${state}.`, tags(x).length > 0 && ` ${tags(x).join('. ')}.`),
+    x.id === chosen && report.because && h('p', null, 'Why you chose it: ', shut(report.because)),
+    [...detailsOf(x), ...resultsOf(x)].map(([label, v]) => h('p', null, `${label}: ${shut(v)}`)),
+    refsOf(x).map(([label, ids]) => group(label, ids)),
+    group('If this is wrong, these fall too', falls, affectsOthers && note('What others need', others.text)),
+    group('Checked by', by('checks').filter(id => !isOpen(id))), group('Still open', by('checks').filter(isOpen)),
+    group('Rules out', by('ruledOutBy')), group('Failed by', by('fails')), group('Disproves', x.disproves)];
+}
+
+/* ---------- Legend ---------- */
+// Keep the definitions here so the report needs no external glossary.
+const terms = {
+  F: 'Something you hold to be true and can back with evidence you have checked: what you observed, measured, or read in a reliable source you opened.',
+  K: 'A fact together with a checked reason why it holds, so you can tell when it stops holding.',
+  A: 'Something you hold to be true without checked evidence, including anything an AI agent tells you from memory.',
+  L: 'Something that rules out some methods. A real limit rests on a fact. Only you can lift a limit you chose. An inherited limit comes from someone else and its reason is unchecked or gone.',
+  C: 'Something the answer must fulfil, stated so you can tell whether it does. A condition judges the answer, while a limit rules out methods.',
+  M: 'A general way to solve a kind of problem, which others can copy. Its application is how you use it in your situation.',
+  T: 'A check that could prove an assumption behind your choice wrong. Decide in advance when to go ahead, when to stop and what to do if the result is unclear.',
+  O: 'A question or conflict that still needs an answer. The item says what would settle it. A crossed-out item shows what settled it.'
+};
+const statusHelp = {
+  ok: 'A fact has checked evidence, knowledge has a checked reason and a real limit rests on a fact. A method with this mark rests on nothing unchecked. It may still need a test.',
+  un: 'An assumption lacks checked evidence. An inherited limit has a reason you have not checked or one that no longer holds.',
+  sh: 'This item depends on an assumption or an unchecked inherited limit, directly or through other items.',
+  bad: 'This item is wrong or depends on something wrong. Follow the arrows to see which item you need to reconsider.',
+  off: 'A limit rules out this method, or the method fails a condition or limit. Select the method to see which one.'
+};
+let definition, termNo = 0;
+function dismissDefinition() {
+  if (definition) definition.hidden = true;
+  definition = null;
+}
+function explain(symbol, label, meaning) {
+  const id = 'term-' + ++termNo;
+  const control = btn({'aria-describedby': id}, symbol, label);
+  const tip = h('span', {id, class: 'definition', role: 'tooltip', hidden: true}, h('span', null, meaning));
+  const entry = h('li', null, control, tip);
+  function reveal() {
+    dismissDefinition();
+    definition = tip;
+    tip.hidden = false;
+    const r = control.getBoundingClientRect(), width = tip.offsetWidth;
+    const left = Math.max(16, Math.min(r.left + (r.width - width) / 2, document.documentElement.clientWidth - width - 16));
+    tip.style.left = left - r.left + 'px';
+    const above = r.top, below = innerHeight - r.bottom;
+    tip.classList.toggle('above', above >= below || tip.firstChild.scrollHeight + 20 <= above);
+    tip.firstChild.style.maxHeight = Math.max(above, below) - 20 + 'px';
+  }
+  control.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') reveal() });
+  entry.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && definition === tip) dismissDefinition() });
+  control.addEventListener('focus', () => { if (control.matches(':focus-visible')) reveal() });
+  control.addEventListener('blur', () => { if (definition === tip) dismissDefinition() });
+  control.addEventListener('click', e => {
+    if (definition === tip && e.pointerType !== 'mouse') dismissDefinition();
+    else reveal();
+  });
+  return entry;
+}
+document.addEventListener('pointerdown', e => {
+  if (definition && !definition.parentNode.contains(e.target)) dismissDefinition();
+});
+addEventListener('resize', dismissDefinition);
+const kinds = [...new Set(items.map(x => x.kind))].filter(k => !'PGQ'.includes(k));
+const swatch = (state, label) => explain(glyph('F', 's-' + state), label, statusHelp[state]);
+const sample = (look, dash, label, meaning) => explain(svg('svg', {width: 30, height: 10, 'aria-hidden': 'true'},
+  svg('path', {d: 'M0 5H30', stroke: LOOK[look], 'stroke-width': 2, 'stroke-dasharray': dash})), label, meaning);
+const legendRow = (label, name, ...entries) => h('ul', {class: 'legend', 'data-label': label, 'aria-label': name}, entries);
+const pickedLegend = sample('picked', null, 'Linked to the selected item', 'These arrows show what the selected item rests on and what depends on it. Arrows under your choice stay bold.');
+const lineLegend = legendRow('Lines', 'Lines',
+  chosen && sample('strong', null, 'Under your choice', 'Follow these arrows from your chosen method to the items it rests on, then to the reasons behind them.'),
+  pickedLegend,
+  sample('rests', null, 'Rests on', 'The arrow points to a reason for the item. If that reason is wrong, check the item again.'),
+  sample('checks', DASH.checks, 'Checks', 'The arrow points from a small test or an open question to the item it checks.'),
+  sample('x', DASH.ruledOutBy, 'Ruled out by', 'The arrow points from a method to the limit that rules it out. The method remains on the page so you can see why.'),
+  sample('x', null, 'Fails, or disproves', 'A method points to a condition or limit it fails. A fact points to the notion it proves wrong.'));
+const states = Object.entries(STATE).filter(([k]) => k !== 'neu' && items.some(x => x.look === 's-' + k))
+  .map(([k, [i, w]]) => swatch(k, `${i} ${w}`));
+if (items.some(x => x.out)) states.push(swatch('off', OUT + ' Method ruled out, or fails'));
+const moveHelp = {
+  dive: 'A move to a lower layer, closer to the evidence.',
+  across: 'A move to another item on the same layer.',
+  climb: 'A move to a higher layer, closer to what you want.'
+};
+const moveLegend = legendRow('Moves', 'Moves', Object.entries(moveHelp)
+  .filter(([name]) => moves.some(m => m.direction === name))
+  .map(([name, meaning]) => explain(arrow(arrows[name]), cap(name), meaning)));
+const legend = h('div', {id: 'legend'},
+  states.length > 0 && legendRow('Status', 'Colors and outlines', states),
+  kinds.length > 0 && legendRow('Shapes', 'Shapes', kinds.map(k => explain(glyph(k, 's-neu', k), NAME[k], terms[k]))),
+  lineLegend, moveLegend);
+const toggleLegend = btn({class: 'legend-toggle', 'aria-controls': 'legend'}, 'Legend', arrow('M5 8L10 13L15 8'));
+// Follow the screen size until the reader explicitly opens or closes the legend.
+let legendOpen;
+function showLegend() {
+  toggleLegend.hidden = !legend.querySelector('ul:not([hidden])');
+  legend.hidden = toggleLegend.hidden || !(legendOpen ?? innerWidth >= 1000);
+  toggleLegend.setAttribute('aria-expanded', !legend.hidden);
+}
+toggleLegend.addEventListener('click', () => { legendOpen = legend.hidden; showLegend() });
+
+/* ---------- Page ---------- */
+const views = {map: btn({'data-view': 'map'}, 'What it stands on'), line: btn({'data-view': 'line'}, 'How you got here')};
+const headline = (t, v) => v && h('div', null, h('dt', null, t), h('dd', null, v));
+if (P) document.title = P.text;
+app.append(...[
+  faults.length > 0 && warn('This report is broken. Don’t rely on it until this is fixed.', faults),
+  h('header', {id: 'top', tabindex: -1}, h('h1', null, P ? P.text : 'Thinking report'),
+    h('dl', {class: 'top'}, headline('Goal', G?.text), headline('Your choice', chosen ? itemsById.get(chosen).text : 'No method chosen yet'), headline('Next step', report.next), headline('Where you stopped', report.stopped))),
+  h('main', null,
+    h('div', {class: 'tools'},
+      moves.length > 0 && h('div', {class: 'views', role: 'group', 'aria-label': 'View'}, views.map, views.line),
+      toggleLegend, h('a', {class: 'jump', href: '#full-text'}, 'Read full text', arrow(arrows.dive))),
+    legend, h('div', {class: 'main'}, h('div', null, map, line), side, text)),
+].filter(Boolean));
+
+let view = 'map', sel = null, dependents = new Set();
+function show() {
+  views.map.setAttribute('aria-pressed', view === 'map'); views.line.setAttribute('aria-pressed', view === 'line');
+  side.parentNode.classList.toggle('wide', view === 'line' && !sel); map.hidden = view !== 'map'; line.hidden = view !== 'line';
+  if (view === 'map') layMap();
+  lineLegend.hidden = view !== 'map' || !plan || !EDGES.length; pickedLegend.hidden = !sel;
+  moveLegend.hidden = view !== 'line' || !moveLegend.childElementCount;
+  showLegend();
+  const above = sel ? new Set(dependents).add(sel) : new Set(), below = sel ? down(sel).add(sel) : new Set();
+  const lit = new Set([...above, ...below]);
+  if (sel) for (const k of REFS) [...itemsById.get(sel)[k], ...pointing(k, sel)].forEach(id => lit.add(id));
+  app.querySelectorAll('.it').forEach(e => {
+    e.setAttribute('aria-pressed', e.dataset.id === sel);
+    e.classList.toggle('dim', !!sel && map.contains(e) && !lit.has(e.dataset.id));
+  });
+  text.querySelectorAll('[data-text]').forEach(e => e.classList.toggle('on', e.dataset.text === sel));
+  view === 'map' ? drawMap(sel, above, below) : drawTrip();
+}
+const cardOf = id => (view === 'map' ? map : line).querySelector(`[data-id="${CSS.escape(id)}"]`);
+function select(id) {
+  sel = id;
+  dependents = id ? up(id) : new Set();
+  side.classList.toggle('open', !!id);
+  side.replaceChildren(...(id ? about(itemsById.get(id), dependents) : overview()).flat(9).filter(Boolean));
+  side.scrollTop = 0;
+  show();
+}
+// Opening and closing the details changes the layout around them, so hold still what the person selected.
+// The opener is the control that the person last left for the details, and closing them goes back to it.
+// An item opened from the overview has no opener, because the details replace the overview. `listed` is its ID there.
+let opener = null, listed = null;
+function holding(e, change) {
+  const top = e?.getClientRects().length ? e.getBoundingClientRect().top : null;
+  change();
+  if (top != null && e.getClientRects().length) scrollBy(0, e.getBoundingClientRect().top - top);
+}
+function close() {
+  const was = sel, inside = side.contains(document.activeElement), shown = e => e?.getClientRects().length > 0;
+  const y = shown(opener) ? opener.getBoundingClientRect().top : -1;
+  // If the person has scrolled on, hold still what they are reading now.
+  holding(y >= 0 && y < innerHeight ? opener : document.elementFromPoint(innerWidth / 3, 80), () => select(null));
+  if (!was || !inside) return;
+  const back = [opener, side.querySelector(`[data-id="${CSS.escape(listed ?? was)}"]`), cardOf(was), views[view]].find(shown);
+  // Safari would scroll even to a control that is in sight.
+  const r = back.getBoundingClientRect();
+  back.focus({preventScroll: r.top >= 0 && r.bottom <= innerHeight});
+}
+const DO = {
+  close,
+  map() { view = 'map'; show(); goTo(cardOf(sel)) },
+  text() { goTo(text.querySelector(`[data-text="${CSS.escape(sel)}"] button`)) }};
+// Put the start of the item near the top, where the details never cover it and a tall item still fits.
+function goTo(control) {
+  opener = control; listed = null;
+  scrollBy(0, control.getBoundingClientRect().top - innerHeight * .2);
+  control.focus({preventScroll: true});
+}
+app.addEventListener('click', ev => {
+  const b = ev.target.closest('button');
+  if (!b) return;
+  if (b.dataset.view) { view = b.dataset.view; show() }
+  else if (b.dataset.do) DO[b.dataset.do]();
+  else if (b.dataset.id) {
+    const inside = side.contains(b), again = sel === b.dataset.id && !inside;
+    if (!inside) { opener = b; listed = null }
+    else if (!sel) { opener = null; listed = b.dataset.id }
+    holding(inside ? null : b, () => select(again ? null : b.dataset.id));
+    if (inside) side.querySelector('h2').focus({preventScroll: true});
+    else if (!again) keepInSight(b);
+  }
+});
+// Keep whatever was selected or has the focus in sight. Safari doesn't scroll the journey sideways to it,
+// and on a phone the details cover the bottom of the screen.
+function keepInSight(e) {
+  if (line.contains(e)) e.scrollIntoView({block: 'nearest', inline: 'nearest'});
+  if (!sel || side.contains(e) || getComputedStyle(side).position !== 'fixed') return;
+  const over = e.getBoundingClientRect().bottom + 12 - side.getBoundingClientRect().top;
+  if (over > 0) scrollBy(0, over);
+}
+app.addEventListener('focusin', ev => requestAnimationFrame(() => keepInSight(ev.target)));
+addEventListener('keydown', ev => {
+  if (ev.key !== 'Escape') return;
+  if (definition) dismissDefinition();
+  else if (sel) close();
+});
+new ResizeObserver(() => requestAnimationFrame(() => { show(); markSection() })).observe(app);
+select(null);
+});
+</script>
+<!-- The agent appends the data as JSON after the next line, and nothing follows it.
+     Nothing can close a plaintext element, so no text from the session can end the data early or run as markup. -->
+<plaintext id="data" hidden>

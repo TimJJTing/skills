@@ -83,7 +83,7 @@ Only you can start `socrates-asks`. If you install `socrates-wraps-up`, your age
 
 Say “Could we stop now?” to end the interview and get your recap or full report.
 
-These skills ask you questions, and you make the decisions. `socrates-asks` starts with Socratic questioning, which examines what you think and why. Then it helps you to build and test a method. The optional full report shows what each item rests on and how you got there. The [glossary](skills/thinking/GLOSSARY.md) gives the meaning of the special words.
+These skills ask you questions, and you make the decisions. `socrates-asks` starts with Socratic questioning, which examines what you think and why. Then it helps you to build and test a method. The optional full report shows what each item rests on and how you got there. You can save it as text or as a visual report. The visual report is one HTML file that you open in a browser. It works offline and sends no data. The [glossary](skills/thinking/GLOSSARY.md) gives the meaning of the special words.
 
 ## License
 
