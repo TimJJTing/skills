@@ -11,6 +11,7 @@ Careful reasoning can't save a plan that rests on a false assumption. Find the a
 
 - **Assumption**: Something you hold to be true without checked evidence, including anything an AI agent tells you from memory.
 - **Fact**: Something you hold to be true and can back with evidence you have checked: what you observed, measured, or read in a reliable source you opened.
+- **Method**: A general way to solve a kind of problem, which others can copy.
 
 Explain a term in a few words the first time you use it with the person.
 

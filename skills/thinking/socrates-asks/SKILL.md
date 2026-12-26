@@ -68,9 +68,11 @@ If none is true, say so and suggest copying a method that already works for othe
 
 ### 2. State the problem and the goal
 
-Invoke `find-goal` by name before asking about the goal. Use it through the goal test. Leave comparing methods until step 6.
+Invoke `find-goal` by name before asking about the goal. Get the agreed goal, what others need and any limits found. Leave comparing methods until step 6.
 
-If unavailable, ask what they want instead of what is happening now. If they name a solution, ask what it would give them. Ask separately what others need and mark that as unchecked.
+If unavailable, ask what they want. If they name a solution, ask what it would give them. Ask separately what others need and mark that as unchecked.
+
+If the current situation is still unclear, ask what is happening now. State the gap between that and the goal.
 
 Done when the person agrees with one sentence for the problem and one for the goal, and neither names a solution.
 
@@ -78,17 +80,17 @@ Done when the person agrees with one sentence for the problem and one for the go
 
 Invoke `sort-facts` by name to list the notions without judging them. If unavailable, ask for everything they hold to be true, one notion per line, with how they know it if they can say.
 
-Cover causes, limits, what others usually do and what the person has tried.
-
-Done when all four areas are covered and the person has nothing to add.
+Done when the list covers causes, limits, what others usually do and what the person has tried, and they have nothing to add.
 
 ### 4. Sort the notions
 
-Show clear marks together for correction. Invoke `sort-facts` by name to sort the notions and limits, starting with what matters most to the goal.
+Invoke `sort-facts` by name for the marks, evidence and immediate checks on the notions and limits. Start with what matters most to the goal.
 
-If unavailable, ask "How do you know?" Mark each notion as a fact or an assumption. Someone's words establish what they said or want. Claims and promises need checking. Cross out disproved notions and record what the evidence shows. Ask who set each limit and why. Mark it real, chosen or inherited. A rule someone still enforces is real. Drop a limit only if its reason is gone and it is theirs to drop. An unsupported "I can't" is an assumption.
+If unavailable:
 
-For each assumption that could change the answer, ask whether they can check it now. Show any source you find and let the person judge it.
+- Show clear marks together for correction. For the rest, ask "How do you know?" Mark each notion as a fact or an assumption. Someone's words establish what they said or want. Claims and promises need checking. Cross out disproved notions and record what the evidence shows.
+- Ask who set each limit and why. Mark it real, chosen or inherited. A rule its maker still stands behind is real. Drop a limit only if its reason is gone and it is theirs to drop. An unsupported "I can't" is an assumption.
+- For each assumption that could change the answer, ask whether they can check it now. Show any source you find and let them judge it.
 
 For the fact the answer depends on most, if any, ask why it holds. Ask "How do you know?" of that reason once. If checked, record the knowledge and when it stops holding. Otherwise, keep the fact and mark the reason as an assumption.
 
@@ -128,7 +130,7 @@ Done when the chosen method fails no condition or limit, its consequences break 
 
 ### 8. Design a small test
 
-Invoke `test-assumption` by name to design a small test from the chosen method and the assumptions marked in step 7.
+Consider every unchecked assumption the chosen method depends on, wherever it first came up. Invoke `test-assumption` by name to design a small test for the one that matters most.
 
 If unavailable, ask which assumption matters most. If none matters, say so and skip the test. For an important assumption, agree on the cheapest test that could prove it wrong, an end date and a maximum cost. Decide beforehand when to go ahead, when to stop and what to do if the result is unclear.
 

@@ -88,7 +88,7 @@ The skill that starts the interview handles stops, wrapping up and saving. A cal
 
 Only the person starts `socrates-asks`. When a report is due, it hands the whole reply to `socrates-wraps-up` if available. Keep the report format, checks and saved pages there. Keep its step list in sync with the interview headings. Document the optional pairing in `README.md`.
 
-Test a completed interview and a natural-language stop during a call. Check the stopping step, a declined report, the recap without the reporting skill and a direct request for the report. Try each caller with and without its other skills.
+Test a completed interview and a natural-language stop during a call. Check the stopping step, a declined report, the recap without the reporting skill and a direct request for the report. Try each caller with and without its other skills. Start with a proposed solution and check that the interview establishes what happens now. In step 8, try a method whose only unchecked assumption came from step 4.
 
 ## Visual report
 
