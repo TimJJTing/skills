@@ -4,59 +4,6 @@ A skill is a set of instructions for an AI agent. It tells the agent how to do o
 
 This is a collection of skills. You can use them with Codex, Antigravity CLI, Claude Code, and other agents.
 
-## Install the skills
-
-You must have [Node.js](https://nodejs.org) 22.20 or a later version on your computer.
-
-1. Open a terminal in the folder of your project.
-2. Run this command:
-
-   ```bash
-   npx skills add TimJJTing/skills
-   ```
-
-3. Select the skills that you want.
-4. If the installer asks for the installation scope, select **Project** or **Global**.
-5. Select the agents that you use.
-6. If the installer asks for the installation method, select **Symlink**.
-7. Confirm the installation.
-
-**Project** makes the skills available only in this project. **Global** makes them available in all your projects.
-
-### Install the Socrates pair
-
-`socrates-asks` works on its own. It summarizes how your thinking changed and lists what became clear.
-
-Install both skills for a more detailed report.
-
-```bash
-npx skills add TimJJTing/skills --skill socrates-asks socrates-wraps-up
-```
-
-If you already have `socrates-asks`, add the reporting skill with this command.
-
-```bash
-npx skills add TimJJTing/skills --skill socrates-wraps-up
-```
-
-### Update the skills
-
-Run this command:
-
-```bash
-npx skills update
-```
-
-### Remove a skill
-
-Run this command. Replace `skill-name` with the name of the skill.
-
-```bash
-npx skills remove skill-name
-```
-
-If you selected **Global**, add `-g` to the update and remove commands also.
-
 ## List of skills
 
 ### Thinking
@@ -74,7 +21,32 @@ These skills help you to think about a problem, make a plan, and make a decision
 
 Use `socrates-asks` for a difficult problem or a decision that is difficult to change. It takes more time. Use one of the other skills when you need only that type of help.
 
-Only you can start `socrates-asks`. If you install `socrates-wraps-up`, your agent calls it when the interview ends. You can also request the report directly.
+## Install the skills
+
+You must have [Node.js](https://nodejs.org) 22.20 or a later version on your computer.
+
+1. Open a terminal in the folder of your project.
+2. Run this command:
+
+   ```bash
+   npx skills add TimJJTing/skills
+   ```
+
+3. Select any combination of skills. If you select `socrates-asks`, we recommend `socrates-wraps-up` for a full report.
+4. If the installer asks for the installation scope, select **Project** or **Global**.
+5. Select the agents that you use.
+6. If the installer asks for the installation method, select **Symlink**.
+7. Confirm the installation.
+
+**Project** makes the skills available only in this project. **Global** makes them available in all your projects.
+
+## Socrates interview
+
+You make the decisions. `socrates-asks` helps you examine what you think and why. Then it helps you build and test a method. The [glossary](skills/thinking/GLOSSARY.md) explains the terms.
+
+Only you can start `socrates-asks`. It works on its own and gives you a recap of what became clear.
+
+If you also install `socrates-wraps-up`, your agent gives you the full report when the interview ends. You can save it as text, a [visual report](#visual-report), or both. You can also request the report directly.
 
 | Task | Claude Code and Antigravity CLI | Codex |
 | --- | --- | --- |
@@ -83,7 +55,39 @@ Only you can start `socrates-asks`. If you install `socrates-wraps-up`, your age
 
 Say “Could we stop now?” to end the interview and get your recap or full report.
 
-These skills ask you questions, and you make the decisions. `socrates-asks` starts with Socratic questioning, which examines what you think and why. Then it helps you to build and test a method. The optional full report shows what each item rests on and how you got there. You can save it as text or as a visual report. The visual report is one HTML file that you open in a browser. It works offline and sends no data. The [glossary](skills/thinking/GLOSSARY.md) gives the meaning of the special words.
+### Visual report
+
+Ask `socrates-wraps-up` to save the visual report when the interview ends. Open the HTML file in your browser. It works offline and sends no data.
+
+In this example, gallery visitors leave before they hear the first chord. The artist wants to test whether a soft sound every 10 seconds will encourage visitors to stay.
+
+**What it stands on** shows which facts and assumptions support your choice. Select an assumption to see what changes if it is wrong.
+
+![The map links the sound cue to the 90-second interval between chords and the assumption that visitors will stay for the chord.](docs/images/visual-report-map.png)
+
+**How you got here** shows how each question changed your thinking. Follow the arrows from the first idea to the test.
+
+![The artist starts with a bigger sign, considers how long visitors wait, and decides to test a sound cue with 12 visitors.](docs/images/visual-report-journey.png)
+
+## Manage installed skills
+
+Add `-g` to the update and remove commands if you selected **Global**.
+
+### Update the skills
+
+Run this command:
+
+```bash
+npx skills update
+```
+
+### Remove a skill
+
+Run this command. Replace `skill-name` with the name of the skill.
+
+```bash
+npx skills remove skill-name
+```
 
 ## License
 
