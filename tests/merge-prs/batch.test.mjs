@@ -89,6 +89,21 @@ test('stale approval of a CI exception cannot hide a failure in the eligibility 
   assert.deepEqual(f.github().writes, [])
 })
 
+test('ruleset checks with unknown strictness block the batch before any merge', t => {
+  const f = fixture(t)
+  const ids = [41,42]
+  f.change(s => {
+    s.rules = [{ type: 'required_status_checks' }]
+    s.required = [{ name: 'test', bucket: 'pass', state: 'SUCCESS' }]
+  })
+  const trial = f.run(ids)
+  const result = f.run(ids, ...assessment(f, trial), '--merge')
+  assert.deepEqual(f.github().writes, [])
+  assert.match(result.error, /cannot verify strict/i)
+  f.change(s => { s.rules[0].parameters = { strict_required_status_checks_policy: false } })
+  assert.deepEqual(f.run(ids).ineligible, [])
+})
+
 test('classic protection fallback preserves checks and blocks unknown strictness before the first write', t => {
   const f = fixture(t)
   const ids = [41,42]
@@ -180,6 +195,20 @@ test('target advance after the last matching merge is reported without a strande
   assert.match(final.warnings.join(), /target/i)
   assert.deepEqual(final.remaining, [])
   assert.equal(existsSync(final.record), false)
+})
+
+test('resume warns when the target advanced after the last lost response', t => {
+  const f = fixture(t)
+  const args = assessment(f, f.run([41]))
+  f.change(s => { s.fault = 'lost' })
+  assert.deepEqual(f.run([41], ...args, '--merge').uncertain, [41])
+  const next = f.git('commit-tree', 'main^{tree}', '-p', 'main', '-m', 'later work')
+  f.git('update-ref', 'refs/heads/main', next)
+  const resumed = f.run([41], '--resume', '--inspect')
+  assert.deepEqual(resumed.confirmed, [41])
+  assert.match(resumed.warnings.join(), /target advanced/i)
+  assert.equal(existsSync(resumed.record), false)
+  assert.equal(f.github().writes.length, 1)
 })
 
 test('delayed confirmation and transient UNKNOWN trigger read retries without repeating a write', t => {
@@ -298,10 +327,11 @@ test('reports every invalid selection and missing prerequisite in one pass', t =
     s.prs[42].state = 'CLOSED'
   })
   f.plan.dependencies = [{ pr: 41, needs: 45, reason: 'schema' }, { pr: 42, needs: 46, reason: 'docs' }]
-  const result = f.run([41,42,99], '--merge')
-  for (const id of [41,42,99,45,46]) assert.ok(result.error.includes('#' + id), result.error)
-  assert.deepEqual(result.steps, [])
-  assert.deepEqual(f.github().writes, [])
+  for (const mode of ['--inspect', '--merge']) {
+    const result = f.run([41,42,99], mode)
+    for (const id of [41,42,99,45,46]) assert.ok(result.error.includes('#' + id), result.error)
+    assertStopped(f, result)
+  }
 })
 
 test('orders prerequisites, checks each state and preserves the original checkout without writes', t => {
@@ -536,6 +566,21 @@ test('inspects before running code and rejects stale inputs before checks', t =>
   assert.deepEqual(result.checks, [])
 })
 
+test('rejects a stale suggested order even for Git trials without checks', t => {
+  const f = fixture(t)
+  const ids = [41,42]
+  f.plan.pins = f.run(ids, '--inspect').pins
+  f.plan.priority = [42,41]
+  f.plan.reason = 'earlier suggestion'
+  delete f.plan.intermediate
+  delete f.plan.full
+  const next = f.git('commit-tree', 'main^{tree}', '-p', 'main', '-m', 'later work')
+  f.git('update-ref', 'refs/heads/main', next)
+  const result = f.run(ids)
+  assert.match(result.error, /stale/i)
+  assertStopped(f, result)
+})
+
 test('cancelling a check cleans up the trial without writing', t => {
   const f = fixture(t)
   f.plan.full = [{ argv: ['node','-e',"process.kill(process.ppid, 'SIGTERM'); setTimeout(()=>{}, 4000)"] }]
@@ -679,17 +724,22 @@ test('stops if an approval disappears between review and execution without a rev
   assert.match(result.error, /stale|approval/i)
 })
 
+function callerNeedsApi(f, source) {
+  if (source === 'declared') {
+    f.plan.dependencies ??= []
+    f.plan.dependencies.push({ pr: 42, needs: 41, reason: 'caller needs API' })
+    return
+  }
+  const tree = f.git('merge-tree', '--write-tree', 'topic-41', 'topic-42')
+  const head = f.git('commit-tree', tree, '-p', 'topic-41', '-m', 'contains #41')
+  f.git('update-ref', 'refs/pull/42/head', head)
+  f.change(s => { s.prs[42].headRefOid = head })
+}
+
 for (const source of ['declared', 'inferred']) {
   test('requires confirmation when ' + source + ' prerequisites change the effective order', t => {
     const f = fixture(t)
-    if (source === 'declared') {
-      f.plan.dependencies = [{ pr: 42, needs: 41, reason: 'caller needs API' }]
-    } else {
-      const tree = f.git('merge-tree', '--write-tree', 'topic-41', 'topic-42')
-      const head = f.git('commit-tree', tree, '-p', 'topic-41', '-m', 'stacked caller')
-      f.git('update-ref', 'refs/pull/42/head', head)
-      f.change(s => { s.prs[42].headRefOid = head })
-    }
+    callerNeedsApi(f, source)
     const ids = [42,41]
     const result = f.run(ids)
     assert.deepEqual(result.order, [41,42])
@@ -895,14 +945,7 @@ for (const source of ['declared', 'inferred']) {
   test('--in-order keeps the typed order and blocks merging when a prerequisite is ' + source + ' too late', t => {
     const f = fixture(t, { 41: { a: 'a' }, 42: { b: 'b' }, 43: { c: 'c' }, 44: { d: 'd' } })
     f.plan.dependencies = [{ pr: 43, needs: 42, reason: 'uses #42' }]
-    if (source === 'declared') {
-      f.plan.dependencies.push({ pr: 42, needs: 41, reason: 'caller needs API' })
-    } else {
-      const tree = f.git('merge-tree', '--write-tree', 'topic-41', 'topic-42')
-      const head = f.git('commit-tree', tree, '-p', 'topic-41', '-m', 'contains #41')
-      f.git('update-ref', 'refs/pull/42/head', head)
-      f.change(s => { s.prs[42].headRefOid = head })
-    }
+    callerNeedsApi(f, source)
     const ids = [42,43,41,44]
     const trial = f.run(ids, '--in-order')
     assert.deepEqual(trial.order, ids, JSON.stringify(trial))
@@ -979,6 +1022,18 @@ test('stops at a linked stack, names unselected PRs and separates the rest of th
   }
 })
 
+test('reports a cycle of target branches without suggesting stack commands', t => {
+  const f = fixture(t)
+  stackOn(f, 41, 42)
+  stackOn(f, 42, 41)
+  const result = f.run([41,42], '--inspect')
+  assert.match(result.error, /cycle/i)
+  assert.match(result.error, /#41/)
+  assert.match(result.error, /#42/)
+  assert.doesNotMatch(result.error, /gh stack/)
+  assertStopped(f, result)
+})
+
 test('recognizes an unlinked stack from the target branches and asks to link it first', t => {
   const f = fixture(t, { 41: { a: 'a' }, 42: { b: 'b' }, 43: { c: 'c' } })
   stackOn(f, 42, 41)
@@ -1049,14 +1104,33 @@ test('a protected branch still forms a stack with a selected PR, and warns when 
   assert.match(alone.warnings.join(), /topic-41.*#41/)
 })
 
-test('stops before a write when a PR joins a stack during the run', t => {
-  const f = fixture(t)
-  const ids = [41,42]
+function changeDuringChecks(f, change) {
   const state = f.github()
-  state.stacks = [{ number: 7, baseRefName: 'main', prs: [41,42] }]
+  change(state)
   // The last local check runs after inspection and before the first merge request.
   f.plan.full = [{ argv: ['node', '-e', "require('fs').writeFileSync(process.argv[1], process.argv[2])",
     join(f.dir, 'github.json'), JSON.stringify(state)] }]
+}
+
+test('stops when an unselected PR creates an unlinked stack during checks', t => {
+  const f = fixture(t)
+  f.change(s => { s.defaultBranch = 'trunk' })
+  changeDuringChecks(f, s => {
+    s.prs[90] = { ...s.prs[41], number: 90, headRefName: 'main', baseRefName: 'trunk', headRefOid: f.base }
+  })
+  const trial = f.run([41])
+  f.change(s => { delete s.prs[90] })
+  const result = f.run([41], ...assessment(f, trial), '--merge')
+  assert.deepEqual(f.github().writes, [])
+  assert.match(trial.ineligible.join(), /#41.*stack/)
+  assert.match(result.error, /stack/)
+  assert.deepEqual(result.stacks[0].unselected, [90])
+})
+
+test('stops before a write when a PR joins a stack during the run', t => {
+  const f = fixture(t)
+  const ids = [41,42]
+  changeDuringChecks(f, s => { s.stacks = [{ number: 7, baseRefName: 'main', prs: [41,42] }] })
   const trial = f.run(ids)
   assert.match(trial.ineligible.join(), /#41.*stack/)
   f.change(s => { s.stacks = [] })

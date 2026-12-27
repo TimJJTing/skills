@@ -1,21 +1,20 @@
 # Plan a rehearsal
 
-Use Node.js 22.20 or later, Git, and an authenticated GitHub CLI on macOS or Linux.
-Use GitHub CLI [2.48 or later](https://github.com/cli/cli/releases/tag/v2.48.0) for `gh api --slurp`.
-Check that `gh pr checks --help` lists `--required` and the JSON fields `name`, `state`, `bucket`, `description` and `link`.
-Work in a checkout with a GitHub.com `origin` and access to the target and pull refs.
-Check the repository identity with `gh repo view --json nameWithOwner` and the remote configuration.
-Use an explicit repository for each `gh pr view` and `gh pr diff`.
-Run `node /path/to/scripts/merge-prs.mjs 41 42 43 --inspect` with the selected numbers.
-For recovery include `--resume`. Inspect the reported PR heads and target at those exact commits.
-Read the target’s `AGENTS.md`, contribution rules and CI workflow files.
-If inspection reports an execution record, follow [recovery](recovery.md).
-If it reports `stacks`, follow [stacks](#stacks).
-Copy the returned `pins` object into the plan. If revisions change, inspect the new inputs before trusting them.
+Run `node /path/to/scripts/merge-prs.mjs 41 42 43 --inspect` in the target checkout with the selected numbers.
+For recovery include `--resume`. Follow [recovery](recovery.md) for an execution record and [stacks](#stacks) for a stack.
+The runner needs Node.js 22.20+, Git and authenticated GitHub CLI on macOS or Linux.
+
+If inspection reports invalid PRs, check the available PRs and their linked issues for missing prerequisites.
+Put confirmed dependencies in a [plan file](#plan-file) with just `dependencies`. Repeat `--inspect` with `--plan /private/plan.json`.
+Report all selection problems together and stop. For other inspection errors, report the cause and stop.
+
+Use the returned `pins.repo` with `gh pr view -R` and `gh pr diff -R`. Resolve the merge method from the allowed `methods` and project policy.
+Read the target’s instructions and CI workflows at `pins.target`. Inspect each PR at the head in `pins.heads`.
+Copy `pins` into the plan. If any revision changes, repeat inspection before using the results.
 
 ## Stacks
 
-GitHub can merge a **Stack** in one all-or-nothing operation. This skill merges PRs one at a time, so a stack ends the run with or without `--in-order`.
+A **Stack** ends the run with or without `--in-order`. GitHub handles the stack, including any merge queue.
 Report each stack from bottom to top. Name its unselected PRs, because merging a PR on GitHub also merges everything below it.
 Give the maintainer the commands from `error`. When `linked` is null, linking comes first and can change the target branches of the PRs.
 Both commands need the [`gh stack` extension](https://github.com/github/gh-stack): `gh extension install github/gh-stack`.
@@ -24,16 +23,15 @@ If `outsideStacks` lists PRs, tell the maintainer to merge the stack first and t
 
 If `warnings` names a protected branch with its own open PR, the selected PRs land in that branch. Unless the project documents it as a long-lived branch, ask the maintainer whether that is intended before you continue.
 
-A PR that contains another PR’s commits and has the same target is a **Prerequisite**. Handle it in the plan.
+If #42 contains the head of #41 and both target the same branch, record #41 as a **Prerequisite** of #42 in the plan. Containment alone does not make a **Stack**.
 
 ## Suggested order
 
-Invoke `order-prs` with the selected numbers and the merge method. Ask it to return the **Suggested order**, the reasons, the orders it tried, missing prerequisites and the `pins`.
-Compare its `pins` with the inspection. If they differ, inspect again and repeat the call.
+Pass the selected numbers, merge method, inspection `pins` and PR evidence to `order-prs`. Ask for the **Suggested order**, reasons, orders tried, dependencies and missing prerequisites.
+Compare the returned `pins` with the inspection. On stale or different revisions, inspect again and repeat the call.
 Put the order in `priority` and a short version of the reasons in `reason`, even if it matches the typed order. Add the dependencies you verified to `dependencies`.
-If it reports a missing prerequisite, tell the maintainer before you rehearse.
 
-If `order-prs` is not installed, leave out `priority`. The runner then keeps the typed order and moves known prerequisites first.
+If `order-prs` is not installed, omit `priority`. The runner follows known prerequisites and keeps the typed order among ties.
 
 ## Plan file
 
@@ -58,8 +56,8 @@ Write JSON yourself in a private location. This example describes a Node project
 ```
 
 - **Method.** Use the project’s allowed `merge` or `squash` policy. Ask once if several choices remain. Rebase is unsupported.
-- **Dependencies.** Read linked issues, API changes, commit ancestry and PR descriptions. Include only substantiated prerequisites. Sharing files alone proves nothing. Explain uncertain relationships and resolve material uncertainty with the maintainer. Identify missing PRs without adding them. The runner also checks ancestry and orders prerequisites first, preserving input order among ties. With `--in-order` it keeps the typed order and blocks each PR whose prerequisite comes later.
-- **Checks.** Build each `argv` from the project’s documented commands. Include setup in both lists. Without the lists, the runner does the Git trials only. Each list starts in a fresh checkout with a private home and no inherited tokens. Each command runs without an implicit shell. Default timeout is 900 seconds. The runner’s own Git commands stop after 10 minutes and its `gh` commands after 2. Test all mandatory checks plus targeted behavior at each intermediate state. Run the complete applicable suite on the combined state, including prescribed builds, type checks, unit, integration and browser tests. Account for omissions and unavailable services as blockers in the review.
+- **Dependencies.** Use the evidence returned by `order-prs`. When working without a suggestion, inspect linked issues, API changes, commit ancestry and PR descriptions yourself. Resolve contradictions with the maintainer. Report missing prerequisites and leave selection to the maintainer. The runner also checks ancestry. With `--in-order` it blocks each PR whose prerequisite comes later.
+- **Checks.** Build each `argv` from the project’s documented commands. Include setup in both lists. Without the lists, the runner does the Git trials only. Each list runs PR code with the host’s permissions in a fresh checkout with a private home and no inherited tokens. Test all mandatory checks plus targeted behavior at each intermediate state. Run the complete applicable suite on the combined state, including prescribed builds, type checks, unit, integration and browser tests. Account for omissions and unavailable services as blockers in the review.
 - **Reuse.** Only set `"inputs": "tree"` on every entry in a list if all its commands depend solely on unchanged tracked content and stable tools. Leave it out for history, environment, network or uncertain inputs. Reuse is limited to revalidation within one execution.
 
 ## Alternative orders

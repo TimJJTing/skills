@@ -1,155 +1,169 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { delimiter, isAbsolute, join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { contains, fetch, git, lines, mergeTrees, requireThat } from './commands.mjs'
-import { origin, openPulls, readPull } from './github.mjs'
-import { findStacks, list } from './stacks.mjs'
-import { findDependencies } from './dependencies.mjs'
 
-const report = { prs: [], stacks: [], dependencies: [], missing: [], statements: [], shared: [], warnings: [], orders: [] }
-// Let the running Git command stop, then clean up in finally.
-for (const signal of ['SIGINT','SIGTERM','SIGHUP']) process.on(signal, () => {})
+const report = { orders: [] }
+const local = {
+  PATH: process.env.PATH.split(delimiter).filter(isAbsolute).join(delimiter),
+  GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_ATTR_NOSYSTEM: '1',
+  GIT_TEMPLATE_DIR: '', GIT_TERMINAL_PROMPT: '0',
+}
+// Only the fetch needs authentication. Its refs must stay in the temporary repository.
+const remote = { ...process.env, GIT_TERMINAL_PROMPT: '0' }
+for (const key of ['GIT_DIR','GIT_WORK_TREE','GIT_COMMON_DIR','GIT_INDEX_FILE','GIT_OBJECT_DIRECTORY',
+  'GIT_ALTERNATE_OBJECT_DIRECTORIES','GIT_NAMESPACE','GIT_QUARANTINE_PATH']) delete remote[key]
 
-function selected() {
+function run(cwd, args, env = local) {
+  const { status, stdout, stderr, error } = spawnSync('git', ['-c', 'core.hooksPath=/dev/null', ...args],
+    { cwd, env, encoding: 'utf8', timeout: 600000, maxBuffer: 32 * 1024 * 1024 })
+  if (error) throw error
+  if (args[0] === 'merge-tree' && (status === 0 || status === 1)) {
+    const [tree, ...files] = stdout.split('\0').filter(Boolean)
+    return status ? { files } : { tree }
+  }
+  if (status !== 0) throw Error(`git ${args[0]} failed: ${stderr.trim().slice(-1000)}`)
+  return stdout.trim()
+}
+
+function inputs() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
-    order: { type: 'string', multiple: true }, method: { type: 'string', default: 'merge' },
+    method: { type: 'string' }, order: { type: 'string', multiple: true },
+    stack: { type: 'string', multiple: true }, 'plan-stack': { type: 'boolean' },
   } })
-  const numbers = positionals.map(Number)
-  requireThat(numbers.every((n, i) => Number.isSafeInteger(n) && n > 0 && String(n) === positionals[i]) &&
-    new Set(numbers).size === numbers.length, 'Select distinct numeric PRs')
-  requireThat(numbers.length > 1, 'Select at least two PRs')
-  requireThat(['merge', 'squash'].includes(values.method), 'Choose the merge or squash method')
-  const orders = (values.order || [numbers.join()]).map(order => order.split(',').map(Number))
-  requireThat(orders.every(order => order.length === numbers.length && numbers.every(n => order.includes(n))),
+  assert(positionals.length === 1, 'Supply the pins file')
+  const source = readFileSync(positionals[0], 'utf8')
+  const pins = JSON.parse(source)
+  const selected = Object.keys(pins.heads)
+  // JSON.parse keeps only the last duplicate. Count member separators outside strings in the two pin objects.
+  const members = source.match(/"(?:[^"\\]|\\.)*"|:/g).filter(token => token === ':')
+  assert(members.length === Object.keys(pins).length + selected.length, 'Duplicate or invalid pin keys')
+  assert(selected.length >= 2 && selected.every(n => /^[1-9]\d*$/.test(n) && Number.isSafeInteger(Number(n))),
+    'Select at least two distinct numeric PRs')
+  const numbers = selected.map(Number)
+  assert(['merge','squash'].includes(values.method), 'Choose the merge or squash method')
+  const parse = list => list.split(',').map(Number)
+  const orders = (values.order || []).map(parse)
+  assert(orders.length && orders.every(o => o.length === numbers.length && numbers.every(n => o.includes(n))),
     'List every selected PR once in each --order')
-  return { numbers, orders, method: values.method }
+  assert(!values['plan-stack'] || orders.length === 1, 'Plan a stack for one order')
+  const below = new Map()
+  for (const stack of (values.stack || []).map(parse)) {
+    assert(stack.length > 1, 'List each stack from bottom to top')
+    stack.forEach((pr, i) => {
+      assert(numbers.includes(pr) && !below.has(pr), 'Use distinct selected PRs in stacks')
+      below.set(pr, stack[i - 1])
+    })
+  }
+  return { pins, numbers, orders, below, method: values.method, plan: values['plan-stack'] }
 }
 
-function inspect(repo, numbers) {
-  const problems = []
-  const prs = []
-  for (const number of numbers) {
-    try {
-      const pr = readPull(repo, number)
-      if (pr.state === 'OPEN') prs.push(pr)
-      else problems.push(`#${number} is not open`)
-    } catch (error) { problems.push(`#${number} unavailable. ${error.message}`) }
-  }
-  report.stacks = findStacks(repo, prs, numbers, report)
-  for (const pr of prs) pr.target = report.stacks.find(s => s.prs.includes(pr.number))?.target || pr.baseRefName
-  for (const pr of prs) {
-    if (pr.target !== prs[0].target) problems.push(`#${pr.number} has the target ${pr.target} instead of ${prs[0].target}`)
-  }
-  requireThat(!problems.length, problems.join('. '))
-  return prs
-}
+function compare(dir, { pins, numbers, orders, below, method, plan }) {
+  const { repo, branch, target, heads } = pins
+  const git = (...args) => run(dir, args)
+  const url = run('.', ['remote', 'get-url', 'origin'])
+  const match = /^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/i.exec(url)
+  assert(match && match[1].toLowerCase() === repo.toLowerCase() && !repo.split('/').some(s => ['.', '..'].includes(s)),
+    'Use the checkout whose GitHub origin matches the pins')
+  assert(typeof branch === 'string' && branch && !branch.includes(':'), 'Invalid target branch')
+  git('init', '--bare', '--quiet')
+  git('check-ref-format', 'refs/heads/' + branch)
+  run(dir, ['fetch', '--quiet', '--no-tags', '--no-recurse-submodules', url, `refs/heads/${branch}:refs/heads/target`,
+    ...numbers.map(n => `refs/pull/${n}/head:refs/heads/pr-${n}`)], remote)
+  assert(git('rev-parse', 'refs/heads/target') === target, 'Target changed. Inspect again.')
+  for (const n of numbers) assert(git('rev-parse', 'refs/heads/pr-' + n) === heads[n], `#${n} changed. Inspect again.`)
 
-const commit = (local, tree, ...parents) => git(local, '-c', 'user.name=Order trial', '-c', 'user.email=order@example.invalid',
-  '-c', 'commit.gpgSign=false', 'commit-tree', tree, ...parents.flatMap(p => ['-p', p]), '-m', 'Trial')
-
-function tryOrder(local, order, method, target, heads) {
-  const steps = []
-  const landed = []
-  let tip = target
-  for (const pr of order) {
-    const head = heads[pr]
-    if (contains(local, tip, head)) {
-      steps.push({ pr, status: 'empty', after: [...landed] })
-      continue
+  const history = (...args) => git('rev-list', ...args).split('\n').filter(Boolean)
+  const commits = Object.fromEntries(numbers.map(n => [n, history(heads[n], '^' + target)]))
+  const revisions = new Map(numbers.map(n => [n, new Set(commits[n])]))
+  const contains = (pr, other) => revisions.get(pr).has(heads[other])
+  const dependencies = [], shared = []
+  for (const pr of numbers) {
+    assert(commits[pr].length, `#${pr} is already in ${branch}`)
+    for (const needs of numbers) {
+      if (pr === needs) continue
+      if (contains(pr, needs) && heads[pr] !== heads[needs]) dependencies.push({ pr, needs })
+      if (pr >= needs || contains(pr, needs) || contains(needs, pr)) continue
+      const known = numbers.filter(n => contains(pr, n) && contains(needs, n))
+      const both = commits[pr].filter(c => revisions.get(needs).has(c) && !known.some(n => revisions.get(n).has(c)))
+      if (both.length) shared.push({ prs: [pr, needs], commits: both })
     }
-    const stack = report.stacks.find(s => s.prs.includes(pr))
-    const below = stack?.prs[stack.prs.indexOf(pr) - 1]
-    // After a squash GitHub rebases the next PR of a stack, which leaves only its own changes.
-    const base = method === 'squash' && landed.includes(below) ? git(local, 'merge-base', heads[below], head) : undefined
-    const { tree, files } = mergeTrees(local, tip, head, base)
-    if (files) {
-      steps.push({ pr, status: 'conflict', files, after: [...landed] })
-      continue
+  }
+  Object.assign(report, { pins, method, commits, dependencies, shared })
+
+  const merge = (tip, head, base) => git('merge-tree', '--write-tree', '--name-only', '--no-messages', '-z',
+    ...(base ? ['--merge-base=' + base] : []), tip, head)
+  const commit = (tree, ...parents) => git('-c', 'user.name=Order trial', '-c', 'user.email=order@example.invalid',
+    'commit-tree', tree, ...parents.flatMap(p => ['-p', p]), '-m', 'Trial')
+
+  function trial(order) {
+    let tip = target
+    const landed = []
+    return order.map(pr => {
+      const head = heads[pr]
+      const step = { pr, after: [...landed] }
+      if (method === 'merge' && landed.some(n => contains(n, pr))) return { ...step, status: 'empty' }
+      // GitHub rebases the next member of a stack after a squash.
+      const parent = below.get(pr)
+      const base = method === 'squash' && landed.includes(parent) ? git('merge-base', heads[parent], head) : undefined
+      const { tree, files } = merge(tip, head, base)
+      if (files) return { ...step, status: 'conflict', files }
+      landed.push(pr)
+      if (method === 'squash' && tree === git('rev-parse', tip + '^{tree}')) return { ...step, status: 'empty' }
+      tip = commit(tree, tip, ...(method === 'merge' ? [head] : []))
+      return { ...step, status: 'clean' }
+    })
+  }
+
+  function stacking(order) {
+    // Replaying a newer branch may require updating the lowest branch first.
+    const rebase = order.some((pr, i) => i && !contains(pr, order[i - 1]))
+    let moved = rebase && order.some(pr => {
+      const base = git('merge-base', target, heads[pr])
+      return git('merge-base', heads[order[0]], base) !== base
+    })
+    const changes = []
+    let tip = target
+    for (const [i, pr] of order.entries()) {
+      moved ||= i > 0 && !contains(pr, order[i - 1])
+      if (!moved) { tip = heads[pr]; continue }
+      const { tree, files } = merge(tip, heads[pr])
+      if (files) return { possible: false, reason: `Rebasing #${pr} conflicts in ${files.join(', ')}` }
+      if (tree === git('rev-parse', tip + '^{tree}')) return { possible: false, reason: `Rebasing #${pr} would leave it empty` }
+      const lower = order.slice(0, i).map(n => '^' + heads[n])
+      const patches = history('--reverse', '--topo-order', '--no-merges', '--parents', heads[pr], '^' + target, ...lower)
+      // Clean tips can hide a conflict mid-replay or a fix made only in a merge commit.
+      let replay = tip
+      const commits = []
+      for (const line of patches) {
+        const [sha, parent] = line.split(' ')
+        commits.push(sha)
+        // A root commit adds its files to an empty tree.
+        const patch = merge(replay, sha, parent || git('mktree'))
+        if (patch.files) return { possible: false, reason: `Replaying #${pr} at ${sha} conflicts in ${patch.files.join(', ')}` }
+        replay = commit(patch.tree, replay)
+      }
+      if (git('rev-parse', replay + '^{tree}') !== tree) {
+        return { possible: false, reason: `Replaying #${pr} would produce a different tree. Check merge commits for edits.` }
+      }
+      changes.push({ pr, commits, tree })
+      tip = commit(tree, tip, heads[pr])
     }
-    const empty = method === 'squash' && tree === git(local, 'rev-parse', tip + '^{tree}')
-    steps.push({ pr, status: empty ? 'empty' : 'clean', after: [...landed] })
-    landed.push(pr)
-    if (empty) continue
-    tip = commit(local, tree, tip, ...(method === 'merge' ? [head] : []))
-  }
-  return steps
-}
-
-// Plan the stack without changing anything. references/stacking.md applies these changes after approval.
-function stacking(local, order, prs, target, branch) {
-  const refuse = reason => ({ possible: false, reason })
-  const forks = prs.filter(pr => pr.isCrossRepository).map(pr => pr.number)
-  if (forks.length) return refuse(`GitHub cannot stack PRs from a fork: ${list(forks)}`)
-  const unselected = report.stacks.flatMap(s => s.unselected)
-  if (unselected.length) return refuse(`Select every PR of the existing stack first. Missing: ${list(unselected)}`)
-  // Read GitHub's own list, because report.stacks leaves out landed PRs and gh stack link does not.
-  const linked = [...new Map(prs.filter(pr => pr.stack).map(pr => [pr.stack.number, pr.stack])).values()]
-  if (linked.length > 1) return refuse('GitHub cannot combine two linked stacks')
-  if (linked.length) {
-    const entries = linked[0].entries.nodes.toSorted((a, b) => a.position - b.position).map(e => e.pullRequest)
-    const landed = entries.filter(e => e.state !== 'OPEN').map(e => e.number)
-    if (landed.length) return refuse(`The linked stack has landed or closed PRs: ${list(landed)}. Finish it before you stack more PRs`)
-    const members = entries.map(e => e.number)
-    if (members.some((n, i) => n !== order[i])) return refuse(`New PRs can only go on top of the linked stack ${list(members)}`)
+    return { possible: true, changes }
   }
 
-  const sorted = order.map(n => prs.find(pr => pr.number === n))
-  const has = (pr, commit) => contains(local, pr.headRefOid, commit)
-  const rebase = sorted.some((pr, i) => i && !has(pr, sorted[i - 1].headRefOid))
-  // Replayed commits may rely on target changes that the lowest branch does not have yet.
-  let moved = rebase && prs.some(pr => !has(sorted[0], git(local, 'merge-base', target, pr.headRefOid)))
-  const changes = []
-  // Predict each rebuilt branch, so the replayed commits can be checked before they are pushed.
-  let tip = target
-  for (const [i, pr] of sorted.entries()) {
-    const below = sorted[i - 1]
-    const to = below?.headRefName || branch
-    // A rebase gives a branch new commits, so everything above it needs one too.
-    moved ||= Boolean(below) && !has(pr, below.headRefOid)
-    const change = { pr: pr.number, branch: pr.headRefName, head: pr.headRefOid, from: pr.baseRefName, to, rebase: moved }
-    if (moved) {
-      const { tree, files } = mergeTrees(local, tip, pr.headRefOid)
-      if (files) return refuse(`Rebasing #${pr.number} onto ${to} conflicts in ${files.join(', ')}`)
-      const lower = sorted.slice(0, i).map(p => '^' + p.headRefOid)
-      change.commits = lines(git(local, 'rev-list', '--reverse', '--topo-order', '--no-merges', pr.headRefOid, '^' + target, ...lower))
-      change.tree = tree
-      tip = commit(local, tree, tip, pr.headRefOid)
-    } else tip = pr.headRefOid
-    if (moved || pr.baseRefName !== to) changes.push(change)
-  }
-  return { possible: true, changes }
+  report.orders = orders.map(order => ({
+    order, breaks: dependencies.filter(d => order.indexOf(d.needs) > order.indexOf(d.pr)),
+    steps: trial(order), stacking: plan ? stacking(order) : undefined,
+  }))
 }
 
-function main() {
-  const { numbers, orders, method } = selected()
-  const { repo, url } = origin()
-  const local = mkdtempSync(join(tmpdir(), 'order-prs-'))
-  try {
-    const prs = inspect(repo, numbers)
-    const branch = prs[0].target
-    const heads = Object.fromEntries(prs.map(pr => [pr.number, pr.headRefOid]))
-    git(local, 'init', '--bare', '--quiet')
-    fetch(local, '--no-recurse-submodules', url, `+refs/heads/${branch}:refs/heads/target`,
-      ...numbers.map(n => `+refs/pull/${n}/head:refs/heads/pr-${n}`))
-    const target = git(local, 'rev-parse', 'refs/heads/target')
-    const changed = numbers.filter(n => git(local, 'rev-parse', 'refs/heads/pr-' + n) !== heads[n])
-    requireThat(!changed.length, `Run again. New commits arrived for ${list(changed)}`)
-    const landed = numbers.filter(n => contains(local, target, heads[n]))
-    requireThat(!landed.length, `Already in ${branch}: ${list(landed)}`)
-    Object.assign(report, { method, pins: { repo, branch, target, heads } },
-      findDependencies(local, repo, prs, openPulls(repo), report.stacks, target))
-    report.prs = prs.map(pr => ({ number: pr.number, title: pr.title, draft: pr.isDraft, fork: pr.isCrossRepository,
-      files: git(local, 'diff', '--name-only', '-z', `${target}...${pr.headRefOid}`).split('\0').filter(Boolean) }))
-    report.orders = orders.map(order => ({ order,
-      breaks: report.dependencies.filter(d => order.indexOf(d.needs) > order.indexOf(d.pr))
-        .filter((d, i, all) => all.findIndex(a => a.pr === d.pr && a.needs === d.needs) === i)
-        .map(({ pr, needs }) => ({ pr, needs })),
-      steps: tryOrder(local, order, method, target, heads), stacking: stacking(local, order, prs, target, branch) }))
-  } finally { rmSync(local, { recursive: true, force: true, maxRetries: 3 }) }
-}
-
-try { main() }
-catch (error) { report.error = error.message }
+// Let the active Git command stop before removing its repository.
+for (const signal of ['SIGINT','SIGTERM','SIGHUP']) process.on(signal, () => {})
+const dir = mkdtempSync(join(tmpdir(), 'order-prs-'))
+try { compare(dir, inputs()) }
+catch (error) { report.error = error.message; process.exitCode = 1 }
+finally { rmSync(dir, { recursive: true, force: true, maxRetries: 3 }) }
 console.log(JSON.stringify(report, null, 2))
-if (report.error) process.exitCode = 1

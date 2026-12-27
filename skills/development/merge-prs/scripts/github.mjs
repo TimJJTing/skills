@@ -165,13 +165,15 @@ export function eligibility(report, info, rules, prs, review) {
   report.ci = report.ci.filter(c => !refreshed.has(c.pr))
   if (!['ADMIN','MAINTAIN','WRITE'].includes(info.viewerPermission)) reasons.push('Write permission unavailable')
   if (info.unknownProtection && !rules.length) reasons.push('Cannot verify branch protection')
-  if (prs.length > 1 && protection?.requiresStatusChecks && protection.requiresStrictStatusChecks == null) {
+  const strictness = rules.filter(r => r.type === 'required_status_checks')
+    .map(r => r.parameters?.strict_required_status_checks_policy)
+  if (protection?.requiresStatusChecks) strictness.push(protection.requiresStrictStatusChecks)
+  if (prs.length > 1 && strictness.some(value => typeof value !== 'boolean')) {
     reasons.push('Cannot verify strict up-to-date checks for this batch')
   }
   if (!allowedMethods(info, rules).includes(report.method)) reasons.push('Method no longer allowed')
   if (info.mergeQueue || rules.some(r => r.type === 'merge_queue')) reasons.push('Merge queue required')
-  if (prs.length > 1 && ((protection?.requiresStatusChecks && protection.requiresStrictStatusChecks) ||
-      rules.some(r => r.type === 'required_status_checks' && r.parameters?.strict_required_status_checks_policy))) {
+  if (prs.length > 1 && strictness.includes(true)) {
     reasons.push('Strict up-to-date checks prevent sequential merging')
   }
   const reviewsRequired = protection?.requiresApprovingReviews ||
@@ -199,9 +201,7 @@ export function eligibility(report, info, rules, prs, review) {
     if (pr.mergeStateStatus !== 'CLEAN' && !(pr.mergeStateStatus === 'UNSTABLE' && bad.length)) {
       reasons.push(`#${n} GitHub status: ${pr.mergeStateStatus}`)
     }
-    if (protection?.requiresStatusChecks || rules.some(r => r.type === 'required_status_checks')) {
-      requiredChecks(report, n, evidence, reasons)
-    }
+    if (strictness.length) requiredChecks(report, n, evidence, reasons)
     report.ci.push(...evidence)
   }
   return reasons

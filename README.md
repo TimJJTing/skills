@@ -99,9 +99,9 @@ If you also install `order-prs`, the skill suggests an order. You confirm it bef
 Without `order-prs`, the skill moves a PR only if another PR must merge first.
 Add `--in-order` to keep the order that you type.
 If that order cannot work, the skill tells you why and does not merge.
-The skill runs the checks of your project on your computer, as if you ran them yourself.
-To look only for Git conflicts, ask for no checks. The batch then stays unverified.
-If Matt Pocock’s `code-review` skill is installed, `merge-prs` uses it to review the combined changes.
+Project checks run code from the PRs with your local permissions.
+Ask for no checks to look only for Git conflicts. The skill then marks the batch as unverified.
+If you install Matt Pocock’s `code-review` skill, `merge-prs` uses it to review the combined changes.
 It can start sub-agents, which takes more time. Without it, your agent does the review.
 Add `--quick-review` to check only that the code does what each PR description says.
 
@@ -120,7 +120,8 @@ Use `order-prs` to get an order without a rehearsal. You can also ask your agent
 | --- | --- | --- |
 | Suggest an order | `/order-prs 41 42 43` | `$order-prs 41 42 43` |
 
-The skill gives its reasons and the conflicts that it found. It does not run tests.
+Your agent reads the PRs on GitHub and compares merge orders with Git.
+It explains the order and lists conflicts without running project checks.
 If a [stack](skills/development/GLOSSARY.md) is better, the skill can offer to create one.
 It lists each change to your branches first. It waits for your approval.
 

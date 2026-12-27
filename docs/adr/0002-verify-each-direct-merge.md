@@ -16,7 +16,7 @@ Require explicit selection and verification of the affected PR because GitHub ca
 
 ## Stacks
 
-Leave merging a [stack](../../skills/development/GLOSSARY.md) to [GitHub](https://docs.github.com/en/pull-requests/reference/stacked-pull-requests), which lands the selected PR and everything below it in one all-or-nothing operation.
+Leave merging a [stack](../../skills/development/GLOSSARY.md) to [GitHub](https://docs.github.com/en/pull-requests/reference/stacked-pull-requests), which handles the selected PR and everything below it together, including any merge queue.
 Direct merges can stop partway. After the lowest PR lands, GitHub rebases the next one, and its new head no longer matches the rehearsal.
 Stop during inspection so the maintainer does not wait for a rehearsal that cannot lead to a merge.
 

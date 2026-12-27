@@ -78,7 +78,7 @@ function inspectSelection(repo, selection, dependencies = []) {
       prs.push(pr)
     } catch (error) { problems.push(`#${number} unavailable. ${error.message}`) }
   }
-  const stacks = findStacks(repo, prs.filter(pr => pr.state === 'OPEN'), selection, report)
+  const stacks = findStacks(repo, prs, selection, report)
   const independent = prs.filter(pr => !stacks.some(stack => stack.prs.includes(pr.number)))
   for (const pr of independent) {
     if (pr.baseRefName !== independent[0].baseRefName) problems.push(`#${pr.number} has an incompatible target branch`)
@@ -104,7 +104,7 @@ async function run(ctx, numbers, previous, values) {
   const review = values.review && read(values.review)
   const repo = report.repo
   const selection = previous ? previous.order.filter(n => report.remaining.includes(n) || report.uncertain.includes(n)) : numbers
-  const prs = inspectSelection(repo, selection, values.inspect ? [] : plan.dependencies)
+  const prs = inspectSelection(repo, selection, plan.dependencies)
   const branch = prs[0].baseRefName
   const heads = Object.fromEntries(prs.map(pr => [pr.number, pr.headRefOid]))
   Object.assign(report, { repo, branch, heads })
@@ -123,8 +123,8 @@ async function run(ctx, numbers, previous, values) {
     report.methods = methods
     return
   }
-  if (plan.intermediate || plan.full) {
-    requireThat(isDeepStrictEqual(plan.pins, report.pins), 'Missing or stale plan pins. Inspect revisions before running checks.')
+  if ('pins' in plan || plan.priority || plan.intermediate || plan.full) {
+    requireThat(isDeepStrictEqual(plan.pins, report.pins), 'Missing or stale plan pins. Inspect revisions before rehearsing.')
   }
   report.method = plan.method || (methods.length === 1 ? methods[0] : null)
   requireThat(methods.includes(report.method), 'Choose an allowed merge or squash method')

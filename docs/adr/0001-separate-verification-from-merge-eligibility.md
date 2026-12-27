@@ -26,6 +26,7 @@ That order would leave the target broken between merges, so the failure blocks t
 
 Isolate local Git operations from caller credentials, hooks and configured filters or merge drivers.
 Only remote requests need the caller’s authentication.
+Project checks run with the host’s permissions. A private checkout and a clean environment keep inherited tokens out of checks but cannot restrict host access.
 If the checks do not run, report the Git trial results and mark verification incomplete.
 Preserve completed outcomes on interruption. If a squash adds no changes, identify the PR, block its dependents and continue independent trials.
 Missing required evidence prevents merging.
@@ -60,7 +61,9 @@ Report the merge decision separately from the review findings.
 
 Start with a suggested order from `order-prs`, because maintainers often type the numbers in no particular order.
 It follows specified dependencies first, then prefers fewer conflicts, enabling PRs, less rework and lower risk.
-It compares orders with quick Git merges, so its result is a starting point for the rehearsal and proves nothing by itself.
+The agent reads the PRs and linked issues with `gh` and interprets dependencies in context.
+A single Git helper compares candidate orders at the inspected revisions in a temporary bare repository.
+It predicts rebases only for a direct stack offer. The suggestion still needs a rehearsal.
 If that skill is not installed, start with known prerequisites and preserve the typed order among equally eligible PRs.
 When the results suggest a better order, try it separately while respecting known prerequisites.
 For example, a new caller may fail its tests until another PR adds the API it needs.

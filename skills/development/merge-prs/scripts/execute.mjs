@@ -4,7 +4,9 @@ import { setImmediate } from 'node:timers/promises'
 import { ancestor, fetchTarget, git, requireThat, checksPassed } from './commands.mjs'
 import { pull, currentPulls, readUntilSettled, target, rulesFor, eligibility, requestMerge, openPulls } from './github.mjs'
 import { rehearse, sameSelection } from './rehearse.mjs'
-import { linkedStack } from './stacks.mjs'
+import { findStacks, list } from './stacks.mjs'
+
+const targetAdvanced = 'Target advanced after the final confirmed merge. Inspect the newer commits.'
 
 function indirect(repo, report, base, order) {
   if (report.method !== 'merge') return []
@@ -131,18 +133,31 @@ export function recover(report, numbers, options, local, url) {
   if (report.uncertain.length) {
     report.gaps.push('Uncertain merge outcome. Rehearsal assumes open attempts did not land.')
     requireThat(!options.merge, 'Uncertain merge outcome. Resume without --merge to rehearse.')
-  } else if (!report.remaining.length) unlinkSync(file)
-  else update(file, record)
+  } else if (report.remaining.length) {
+    update(file, record)
+  } else {
+    const last = record.attempts.at(-1)
+    if (last?.oid && !last.mismatch && last.oid !== tip) report.warnings.push(targetAdvanced)
+    unlinkSync(file)
+  }
   return record
 }
 
 export function refreshEligibility(local, report, base, prs, review) {
   const { repo, branch } = report
   const rules = rulesFor(repo, branch)
-  const reasons = indirect(local, report, base, prs.map(p => p.number))
+  const selection = prs.map(p => p.number)
+  const reasons = indirect(local, report, base, selection)
   const info = target(repo, branch)
   reasons.push(...eligibility(report, info, rules, prs, review))
-  reasons.push(...prs.filter(linkedStack).map(pr => `#${pr.number} joined a stack. Inspect the batch again`))
+  const stacks = findStacks(repo, prs, selection, report)
+  if (stacks.length) {
+    report.stacks = stacks
+    for (const stack of stacks) {
+      const members = stack.prs.filter(n => selection.includes(n))
+      reasons.push(`${list(members)} joined a stack. Inspect the batch again`)
+    }
+  }
   if (info.tip !== base) reasons.push('Target drift before merge')
   report.ineligible = reasons
 }
@@ -209,7 +224,7 @@ export async function execute(ctx, numbers, previous) {
         summarize(report, record)
         throw Error('Final merge disappeared from target history. Use --resume.')
       }
-      report.warnings.push('Target advanced after the final confirmed merge. Inspect the newer commits.')
+      report.warnings.push(targetAdvanced)
     }
     base = tip
   }

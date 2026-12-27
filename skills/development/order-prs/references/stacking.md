@@ -1,56 +1,63 @@
 # Offer a stack
 
-A **Stack** lets GitHub merge the PRs together or not at all, and works with a merge queue.
-Creating one rewrites contributors’ branches, so offer it and wait.
+Use this procedure only after a direct `order-prs` run. The maintainer keeps the suggestion even if stacking stops.
 
-## Offer
+## 1. Check the proposed chain
 
-Use `stacking` from the suggested order. If `possible` is false, give the `reason` and end with the order alone.
-Otherwise list every entry in `changes` before you ask:
+Use the PRs and stack entries from the GitHub reads. Stop with a reason for any fork, missing stack member or multiple linked stacks.
+An existing linked stack must form the start of the proposed order, with every entry open and in its current position.
 
-- the PR whose target changes, with the old and new branch
-- each branch with `rebase: true`, which gets new commits and a force-push. This replaces its merge commits.
+Run the comparison again for the suggested order alone, adding `--plan-stack`.
+The helper checks each commit against the preceding result and compares the replayed tree with the merged tree.
+If `stacking.possible` is false, give its `reason` and stop.
+Each entry in `stacking.changes` identifies a PR whose branch needs a rebase, the commits to replay and the expected tree.
 
-Say that checks may run again and that approvals may need renewal if a rebase changes the diff.
-Ask whether to create this stack. Only a yes to that list counts. If the maintainer declines, end with the suggested order.
+## 2. Get approval
 
-## Create
+List every PR whose target changes, with the old and new branch. The bottom PR targets the pinned branch.
+Each higher PR targets the head branch of the PR below it.
+List each branch that needs a rebase and force-push, including any change to the bottom branch.
+Explain that replay replaces merge commits, checks may run again and approvals may need renewal.
 
-Check for the official extension with `gh stack --help`. If it is missing, give `gh extension install github/gh-stack` and wait for the maintainer to install it.
-Rerun the order script. If `pins` or `changes` differ from the approved list, show the new list and ask again.
+Ask whether to link these PRs with exactly those changes. Stop unless the maintainer explicitly agrees.
+Check `gh stack --help` after approval. If the official extension is missing, give `gh extension install github/gh-stack` and wait for installation.
 
-**1. Rebase locally.** Skip to step 3 if no entry has `rebase: true`.
-Work in a fresh clone in a private temporary directory, so the maintainer’s checkout stays unchanged.
-Take the entries with `rebase: true` from bottom to top. Start each branch at the one below it: the local branch if you just rebuilt it, otherwise `origin/<branch>`. Start the lowest PR of the stack at the `target` commit in `pins`. Then replay its `commits` in the listed order.
+Refresh the PRs, stack membership, targets and pins. Repeat step 1.
+If the revisions or plan changed, show the revised offer and get fresh approval.
+
+## 3. Rebuild branches
+
+Skip to linking when no rebase is needed. Otherwise use a fresh clone in a private temporary directory. Remove it on exit.
+Check that each source branch still points to its pinned head. Start the lowest rebuilt branch at the pinned target or the unchanged branch immediately below it.
+Work upward. Start each subsequent branch at the local branch you just rebuilt.
+Replay the listed commits in order. For example, to rebuild #43 above #42, use the corresponding branch names and commit IDs.
 
 ```sh
 gh repo clone owner/repo /private/stack && cd /private/stack
 git switch -C topic-43 origin/topic-42
-git cherry-pick --allow-empty --empty=drop <commits of #43>
+git cherry-pick --allow-empty --empty=drop <commits-of-43>
 ```
 
-`--empty=drop` needs Git 2.45. With an older version, run `git cherry-pick --skip` when a commit turns out empty.
-After each branch, compare `git rev-parse HEAD^{tree}` with the `tree` of its entry. A difference means that the rebase lost or changed content, for example an edit made inside a merge commit.
-If a commit conflicts or a tree differs, stop, delete the clone and report the PR and files. GitHub is still unchanged.
+With Git before 2.45, omit `--empty=drop` and use `git cherry-pick --skip` for a commit that becomes empty.
+Compare `git rev-parse HEAD^{tree}` with the predicted `tree` after each branch.
+A conflict, empty branch or different tree stops the entire push. Report the PR and affected files.
 
-**2. Push all rebuilt branches at once.** Give each branch its own lease with the `head` from its entry.
+Push all rebuilt branches in one atomic request. Include one lease per branch with its original SHA from `pins.heads`.
 
 ```sh
-git push --atomic --force-with-lease=topic-43:<head of #43> origin topic-43
+git push --atomic --force-with-lease=topic-43:<head-of-43> origin topic-43
 ```
 
-If the push is rejected, someone changed a branch. Nothing was pushed. Start again from the order script.
+On failure, inspect remote heads and report the outcome before proposing another attempt.
 
-**3. Link the PRs** from bottom to top. This changes their targets. Replace `main` with the branch in `pins`.
+## 4. Link and verify
+
+Use PR numbers from bottom to top and the pinned target branch.
 
 ```sh
 gh stack link --base main 41 42 43
 ```
 
-If linking fails after a push, report it and offer to restore each branch to its old `head` with the same kind of push.
-Check the target of each PR against `from`, because some may already have changed.
-
-## Finish
-
-Confirm the result: rerun the order script and check that `stacks` lists the PRs in order with a `linked` number and that `changes` is empty.
-Report what changed. Give `gh stack merge` with the number of the highest PR for the maintainer to run.
+Read the stack and PRs again with `gh`. Confirm the order, every head and each target against the approved result.
+On partial failure, report which changes landed. Offer to restore branches only where the remote head still matches the commit you pushed. Use a lease for that commit and stop.
+On success, give the maintainer `gh stack merge` with the highest selected PR number. Leave merging to them.

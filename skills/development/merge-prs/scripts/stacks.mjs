@@ -1,7 +1,7 @@
 import { openPulls, isProtected } from './github.mjs'
 
 // GitHub keeps landed PRs in the stack. One open PR is left to merge like any other.
-export function linkedStack({ stack }) {
+function linkedStack({ stack }) {
   const open = (stack?.entries.nodes || []).filter(e => e.pullRequest.state === 'OPEN')
     .sort((a, b) => a.position - b.position).map(e => e.pullRequest.number)
   return open.length > 1 ? { prs: open, target: stack.baseRefName, linked: stack.number } : null
@@ -12,7 +12,7 @@ function targetStack(repo, pr, selection, warnings) {
   let target = pr.baseRefName
   while (target !== pr.defaultBranch) {
     const heads = openPulls(repo, `${repo.split('/')[0]}:${target}`)
-      .filter(p => p.head.repo?.full_name.toLowerCase() === repo.toLowerCase() && !prs.includes(p.number))
+      .filter(p => p.head.repo?.full_name.toLowerCase() === repo.toLowerCase())
     const below = heads.find(p => selection.includes(p.number)) || heads[0]
     if (!below) break
     // A release PR from a long-lived branch does not stack the PRs that target that branch.
@@ -21,6 +21,7 @@ function targetStack(repo, pr, selection, warnings) {
       warnings.add(`Merges land in ${target}, the protected branch of open PR #${below.number}, and not in ${below.base.ref}`)
       break
     }
+    if (prs.includes(below.number)) throw Error(`Dependency cycle in PR targets: ${list(prs)}`)
     prs.unshift(below.number)
     target = below.base.ref
   }
@@ -28,15 +29,16 @@ function targetStack(repo, pr, selection, warnings) {
 }
 
 export function findStacks(repo, prs, selection, report) {
-  const warnings = new Set()
-  const found = prs.map(pr => linkedStack(pr) || targetStack(repo, pr, selection, warnings)).filter(Boolean)
+  const warnings = new Set(report.warnings)
+  const found = prs.filter(pr => pr.state === 'OPEN')
+    .map(pr => linkedStack(pr) || targetStack(repo, pr, selection, warnings)).filter(Boolean)
     .sort((a, b) => b.prs.length - a.prs.length)
   const stacks = []
   for (const stack of found) {
     if (stacks.some(s => stack.prs.every(n => s.prs.includes(n)))) continue
     stacks.push({ ...stack, unselected: stack.prs.filter(n => !selection.includes(n)) })
   }
-  report.warnings.push(...warnings)
+  report.warnings = [...warnings]
   return stacks
 }
 
