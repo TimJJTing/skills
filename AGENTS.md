@@ -68,6 +68,19 @@ npx skills add <path-to-this-repo> --symlink -a codex antigravity-cli claude-cod
 
 Run it again after each edit. `npx skills update` doesn't update skills installed from a local path.
 
+## Development skills
+
+For `merge-prs` and `order-prs`, read the [glossary](skills/development/GLOSSARY.md) and the decisions about [verification](docs/adr/0001-separate-verification-from-merge-eligibility.md), [direct merges](docs/adr/0002-verify-each-direct-merge.md) and [recovery](docs/adr/0003-reconcile-interrupted-merges.md).
+Keep shared definitions in the glossary and each skill’s Terms section in sync.
+`merge-prs` passes the inspected revisions and method to `order-prs`. Keep both skills independently installable.
+Write instructions for the agent. Assume tools are ready. Keep scripts only for repetitive work that reduces output.
+The optional `order-prs` helper compares pinned orders. The agent handles GitHub, rehearsal, checks, review, stacking and recovery.
+Run `node --test tests/merge-prs/*.test.mjs tests/order-prs/*.test.mjs` from the repository root.
+The tests check installation, catalog entries and the Git comparison with `gh` unavailable.
+The installer needs npm registry access unless the package is cached.
+Check agent decisions with the installed skills and the [merge](tests/merge-prs/examples.md) and [order](tests/order-prs/examples.md) examples.
+Use disposable Git histories and simulated GitHub responses. Keep live PRs out of the test suite.
+
 ## Scope of the thinking skills
 
 The thinking skills help a person think any problem through, including what a product or piece of software needs, up to the point where requirements are written. They stop before writing requirements or specs, debugging and coding. In each `description` that an agent can act on, name the nearest work outside that boundary, so that agents don't start the skill for it.
@@ -81,6 +94,8 @@ When you change a definition, change it in the glossary first, then search `skil
 Keep the interview rules each skill needs on its own, including when to stop and how to keep the person safe. When you change a shared rule, search `skills/thinking/` for its key words and update every copy that still applies.
 
 ## Skills that call another skill
+
+When a companion or third-party skill is missing, give a fallback at the call site. Assume common tools are ready. Report failures of required commands and leave installation, authentication and configuration to the user.
 
 Keep each thinking technique in one skill. At each call, name the skill to invoke, when to use it and the result to return. Put a short fallback beside the call because people can install any combination. Call only skills the agent can start. Avoid cycles. Reach another skill's references by invoking that skill.
 
@@ -121,7 +136,7 @@ In `README.md`, tell readers how to start the skill: `/skill-name` in Claude Cod
 
 ## Keeping skills portable
 
-- Use only these frontmatter fields: `name`, `description`, `license`, `compatibility`, `metadata`, and `disable-model-invocation` as described above. Avoid `allowed-tools`, `context: fork` and `hooks`, because support differs between agents.
+- Use only these frontmatter fields: `name`, `description`, `license`, `compatibility`, `metadata`, `argument-hint`, and `disable-model-invocation` as described above. Only Claude Code shows `argument-hint`, so also name the flags in the `description`. Put the hint in quotes, because invalid YAML makes agents skip the skill. Avoid `allowed-tools`, `context: fork` and `hooks`, because support differs between agents.
 - Describe the action, not a specific agent's tool: "search the codebase", not "use the Grep tool".
 - Don't rely on subagents or variables such as `$ARGUMENTS` that only some agents provide.
 - Refer to bundled files by paths relative to the skill folder, such as `references/guide.md`.
