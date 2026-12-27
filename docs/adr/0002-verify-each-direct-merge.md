@@ -20,6 +20,10 @@ Leave merging a [stack](../../skills/development/GLOSSARY.md) to [GitHub](https:
 Direct merges can stop partway. After the lowest PR lands, GitHub rebases the next one, and its new head no longer matches the rehearsal.
 Stop during inspection so the maintainer does not wait for a rehearsal that cannot lead to a merge.
 
+When PRs would work better as a stack, `order-prs` can offer to create one.
+That changes target branches and can force-push contributors’ branches, so list every change and wait for an explicit yes.
+Offer it only in a direct run. A `merge-prs` run keeps branches unchanged, even with `--merge`.
+
 Recognize a stack from GitHub’s own data or from a PR that targets the branch of another open PR.
 Without a link on GitHub, ignore an unselected PR whose branch is protected, and any PR from the default branch.
 For example, a release PR from `develop` to `main` does not stack the feature PRs that target `develop`.

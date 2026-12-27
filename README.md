@@ -28,6 +28,7 @@ Each skill works on its own. If you install related skills, your agent can use t
 These skills help you check and integrate software changes.
 
 - **[merge-prs](skills/development/merge-prs/SKILL.md)**: Tests selected GitHub pull requests together and can merge them in order after verification.
+- **[order-prs](skills/development/order-prs/SKILL.md)**: Suggests an order to merge pull requests, and can help you to stack them.
 
 ## Install the skills
 
@@ -94,12 +95,12 @@ Open a checkout whose `origin` points to the GitHub.com repository.
 The target branch receives the changes.
 Replace the numbers with PRs for one target branch.
 A [rehearsal](skills/development/GLOSSARY.md) leaves GitHub unchanged.
-The skill can move a PR if another PR must merge first.
+If you also install `order-prs`, the skill suggests an order. You confirm it before the first merge.
+Without `order-prs`, the skill moves a PR only if another PR must merge first.
 Add `--in-order` to keep the order that you type.
 If that order cannot work, the skill tells you why and does not merge.
-Review the code and commands before you run checks.
-Use an isolated test environment where PR code cannot access merge credentials.
-Without one, the skill reports Git conflicts and leaves the batch unverified.
+The skill runs the checks of your project on your computer, as if you ran them yourself.
+To look only for Git conflicts, ask for no checks. The batch then stays unverified.
 If Matt Pocock’s `code-review` skill is installed, `merge-prs` uses it to review the combined changes.
 It can start sub-agents, which takes more time. Without it, your agent does the review.
 Add `--quick-review` to check only that the code does what each PR description says.
@@ -110,6 +111,18 @@ It stops if GitHub requires a merge queue.
 It also stops if a PR is part of a [stack](skills/development/GLOSSARY.md), and tells you how to merge the stack on GitHub.
 The target branch can change during a merge.
 Earlier PRs can stay merged if a later merge stops.
+
+### Get only an order
+
+Use `order-prs` to get an order without a rehearsal. You can also ask your agent which PR to merge first.
+
+| Task | Claude Code and Antigravity CLI | Codex |
+| --- | --- | --- |
+| Suggest an order | `/order-prs 41 42 43` | `$order-prs 41 42 43` |
+
+The skill gives its reasons and the conflicts that it found. It does not run tests.
+If a [stack](skills/development/GLOSSARY.md) is better, the skill can offer to create one.
+It lists each change to your branches first. It waits for your approval.
 
 ### Resume an interrupted merge
 

@@ -83,12 +83,11 @@ export async function rehearse(ctx, base, order, steps) {
       const step = { pr, commit, tree: git(work, 'rev-parse', 'HEAD^{tree}'), status: 'clean' }
       git(repo, 'update-ref', 'refs/heads/combined', commit)
       steps.push(step)
-      if (plan.trusted === true && (pr !== order.at(-1) || blocked.size)) {
+      if (pr !== order.at(-1) || blocked.size) {
         await runChecks(ctx, 'intermediate', step)
       }
     }
     if (blocked.size) report.gaps.push('Partial rehearsal. Resolve incomplete steps and repeat the full batch.')
-    else if (plan.trusted === true) await runChecks(ctx, 'full', steps.at(-1))
-    if (plan.trusted !== true) report.gaps.push('No trusted environment. Git trials only.')
+    else await runChecks(ctx, 'full', steps.at(-1))
   } finally { git(repo, 'worktree', 'remove', '--force', work) }
 }

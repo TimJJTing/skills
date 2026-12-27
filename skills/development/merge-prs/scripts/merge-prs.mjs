@@ -123,7 +123,7 @@ async function run(ctx, numbers, previous, values) {
     report.methods = methods
     return
   }
-  if (plan.trusted === true) {
+  if (plan.intermediate || plan.full) {
     requireThat(isDeepStrictEqual(plan.pins, report.pins), 'Missing or stale plan pins. Inspect revisions before running checks.')
   }
   report.method = plan.method || (methods.length === 1 ? methods[0] : null)
@@ -156,8 +156,10 @@ async function run(ctx, numbers, previous, values) {
     report.bundle = values.bundle
   }
   assess(review, values['quick-review'])
-  if (report.orderChanged && report.review?.orderConfirmed !== true) {
-    report.ineligible.push('Confirm the changed order before execution')
+  // A suggestion needs an answer even if it matches the typed order. A saved order was confirmed before the first merge.
+  const suggested = numbers.length > 1 && plan.priority && !previous
+  if ((suggested || report.orderChanged) && report.review?.orderConfirmed !== true) {
+    report.ineligible.push('Confirm the suggested order before execution')
   }
   if (values.merge) {
     requireThat(report.verified, 'Full verification required before merging')

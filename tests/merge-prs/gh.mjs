@@ -6,6 +6,11 @@ const state = JSON.parse(readFileSync(file))
 const args = process.argv.slice(2)
 const git = (...argv) => execFileSync('git', argv, { encoding:'utf8' }).trim()
 const output = value => console.log(JSON.stringify(value))
+const stackOf = number => {
+  const linked = state.stacks?.find(s => s.prs.includes(Number(number)))
+  return linked ? { number: linked.number, baseRefName: linked.baseRefName, entries: {
+    nodes: linked.prs.map((n, i) => ({ position: i + 1, pullRequest: { number: n, state: state.prs[n].state } })).reverse() } } : null
+}
 if (args[0] === 'pr' && args[1] === 'view') {
   const pr = state.prs[args[2]]
   if (!pr) { console.error('PR not found'); process.exit(1) }
@@ -36,12 +41,18 @@ if (args[0] === 'pr' && args[1] === 'view') {
   }
   if (state.required?.some(c => c.bucket === 'fail')) process.exitCode = 1
 } else if (args[0] === 'api' && args[1] === 'graphql') {
+  if (args.some(a => a.includes('closingIssuesReferences'))) {
+    const pr = state.prs[args.find(a => a.startsWith('number=')).split('=')[1]]
+    output({ data: { repository: { defaultBranchRef: { name: 'main' }, pullRequest: pr ? { number: pr.number, state: pr.state,
+      isDraft: pr.isDraft, headRefOid: pr.headRefOid, headRefName: pr.headRefName || 'topic-' + pr.number, baseRefName: pr.baseRefName,
+      isCrossRepository: Boolean(pr.fork), title: 'PR ' + pr.number, body: pr.body || '', stack: stackOf(pr.number),
+      closingIssuesReferences: { nodes: (pr.issues || []).map(i => ({ repository: { nameWithOwner: 'acme/demo' }, ...i })) } } : null } } })
+    process.exit(0)
+  }
   if (args.some(a => a.includes('latestOpinionatedReviews'))) {
     const number = args.find(a => a.startsWith('number=')).split('=')[1]
     const approvals = state.prs[number].approvals || []
-    const linked = state.stacks?.find(s => s.prs.includes(Number(number)))
-    const stack = linked ? { number: linked.number, baseRefName: linked.baseRefName, entries: {
-      nodes: linked.prs.map((n, i) => ({ position: i + 1, pullRequest: { number: n, state: state.prs[n].state } })).reverse() } } : null
+    const stack = stackOf(number)
     output([approvals.slice(0,1), approvals.slice(1)].map((page, i) => ({
       data: { repository: { defaultBranchRef: { name: 'main' }, pullRequest: { headRefOid: state.prs[number].headRefOid,
         isCrossRepository: Boolean(state.prs[number].fork), stack,

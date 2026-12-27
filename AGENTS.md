@@ -70,13 +70,15 @@ Run it again after each edit. `npx skills update` doesn't update skills installe
 
 ## Development skills
 
-For `merge-prs`, read the [glossary](skills/development/GLOSSARY.md) and the decisions about [verification](docs/adr/0001-separate-verification-from-merge-eligibility.md), [direct merges](docs/adr/0002-verify-each-direct-merge.md) and [recovery](docs/adr/0003-reconcile-interrupted-merges.md).
-Keep shared definitions in the glossary and the skill’s Terms section in sync.
-Run `node --test tests/merge-prs/*.test.mjs` from the repository root.
-The tests install the skill in a scratch project and simulate GitHub through a local `gh` executable.
+For `merge-prs` and `order-prs`, read the [glossary](skills/development/GLOSSARY.md) and the decisions about [verification](docs/adr/0001-separate-verification-from-merge-eligibility.md), [direct merges](docs/adr/0002-verify-each-direct-merge.md) and [recovery](docs/adr/0003-reconcile-interrupted-merges.md).
+Keep shared definitions in the glossary and each skill’s Terms section in sync.
+`merge-prs` calls `order-prs`, never the reverse. Each skill installs on its own, so both contain `scripts/stacks.mjs`, `origin`, `openPulls`, `isProtected` and the isolated Git environment. Change both copies together. A test compares them.
+Run `node --test tests/merge-prs/*.test.mjs tests/order-prs/*.test.mjs` from the repository root.
+The tests install each skill in a scratch project and simulate GitHub through a local `gh` executable.
 The installer needs npm registry access unless the package is cached.
 The route fixture tests how the runner enforces a review blocker. To check detection, give an agent the installed skill, both PR requirements and the clean bundle without the expected answer.
 Ask for the affected request, both file locations and a merge decision. Check that the agent traced the caller to the available routes.
+Agent judgment has no automated test. After you change how `order-prs` ranks or offers a stack, try the installed skill on PRs where one enables another, with contradictory dependency statements, and with a declined stack. Try `merge-prs` with and without it.
 Exercise recovery against disposable Git histories. Keep live PRs out of the test suite.
 
 ## Scope of the thinking skills

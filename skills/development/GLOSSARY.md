@@ -14,6 +14,11 @@ A change that must already be on the target branch or come earlier in the **Batc
 **Merge order**:
 The sequence in which a maintainer plans to merge the PRs in a **Batch**.
 
+**Suggested order**:
+The **Merge order** that the skill recommends for a **Batch** after it compares the alternatives.
+The maintainer decides whether to use it.
+_Avoid_: Strategy, best order
+
 **Stack**:
 A chain of PRs in which each PR targets the branch of the PR below it. The lowest PR targets the branch that receives the changes.
 

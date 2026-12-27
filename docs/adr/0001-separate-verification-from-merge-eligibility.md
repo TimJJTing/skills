@@ -26,7 +26,7 @@ That order would leave the target broken between merges, so the failure blocks t
 
 Isolate local Git operations from caller credentials, hooks and configured filters or merge drivers.
 Only remote requests need the caller’s authentication.
-If no trusted test environment is available, report the Git trial results and mark verification incomplete.
+If the checks do not run, report the Git trial results and mark verification incomplete.
 Preserve completed outcomes on interruption. If a squash adds no changes, identify the PR, block its dependents and continue independent trials.
 Missing required evidence prevents merging.
 A review finding backed by evidence of contradictory behavior also prevents merging.
@@ -58,13 +58,17 @@ Report the merge decision separately from the review findings.
 
 ## Alternative orders
 
-Start with known prerequisites and preserve the maintainer’s order among equally eligible PRs.
+Start with a suggested order from `order-prs`, because maintainers often type the numbers in no particular order.
+It follows specified dependencies first, then prefers fewer conflicts, enabling PRs, less rework and lower risk.
+It compares orders with quick Git merges, so its result is a starting point for the rehearsal and proves nothing by itself.
+If that skill is not installed, start with known prerequisites and preserve the typed order among equally eligible PRs.
 When the results suggest a better order, try it separately while respecting known prerequisites.
 For example, a new caller may fail its tests until another PR adds the API it needs.
 Explain the evidence and show which outcomes changed.
 Stop at the first order that passes the full rehearsal, including the combined review.
 Report which alternatives were tried and which suggested alternatives remain untested.
-Ask the maintainer to confirm an unexpected order before merging, including changes forced by dependencies.
+Ask the maintainer to confirm a suggested or changed order before merging, including changes forced by dependencies.
+Ask even when the suggestion matches the typed order, because the maintainer may have typed the numbers in no particular order.
 On resume, compare the proposed order with the remaining sequence in the execution record.
 
 With `--in-order`, rehearse exactly the order that the maintainer typed.

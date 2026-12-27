@@ -1,70 +1,23 @@
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { execFileSync, spawnSync } from 'node:child_process'
-import { chmodSync, lstatSync, realpathSync, readdirSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { installation, project, read, save } from './fixture.mjs'
 
-const scratch = mkdtempSync(join(tmpdir(), 'merge-prs-install-'))
-const skill = join(scratch, '.agents/skills/merge-prs')
-const script = join(skill, 'scripts/merge-prs.mjs')
-const read = path => readFileSync(path, 'utf8')
-const save = (path, data) => writeFileSync(path, JSON.stringify(data))
+const { skill, script, install, remove } = installation('merge-prs')
 
 before(() => {
-  execFileSync('npx', ['skills', 'add', process.cwd(), '--skill', 'merge-prs', '--symlink',
-    '-a', 'codex', 'antigravity-cli', 'claude-code', '-y'], { cwd: scratch })
-  const claude = join(scratch, '.claude/skills/merge-prs')
-  assert.ok(lstatSync(claude).isSymbolicLink())
-  assert.equal(realpathSync(claude), realpathSync(skill))
+  install()
   assert.match(read(join(skill, 'SKILL.md')), /disable-model-invocation: true/)
-  assert.match(read(join(scratch, '.claude/skills/merge-prs/agents/openai.yaml')), /allow_implicit_invocation: false/)
+  assert.match(read(join(skill, 'agents/openai.yaml')), /allow_implicit_invocation: false/)
 })
-after(() => rmSync(scratch, { recursive: true, force: true }))
+after(remove)
 
-function fixture(t, changes = { 41: { api: 'v1' }, 42: { caller: 'v1' } }, initial = {}) {
-  const dir = mkdtempSync(join(tmpdir(), 'batch-'))
-  t.after(() => rmSync(dir, { recursive: true, force: true }))
-  const cwd = join(dir, 'project')
-  mkdirSync(cwd)
-  const env = { HOME: dir, PATH: dir + ':' + process.env.PATH, GIT_CONFIG_NOSYSTEM: '1',
-    GH_TOKEN: 'fake-test-credential', FIXTURE: dir, TMPDIR: dir }
-  const gitEnv = { ...env }
-  const git = (...args) => execFileSync('git', args, { cwd, env: gitEnv, encoding: 'utf8' }).trim()
-  git('init', '-q', '-b', 'main')
-  git('config', 'user.name', 'Fixture')
-  git('config', 'user.email', 'test@example.com')
-  git('config', '--global', 'url.' + cwd + '.insteadOf', 'https://github.com/acme/demo.git')
-  git('remote', 'add', 'origin', 'https://github.com/acme/demo.git')
-  writeFileSync(join(cwd, 'base'), 'initial')
-  for (const [file, content] of Object.entries(initial)) writeFileSync(join(cwd, file), content)
-  git('add', '.')
-  git('commit', '-qm', 'base')
-  const base = git('rev-parse', 'HEAD')
-  const prs = {}
-  for (const [number, files] of Object.entries(changes)) {
-    git('switch', '-qC', 'topic-' + number, base)
-    for (const [file, content] of Object.entries(files)) writeFileSync(join(cwd, file), content)
-    git('add', '.')
-    git('commit', '-qm', 'PR ' + number)
-    const headRefOid = git('rev-parse', 'HEAD')
-    git('update-ref', 'refs/pull/' + number + '/head', headRefOid)
-    prs[number] = { number: Number(number), headRefOid, baseRefName: 'main', state: 'OPEN',
-      isDraft: false, mergeStateStatus: 'CLEAN', reviewDecision: 'APPROVED', statusCheckRollup: [], autoMergeRequest: null }
-  }
-  git('switch', '-qc', 'local', base)
-  writeFileSync(join(cwd, 'base'), 'staged')
-  git('add', 'base')
-  writeFileSync(join(cwd, 'base'), 'dirty')
-  writeFileSync(join(cwd, 'mine'), 'untracked')
-  const status = () => [git('status', '--porcelain'), git('worktree', 'list'), git('show', ':base'), read(join(cwd, 'base'))]
-  const original = status()
-  writeFileSync(join(dir, 'gh'), read(resolve('tests/merge-prs/gh.mjs')), { mode: 0o755 })
-  const state = join(dir, 'github.json')
-  save(state, { prs, writes: [], rules: [] })
-  const github = () => JSON.parse(read(state))
-  const change = fn => { const data = github(); fn(data); save(state, data) }
-  const plan = { method: 'merge', trusted: true,
+function fixture(t, ...setup) {
+  const f = project(t, ...setup)
+  const { dir, git, github } = f
+  const plan = { method: 'merge',
     intermediate: [{ argv: ['node', '-e', "if(process.env.GH_TOKEN || process.env.FIXTURE) process.exit(1)"] }],
     full: [{ argv: ['node', '-e', "require('fs').accessSync('base')"] }] }
   const run = (numbers, ...args) => {
@@ -73,15 +26,9 @@ function fixture(t, changes = { 41: { api: 'v1' }, 42: { caller: 'v1' } }, initi
     const pins = { repo: 'acme/demo', branch: 'main', target: git('rev-parse', 'main'),
       heads: Object.fromEntries(open.map(n => [n, github().prs[n].headRefOid])) }
     save(planPath, { pins, ...plan })
-    const result = spawnSync(process.execPath, [script, ...numbers.map(String), '--plan', planPath, ...args],
-      { cwd, env, encoding: 'utf8', timeout: 60000 })
-    assert.ok(result.stdout, String(result.error || result.stderr))
-    const report = JSON.parse(result.stdout)
-    assert.deepEqual(status(), original)
-    assert.deepEqual(readdirSync(dir).filter(name => name.startsWith('merge-prs-')), [])
-    return report
+    return f.invoke(script, [...numbers, '--plan', planPath, ...args])
   }
-  return { dir, plan, run, git, github, change, base, env }
+  return { ...f, plan, run }
 }
 
 test('individual approvals are bound across invocations and checked again before each merge', t => {
@@ -331,15 +278,17 @@ for (const ending of ['timeout', 'exit']) {
   })
 }
 
-test('the catalog lists every skill and merge-prs once under Development', () => {
+test('the catalog lists every skill and each Development skill once', () => {
   const output = execFileSync('npx', ['skills','add','.','--list'], { encoding: 'utf8' })
     .replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, '')
   const count = readdirSync('skills', { recursive: true }).filter(p => p.endsWith('/SKILL.md')).length
   assert.ok(output.includes('Found ' + count + ' skills'))
   const lines = output.split(/\r?\n/).map(line => line.replace(/^[│\s]+/, ''))
-  assert.equal(lines.filter(line => line === 'merge-prs').length, 1)
-  const group = lines.slice(0, lines.indexOf('merge-prs')).filter(line => /^[A-Z]\w+$/.test(line))
-  assert.equal(group.at(-1), 'Development')
+  for (const name of ['merge-prs', 'order-prs']) {
+    assert.equal(lines.filter(line => line === name).length, 1, name)
+    const group = lines.slice(0, lines.indexOf(name)).filter(line => /^[A-Z]\w+$/.test(line))
+    assert.equal(group.at(-1), 'Development')
+  }
 })
 
 test('reports every invalid selection and missing prerequisite in one pass', t => {
@@ -403,9 +352,6 @@ test('keeps failed intermediate evidence when a later PR repairs it and can try 
 
 test('reports missing evidence, invalid selections and dependency cycles without writes', t => {
   const f = fixture(t)
-  f.plan.trusted = false
-  assert.match(f.run([41]).gaps.join(), /trusted/)
-  f.plan.trusted = true
   f.plan.full = []
   assert.match(f.run([41]).gaps.join(), /full/)
   f.plan.dependencies = [{ pr: 41, needs: 42, reason: 'first' }]
@@ -579,7 +525,7 @@ test('external CI needs evidence and confirmation, and never overrides a require
   assert.deepEqual(f.run(ids, ...args, '--merge').confirmed, ids)
 })
 
-test('inspects before running code and rejects stale trusted inputs before checks', t => {
+test('inspects before running code and rejects stale inputs before checks', t => {
   const f = fixture(t)
   const snapshot = f.run([41], '--inspect')
   assert.deepEqual(snapshot.checks, [])
@@ -709,16 +655,18 @@ test('prevents a second invocation from recovering an active merge', t => {
   assert.deepEqual(f.github().writes.map(w => w.number), ids)
 })
 
-test('local Git ignores caller filters during untrusted trials and trusted checkouts', t => {
+test('local Git ignores caller filters during Git trials and checks', t => {
   const f = fixture(t, { 41: { '.gitattributes': 'payload filter=fixture\n', payload: 'new' } })
   const marker = join(f.dir, 'filter-ran')
   f.git('config', '--global', 'filter.fixture.smudge', `touch "${marker}" && cat`)
-  for (const trusted of [false, true]) {
-    f.plan.trusted = trusted
+  const { intermediate, full } = f.plan
+  for (const checks of [{ intermediate: undefined, full: undefined }, { intermediate, full }]) {
+    Object.assign(f.plan, checks)
     const report = f.run([41])
     assert.equal(report.steps[0].status, 'clean')
     assert.equal(existsSync(marker), false)
-    if (trusted) assert.equal(report.checks[0].status, 'passed')
+    assert.deepEqual(report.checks.map(c => c.status), checks.full ? ['passed'] : [])
+    if (!checks.full) assert.match(report.gaps.join(), /No full checks/)
   }
 })
 
@@ -1066,6 +1014,23 @@ test('a release PR or a finished stack does not turn independent PRs into a stac
   const result = f.run([41,42], '--inspect')
   assert.equal(result.error, undefined)
   assert.equal(result.branch, 'develop')
+})
+
+test('a suggested order needs confirmation even when it matches the typed order, but not again on resume', t => {
+  const f = fixture(t)
+  const ids = [41,42]
+  f.plan.priority = ids
+  f.plan.reason = 'API before caller'
+  const trial = f.run(ids)
+  assert.equal(trial.orderChanged, false)
+  const blocked = f.run(ids, ...assessment(f, trial), '--merge')
+  assert.match(blocked.error || '', /confirm.*order/i)
+  assert.deepEqual(f.github().writes, [])
+  f.change(s => { s.fault = 'rejected' })
+  f.run(ids, ...assessment(f, trial, { orderConfirmed: true }), '--merge')
+  f.change(s => { s.fault = null })
+  const resumed = f.run(ids, '--resume')
+  assert.deepEqual(f.run(ids, '--resume', ...assessment(f, resumed), '--merge').confirmed, ids)
 })
 
 test('a protected branch still forms a stack with a selected PR, and warns when that PR is not selected', t => {

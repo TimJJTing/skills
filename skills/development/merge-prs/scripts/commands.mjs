@@ -76,8 +76,7 @@ export function cleanup(path, report) {
   } catch (error) { report.cleanup.push({ path, error: error.message }) }
 }
 
-// Run only commands approved for this trusted environment. A clean environment
-// prevents credential inheritance but does not sandbox arbitrary programs.
+// Each list of checks starts in a fresh checkout with a clean environment.
 export async function runChecks(ctx, phase, step) {
   const { local: repo, plan, report, signal, cache } = ctx
   const checks = plan[phase]

@@ -29,7 +29,8 @@
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/development/merge-prs"
+        "./skills/development/merge-prs",
+        "./skills/development/order-prs"
       ]
     }
   ]

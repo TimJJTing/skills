@@ -3,7 +3,7 @@
 ## Before writing
 
 Only use this command for a current, explicit `--merge` request.
-Confirm any unexpected order with the maintainer first.
+Confirm a suggested or changed order with the maintainer first.
 Explain that PRs land one at a time and some can remain merged after a stop.
 GitHub pins the PR head but the target can change between the last check and the request.
 One merge can land on an untested target. The runner verifies the resulting history and contents after each merge.
@@ -30,7 +30,7 @@ Keep the execution record for reconciliation. The runner publishes complete reco
 Add `--resume` to inspection, rehearsal, review and execution commands.
 Inspect `changedHeads`, `landedOutsideRun` and `closed`. Verify that the open PRs still meet their prerequisites.
 Plan checks and dependencies for the open PRs in the saved order. Rehearse again and review a fresh bundle.
-The saved order stays fixed without `--in-order` or another order confirmation.
+The saved order stays fixed without `--in-order`, a new suggestion or another order confirmation. Leave `priority` out of the plan.
 If it no longer works because of a late prerequisite, a conflict or a failing check, explain why and offer to abandon the run.
 
 - **Definite rejection.** An HTTP 405 or 409 leaves that PR in the sequence. Resolve the rejection and obtain a fresh review.
