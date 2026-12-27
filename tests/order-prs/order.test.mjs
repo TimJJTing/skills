@@ -16,17 +16,13 @@ after(remove)
 
 function fixture(t, ...setup) {
   const f = project(t, ...setup)
-  const marker = join(f.dir, 'called-gh')
-  writeFileSync(join(f.dir, 'gh'), '#!/bin/sh\ntouch "$FIXTURE/called-gh"\nexit 1\n')
   const path = join(f.dir, 'pins.json')
-  const pins = numbers => ({ repo: 'acme/demo', branch: 'main', target: f.git('rev-parse', 'main'),
-    heads: Object.fromEntries(numbers.map(n => [n, f.git('rev-parse', 'topic-' + n)])) })
+  const { pins } = f
   const compare = (input, ...args) => {
     const refs = f.git('for-each-ref')
     save(path, input)
     const report = f.invoke(script, [path, ...args])
     assert.equal(f.git('for-each-ref'), refs)
-    assert.equal(existsSync(marker), false, 'GitHub reads belong to the agent')
     return report
   }
   const run = (numbers, ...args) => compare(pins(numbers), '--method', 'merge', '--order', numbers.join(), ...args)

@@ -20,7 +20,6 @@ List each branch that needs a rebase and force-push, including any change to the
 Explain that replay replaces merge commits, checks may run again and approvals may need renewal.
 
 Ask whether to link these PRs with exactly those changes. Stop unless the maintainer explicitly agrees.
-Check `gh stack --help` after approval. If the official extension is missing, give `gh extension install github/gh-stack` and wait for installation.
 
 Refresh the PRs, stack membership, targets and pins. Repeat step 1.
 If the revisions or plan changed, show the revised offer and get fresh approval.
@@ -33,12 +32,10 @@ Work upward. Start each subsequent branch at the local branch you just rebuilt.
 Replay the listed commits in order. For example, to rebuild #43 above #42, use the corresponding branch names and commit IDs.
 
 ```sh
-gh repo clone owner/repo /private/stack && cd /private/stack
 git switch -C topic-43 origin/topic-42
 git cherry-pick --allow-empty --empty=drop <commits-of-43>
 ```
 
-With Git before 2.45, omit `--empty=drop` and use `git cherry-pick --skip` for a commit that becomes empty.
 Compare `git rev-parse HEAD^{tree}` with the predicted `tree` after each branch.
 A conflict, empty branch or different tree stops the entire push. Report the PR and affected files.
 
@@ -58,6 +55,6 @@ Use PR numbers from bottom to top and the pinned target branch.
 gh stack link --base main 41 42 43
 ```
 
-Read the stack and PRs again with `gh`. Confirm the order, every head and each target against the approved result.
+Read the stack and PRs again on GitHub. Confirm the order, every head and each target against the approved result.
 On partial failure, report which changes landed. Offer to restore branches only where the remote head still matches the commit you pushed. Use a lease for that commit and stop.
 On success, give the maintainer `gh stack merge` with the highest selected PR number. Leave merging to them.

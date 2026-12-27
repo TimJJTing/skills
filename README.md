@@ -82,7 +82,6 @@ In this example, gallery visitors leave before they hear the first chord. The ar
 
 Use `merge-prs` to find conflicts and broken workflows before you merge the first pull request (PR).
 Use macOS or Linux with Git, Node.js and the [GitHub CLI](https://cli.github.com/).
-Sign in with `gh auth login`.
 Open a checkout whose `origin` points to the GitHub.com repository.
 
 | Task | Claude Code and Antigravity CLI | Codex |

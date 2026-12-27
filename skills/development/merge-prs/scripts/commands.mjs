@@ -11,44 +11,33 @@ export function checksPassed(report) {
   return !report.gaps.length && !report.cleanup.length && report.checks.every(c => c.status === 'passed')
 }
 
-// Only fetch and gh need the caller's authentication. A local Git invocation
-// can process PR-controlled attributes even when project checks are disabled.
+// A local trial can process PR-controlled attributes. Only fetch needs the caller’s credentials.
 const localEnv = {
   PATH: process.env.PATH.split(delimiter).filter(isAbsolute).join(delimiter),
   GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_ATTR_NOSYSTEM: '1',
   GIT_TEMPLATE_DIR: '', GIT_TERMINAL_PROMPT: '0',
 }
-const remoteEnv = { ...process.env, GH_HOST: 'github.com', GH_PROMPT_DISABLED: '1', GIT_TERMINAL_PROMPT: '0' }
+const remoteEnv = { ...process.env, GIT_TERMINAL_PROMPT: '0' }
+for (const key of ['GIT_DIR','GIT_WORK_TREE','GIT_COMMON_DIR','GIT_INDEX_FILE','GIT_OBJECT_DIRECTORY',
+  'GIT_ALTERNATE_OBJECT_DIRECTORIES','GIT_NAMESPACE','GIT_QUARANTINE_PATH']) delete remoteEnv[key]
 
-// A full fetch of a large repository can take several minutes. GitHub requests should not.
-function invoke(file, args, cwd, env) {
-  const result = spawnSync(file, args, {
-    cwd, encoding: 'utf8', timeout: file === 'git' ? 600000 : 120000, maxBuffer: 32 * 1024 * 1024,
-    env,
+function command(args, cwd, env, allowFailure = false) {
+  const { status, stdout, stderr, error } = spawnSync('git', args, {
+    cwd, encoding: 'utf8', timeout: 600000, maxBuffer: 32 * 1024 * 1024, env,
   })
-  if (result.error) throw result.error
-  return result
-}
-
-export const ghResult = (...args) => invoke('gh', args, undefined, remoteEnv)
-
-function command(file, args, cwd, env, allowFailure = false) {
-  const result = invoke(file, args, cwd, env)
-  if (result.status !== 0) {
-    if (allowFailure && result.status === 1) return null
-    throw Error(`${file} ${args[0]} failed: ${result.stderr.trim().slice(-1000)}`)
-  }
-  return result.stdout.trim()
+  if (error) throw error
+  if (allowFailure && status === 1) return false
+  if (status !== 0) throw Error(`Git failed: ${stderr.trim().slice(-1000)}`)
+  return stdout.trim()
 }
 
 const noHooks = ['-c', 'core.hooksPath=/dev/null']
-export const git = (cwd, ...args) => command('git', [...noHooks, ...args], cwd, localEnv)
+export const git = (cwd, ...args) => command([...noHooks, ...args], cwd, localEnv)
 export const ancestor = (cwd, a, b) =>
-  command('git', [...noHooks, 'merge-base', '--is-ancestor', a, b], cwd, localEnv, true) !== null
-export const gh = (...args) => JSON.parse(command('gh', args, undefined, remoteEnv))
+  command([...noHooks, 'merge-base', '--is-ancestor', a, b], cwd, localEnv, true) !== false
 
 export function fetchTarget(local, url, branch, heads = {}) {
-  command('git', [...noHooks, 'fetch', '--prune', '--no-recurse-submodules', url,
+  command([...noHooks, 'fetch', '--prune', '--no-recurse-submodules', url,
     '+refs/tags/*:refs/tags/*',
     '+refs/heads/' + branch + ':refs/heads/target',
     ...Object.keys(heads).map(n => '+refs/pull/' + n + '/head:refs/heads/pr-' + n)], local, remoteEnv)
@@ -78,7 +67,7 @@ export function cleanup(path, report) {
 
 // Each list of checks starts in a fresh checkout with a clean environment.
 export async function runChecks(ctx, phase, step) {
-  const { local: repo, plan, report, signal, cache } = ctx
+  const { local: repo, plan, report, signal } = ctx
   const checks = plan[phase]
   if (!checks?.length) {
     report.gaps.push(`No ${phase} checks for #${step.pr}`)
@@ -92,26 +81,17 @@ export async function runChecks(ctx, phase, step) {
     git(root, 'clone', '--quiet', '--no-local', '--no-checkout', repo, cwd)
     git(cwd, 'remote', 'remove', 'origin')
     git(cwd, 'checkout', '--quiet', '--detach', step.commit)
-    const reusable = checks.every(c => c.inputs === 'tree')
-    const key = JSON.stringify([step.tree, phase, checks, report.order, step.pr])
-    const reuse = reusable && cache.has(key)
-    const start = report.checks.length
     for (const check of checks) {
       signal.throwIfAborted()
       const { argv, timeout = 900 } = check
       requireThat(Array.isArray(argv) && argv.length && argv.every(a => typeof a === 'string') &&
         Number.isSafeInteger(timeout) && timeout > 0 && timeout <= 86400, 'Invalid check command or timeout')
       const entry = { pr: step.pr, phase, argv, tree: step.tree }
-      if (reuse) {
-        report.checks.push({ ...entry, status: 'passed', reused: true })
-        continue
-      }
       const { detached, ...result } = await execute(argv, cwd, home, timeout, signal)
       report.checks.push({ ...entry, ...result })
       if (detached) report.warnings.push(`A check for #${step.pr} left a detached process that may still run: ${argv.join(' ').slice(0, 200)}`)
       signal.throwIfAborted()
     }
-    if (reusable && report.checks.slice(start).every(c => c.status === 'passed')) cache.add(key)
   } finally { cleanup(root, report) }
 }
 

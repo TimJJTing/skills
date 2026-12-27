@@ -31,6 +31,10 @@ A protected topic branch looks the same, so warn where the changes would land.
 
 ## Before and after each merge
 
+The agent checks GitHub eligibility and sends each authorized merge request directly.
+The runner verifies pinned Git revisions and records the next attempt locally. It has no GitHub client.
+Use Git for ancestry and contents. Use GitHub for PR state, rules, approvals, checks and the reported merge commit.
+
 Refresh the target, PR heads, rules, reviews, required checks and eligibility after local checks and immediately before each request.
 Bind the review to each approving reviewer and reviewed revision observed during rehearsal.
 Check individual approvals again before each write, even if the overall review decision stays the same. If an approval disappears, stop for reassessment even when GitHub allows merging without it.
@@ -44,9 +48,9 @@ Stop further writes on an unexpected change or an uncertain outcome.
 If the selected revision landed on a different target, report the confirmed merge and the mismatch separately.
 Rebuild the remaining sequence against the actual target before the next merge.
 
-## Reusing check results
+## Revalidation
 
-Reuse a result only when all inputs relevant to that check are known to be unchanged.
+Run the checks against the actual target after each landing. Matching trees alone do not establish that every input stayed the same.
 For example, a build that uses [git describe](https://git-scm.com/docs/git-describe) can produce a different version even when the files match.
 Make the target repository’s tags available when checks use commit history.
 Rerun checks that depend on history or have uncertain inputs.

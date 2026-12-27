@@ -12,17 +12,13 @@ A suggestion leaves the checkout and GitHub unchanged. Remove temporary files on
 ## 1. Read the PRs
 
 Work in the target checkout. Reuse the caller’s `pins`, merge method and PR evidence when available.
-For each number, read the description, linked issues and diff with `gh pr view`, `gh issue view` and `gh pr diff`.
-Use `-R owner/repo` for the repository on `origin`. Match each diff to its PR head.
-Report all unavailable or closed PRs together and stop. Flag drafts.
+Choose Git or the GitHub CLI for each fact. Use the repository on `origin`.
+Read the selected PRs, linked issues and diffs. Match each diff to the PR head.
+Report unavailable or closed PRs together and stop. Flag drafts.
 
-List open PRs once to match branches and commits, including those outside the selection.
+Match open PRs to branches and commits, including PRs outside the selection.
 
-```sh
-gh api --paginate 'repos/owner/repo/pulls?state=open&per_page=100' --jq '.[] | [.number,.head.sha,.head.repo.full_name,.head.ref,.base.ref] | @tsv'
-```
-
-- Read GitHub’s linked stacks with `gh api graphql`. Request each pull request’s `stack { number baseRefName entries(first:100) { nodes { position pullRequest { number state } } } }`. Order open members by position, bottom first.
+- Read linked stack membership from GitHub. Order open members by position, bottom first.
 - For unlinked PRs, follow each base branch to the open PR whose head it is in this repository. Stop at the default branch. If a branch repeats, report the cycle and stop without stack commands. If the lower PR is unselected and its branch is protected, stop there and say where changes land. A release PR from `develop` to `main` can otherwise look like a prerequisite.
 - Read statements such as “Depends on #41” in context. Resolve issue references to the PRs that implement them. Check for corrections, negation and prerequisites in the code itself.
 
@@ -37,7 +33,7 @@ Save the following `pins` object in a temporary file outside the checkout. Use t
 ## 2. Compare orders
 
 Shortlist plausible sequences. Include every selected PR once per order.
-Run the helper from the checkout with the path relative to this skill. It needs Node.js 22.20+ and Git 2.40+.
+Run the helper from the checkout with the path relative to this skill.
 
 ```sh
 node /path/to/scripts/order-prs.mjs /private/pins.json --method squash --order 41,42 --order 42,41
@@ -71,7 +67,7 @@ The helper runs Git only. Project checks and intermediate behavior remain unveri
 
 - If the selected PRs already share a linked stack, give its order and the `gh stack merge` command for the highest selected PR. Flag every unselected lower PR that would also land.
 - For an unlinked chain or PRs that would benefit from landing together, follow [Offer a stack](references/stacking.md).
-- Otherwise, if `merge-prs` is installed, give the command to rehearse the suggestion, for example `/merge-prs 42 41 --in-order` or `$merge-prs 42 41 --in-order`.
+- Otherwise, if `merge-prs` is installed, give the command to rehearse the suggestion, for example `/merge-prs 42 41 --in-order` or `$merge-prs 42 41 --in-order`. If it is missing, finish with the suggestion and untested risks.
 
 ## Terms
 

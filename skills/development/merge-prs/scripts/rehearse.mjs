@@ -1,12 +1,5 @@
 import { join } from 'node:path'
-import { ancestor, fetchTarget, git, requireThat, runChecks } from './commands.mjs'
-
-export function prepare(repo, url, branch, target, heads) {
-  requireThat(fetchTarget(repo, url, branch, heads) === target, 'Target changed during fetch')
-  for (const [n, sha] of Object.entries(heads)) {
-    requireThat(git(repo, 'rev-parse', 'refs/heads/pr-' + n) === sha, `PR #${n} changed during fetch`)
-  }
-}
+import { ancestor, git, requireThat, runChecks } from './commands.mjs'
 
 export function sameSelection(order, numbers) {
   return Array.isArray(order) && order.length === numbers.length && numbers.every(n => order.includes(n))
@@ -17,7 +10,12 @@ export const comesLate = (order, { pr, needs }) => order.indexOf(needs) > order.
 
 export function orderBatch(repo, numbers, plan, report, fixed) {
   const { heads, target, dependencies } = report
-  dependencies.push(...(plan.dependencies || []))
+  for (const dep of plan.dependencies || []) {
+    requireThat(numbers.includes(dep.pr) && numbers.includes(dep.needs),
+      `Missing prerequisite or unselected PR #${dep.needs} for #${dep.pr}`)
+    requireThat(dep.reason?.trim(), `Explain the dependency of #${dep.pr} on #${dep.needs}`)
+    dependencies.push(dep)
+  }
   for (const pr of numbers) {
     requireThat(!ancestor(repo, heads[pr], target), `#${pr} is already in the target`)
     for (const needs of numbers) {

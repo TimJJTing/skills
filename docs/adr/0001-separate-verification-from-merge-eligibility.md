@@ -61,7 +61,7 @@ Report the merge decision separately from the review findings.
 
 Start with a suggested order from `order-prs`, because maintainers often type the numbers in no particular order.
 It follows specified dependencies first, then prefers fewer conflicts, enabling PRs, less rework and lower risk.
-The agent reads the PRs and linked issues with `gh` and interprets dependencies in context.
+The agent chooses Git or the GitHub CLI to inspect the PRs, linked issues and changes. It interprets dependencies in context.
 A single Git helper compares candidate orders at the inspected revisions in a temporary bare repository.
 It predicts rebases only for a direct stack offer. The suggestion still needs a rehearsal.
 If that skill is not installed, start with known prerequisites and preserve the typed order among equally eligible PRs.
@@ -90,7 +90,7 @@ Keep the failed check and its cause in the report.
 Identify skipped jobs and give the reason when known.
 Use each required job’s own result. A job with the same name in another workflow can have a different result.
 Preserve neutral results separately. Keep skipped evidence even if another required check fails.
-Only apply a CI exception after the review ID matches the current rehearsal.
+Apply a CI exception only to the exact job run and revision in the current review. The agent checks this against GitHub after local checks.
 A skipped mandatory check leaves verification incomplete even if GitHub permits the merge.
 Continue with merges only if the maintainer used `--merge` and all required checks and other merge conditions are satisfied.
 If a quota stopped one job and a test failed in another, report both results separately.

@@ -7,6 +7,8 @@ Keep a local [execution record](../../skills/development/GLOSSARY.md) so an inte
 
 Record the planned order, method and revisions before execution.
 Record each attempt before sending the request and update the outcome after confirmation.
+The agent supplies the confirmed merge IDs and closures from GitHub. The local runner checks the target history and compares each landing with the rehearsal.
+Only one attempt can be outstanding. A local record alone never proves the agent sent the request.
 Publish complete records atomically so a failed write leaves the last complete record intact.
 When discarding a record without reconciliation, leave prior outcomes unconfirmed.
 When the maintainer invokes the skill again, compare the record with [GitHub’s PR state](https://docs.github.com/en/rest/pulls/pulls#get-a-pull-request) and the actual target history.

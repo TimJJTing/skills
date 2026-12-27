@@ -73,9 +73,9 @@ Run it again after each edit. `npx skills update` doesn't update skills installe
 For `merge-prs` and `order-prs`, read the [glossary](skills/development/GLOSSARY.md) and the decisions about [verification](docs/adr/0001-separate-verification-from-merge-eligibility.md), [direct merges](docs/adr/0002-verify-each-direct-merge.md) and [recovery](docs/adr/0003-reconcile-interrupted-merges.md).
 Keep shared definitions in the glossary and each skill’s Terms section in sync.
 `merge-prs` passes its inspection `pins` to `order-prs`. Keep both skills independently installable.
-In `order-prs`, the agent reads GitHub, interprets dependencies and ranks orders. Keep the helper limited to Git evidence.
+Let the agent choose Git or the GitHub CLI for inspection and handle GitHub requests directly. Keep the helpers focused on Git evidence, local checks and recording progress.
 Run `node --test tests/merge-prs/*.test.mjs tests/order-prs/*.test.mjs` from the repository root.
-The tests install each skill in a scratch project. The order helper runs without `gh`. The merge runner uses a simulated `gh`.
+The tests install each skill in a scratch project. Both helpers run with `gh` unavailable. Use the [merge examples](tests/merge-prs/examples.md) for the agent’s GitHub decisions.
 The installer needs npm registry access unless the package is cached.
 The route fixture tests how the runner enforces a review blocker. To check detection, give an agent the installed skill, both PR requirements and the clean bundle without the expected answer.
 Ask for the affected request, both file locations and a merge decision. Check that the agent traced the caller to the available routes.
@@ -95,6 +95,8 @@ When you change a definition, change it in the glossary first, then search `skil
 Keep the interview rules each skill needs on its own, including when to stop and how to keep the person safe. When you change a shared rule, search `skills/thinking/` for its key words and update every copy that still applies.
 
 ## Skills that call another skill
+
+When a companion or third-party skill is missing, give a fallback at the call site. Assume common tools are ready. Report failures of required commands and leave installation, authentication and configuration to the user.
 
 Keep each thinking technique in one skill. At each call, name the skill to invoke, when to use it and the result to return. Put a short fallback beside the call because people can install any combination. Call only skills the agent can start. Avoid cycles. Reach another skill's references by invoking that skill.
 

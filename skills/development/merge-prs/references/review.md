@@ -3,10 +3,7 @@
 Use a fresh directory. The bundle contains the combined commit and its history.
 Keep caller credentials, hooks and global Git drivers out of the review checkout.
 
-```sh
-env -i PATH=/usr/bin:/bin GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_ATTR_NOSYSTEM=1 GIT_TEMPLATE_DIR= \
-  "$(command -v git)" -c core.hooksPath=/dev/null clone -b combined /private/review.bundle /private/combined
-```
+Clone the bundle's `combined` branch locally in that directory.
 
 Confirm that `HEAD` matches the final trial commit.
 Review the entire change from the report’s `target` commit to `HEAD`, including interactions absent from individual PR diffs.
@@ -57,13 +54,13 @@ If an approval disappears, stop and reassess the PR before reviewing the batch a
 
 Report each skipped job by name and state. Give the reason or say it is unknown.
 Check the workflow and job link when names repeat. Report neutral results separately.
-Use only exceptions from the current review. Disregard a stale review and reassess the failures.
+Use only exceptions from the current review and revision. Reassess failures after any change.
 If a mandatory check did not run, record the gap as a blocker even when GitHub permits merging.
 Inspect failing checks individually. Use run details, job logs or provider annotations.
 When confident the failure is independent of the code, show the evidence and ask whether to **continue**, **abort**, or **finish the rehearsal**.
 For example, the provider may report exhausted quota before the job started. A timeout alone leaves the cause unknown.
 
-- **Continue** keeps the original mode. For each accepted external failure, add an entry to `externalCI` in the review with its exact `ci[].id`, a `reason` and `confirmed: true`. If the ID is missing, leave the merge blocked. Report the failure. GitHub rules and required checks still apply.
+- **Continue** keeps the original mode. Record the exact PR head, failed job run ID or URL, reason and confirmation in the review. Apply the exception only to that run. Block merging if you cannot identify the job. Report the failure. GitHub rules and required checks still apply.
 - **Abort** stops immediately. Report outstanding work and clean up temporary files.
 - **Finish the rehearsal** runs remaining safe local checks and review without further merges.
 

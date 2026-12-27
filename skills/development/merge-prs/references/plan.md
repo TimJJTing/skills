@@ -1,29 +1,30 @@
 # Plan a rehearsal
 
-Run `node /path/to/scripts/merge-prs.mjs 41 42 43 --inspect` in the target checkout with the selected numbers.
-For recovery include `--resume`. Follow [recovery](recovery.md) for an execution record and [stacks](#stacks) for a stack.
-The runner needs Node.js 22.20+, Git and authenticated GitHub CLI on macOS or Linux.
+Choose Git or the GitHub CLI for each fact. Git can show refs, history, files and diffs. GitHub supplies PR state, linked issues, reviews, rules and check results.
+Use the GitHub repository on `origin`. Collect the full target commit ID and each selected head ID in `pins`.
+Read the target’s instructions and CI workflows at that commit. Inspect PR descriptions, issues and diffs at the selected heads.
+If a revision changes, refresh the evidence and repeat planning.
 
-If inspection reports invalid PRs, check the available PRs and their linked issues for missing prerequisites.
-Put confirmed dependencies in a [plan file](#plan-file) with just `dependencies`. Repeat `--inspect` with `--plan /private/plan.json`.
-Report all selection problems together and stop. For other inspection errors, report the cause and stop.
-
-Use the returned `pins.repo` with `gh pr view -R` and `gh pr diff -R`. Resolve the merge method from the allowed `methods` and project policy.
-Read the target’s instructions and CI workflows at `pins.target`. Inspect each PR at the head in `pins.heads`.
-Copy `pins` into the plan. If any revision changes, repeat inspection before using the results.
+Report repeated numbers, unavailable PRs, drafts, closed PRs, incompatible targets, cycles and missing prerequisites together.
+Keep the original selection. Stop on any selection problem or stack before running checks.
 
 ## Stacks
 
-A **Stack** ends the run with or without `--in-order`. GitHub handles the stack, including any merge queue.
-Report each stack from bottom to top. Name its unselected PRs, because merging a PR on GitHub also merges everything below it.
-Give the maintainer the commands from `error`. When `linked` is null, linking comes first and can change the target branches of the PRs.
-Both commands need the [`gh stack` extension](https://github.com/github/gh-stack): `gh extension install github/gh-stack`.
-Leave linking and merging to the maintainer.
-If `outsideStacks` lists PRs, tell the maintainer to merge the stack first and then rerun with those numbers.
+Check GitHub’s linked stacks by position. Count open members only. Check every page of PRs and reviews. One remaining open member can land normally.
+For unlinked PRs, follow each target branch to the open PR whose head it is in this repository.
+Stop at the default branch. If a branch repeats, report the cycle and give no stack commands.
+For an unselected lower PR from a protected branch, stop at that branch and say where the changes land.
+If its long-lived role is unclear, confirm the destination with the maintainer.
 
-If `warnings` names a protected branch with its own open PR, the selected PRs land in that branch. Unless the project documents it as a long-lived branch, ask the maintainer whether that is intended before you continue.
+For each stack, name every member from bottom to top. Mark each unselected PR that would also land.
+Leave linking and merging to the maintainer, even with `--merge` or `--in-order`.
 
-If #42 contains the head of #41 and both target the same branch, record #41 as a **Prerequisite** of #42 in the plan. Containment alone does not make a **Stack**.
+- **Linked** — Give `gh stack merge` with the highest selected PR number.
+- **Unlinked** — Give `gh stack link --base <target> <bottom> ... <top>` before the merge command. Explain that linking can change targets.
+- **Fork** — Explain why linking cannot work. Suggest landing the lower PRs first and retargeting the fork.
+
+For a mixed selection, list the independent open PRs to rerun after the stack lands.
+If #42 contains the head of #41 and both target the same branch, record #41 as a **Prerequisite** of #42. Containment alone does not make a **Stack**.
 
 ## Suggested order
 
@@ -35,12 +36,13 @@ If `order-prs` is not installed, omit `priority`. The runner follows known prere
 
 ## Plan file
 
-Write JSON yourself in a private location. This example describes a Node project with two compatible PRs.
+Write the inspected revisions into the plan. Include each approving reviewer and the revision they approved in `approvals`. Use an empty list when nobody approved.
 
 ```json
 {
   "pins": { "repo": "owner/repo", "branch": "main", "target": "target SHA", "heads": { "41": "first SHA", "42": "second SHA" } },
   "method": "squash",
+  "approvals": { "41": ["reviewer@first SHA"], "42": [] },
   "dependencies": [
     { "pr": 42, "needs": 41, "reason": "#42 calls the API added by #41" }
   ],
@@ -58,7 +60,6 @@ Write JSON yourself in a private location. This example describes a Node project
 - **Method.** Use the project’s allowed `merge` or `squash` policy. Ask once if several choices remain. Rebase is unsupported.
 - **Dependencies.** Use the evidence returned by `order-prs`. When working without a suggestion, inspect linked issues, API changes, commit ancestry and PR descriptions yourself. Resolve contradictions with the maintainer. Report missing prerequisites and leave selection to the maintainer. The runner also checks ancestry. With `--in-order` it blocks each PR whose prerequisite comes later.
 - **Checks.** Build each `argv` from the project’s documented commands. Include setup in both lists. Without the lists, the runner does the Git trials only. Each list runs PR code with the host’s permissions in a fresh checkout with a private home and no inherited tokens. Test all mandatory checks plus targeted behavior at each intermediate state. Run the complete applicable suite on the combined state, including prescribed builds, type checks, unit, integration and browser tests. Account for omissions and unavailable services as blockers in the review.
-- **Reuse.** Only set `"inputs": "tree"` on every entry in a list if all its commands depend solely on unchanged tracked content and stable tools. Leave it out for history, environment, network or uncertain inputs. Reuse is limited to revalidation within one execution.
 
 ## Alternative orders
 
@@ -72,3 +73,15 @@ Show why the outcome changed. If the plan has `priority` or `orderChanged` is tr
 This includes a suggestion that matches the typed order and changes caused by declared or inferred prerequisites.
 Record `"orderConfirmed": true` in the review only after confirmation.
 On resume, the saved remaining sequence is the reference order.
+
+## GitHub eligibility
+
+Refresh these facts after local checks and again immediately before each request. Check **all remaining PRs**.
+If GitHub is still computing a result, retry the reads briefly. Report each unresolved requirement as a blocker.
+Keep the rehearsal verdict separate from eligibility.
+
+- Match the repository, target, open non-draft PRs, heads and stack membership to the plan. Repeat [stack detection](#stacks).
+- Check write permission, the allowed method, branch protection and rulesets. Stop on a required queue, scheduled auto-merge or unexplained protection. For several PRs, block execution if required checks demand an up-to-date branch or the policy is unknown.
+- Check every approval against `approvals`, including the reviewer and approved commit. Stop on a withdrawal, replacement, missing review or requested changes even if the overall decision still says approved.
+- Require mergeability and passing required jobs. Resolve other failures using [CI decisions](review.md#ci-failures). Record skipped mandatory jobs as review blockers and keep them visible in the report.
+- For merge commits, match the commits each PR would introduce against other open PR heads with the same target. Block an indirect merge unless the other PR already landed or comes first in this verified order.

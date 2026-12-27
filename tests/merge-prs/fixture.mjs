@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { lstatSync, realpathSync, readdirSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
+import { existsSync, lstatSync, realpathSync, readdirSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 
 export const read = path => readFileSync(path, 'utf8')
 export const save = (path, data) => writeFileSync(path, JSON.stringify(data))
@@ -40,7 +40,6 @@ export function project(t, changes = { 41: { api: 'v1' }, 42: { caller: 'v1' } }
   git('add', '.')
   git('commit', '-qm', 'base')
   const base = git('rev-parse', 'HEAD')
-  const prs = {}
   for (const [number, files] of Object.entries(changes)) {
     git('switch', '-qC', 'topic-' + number, base)
     for (const [file, content] of Object.entries(files)) writeFileSync(join(cwd, file), content)
@@ -48,8 +47,6 @@ export function project(t, changes = { 41: { api: 'v1' }, 42: { caller: 'v1' } }
     git('commit', '-qm', 'PR ' + number)
     const headRefOid = git('rev-parse', 'HEAD')
     git('update-ref', 'refs/pull/' + number + '/head', headRefOid)
-    prs[number] = { number: Number(number), headRefOid, baseRefName: 'main', state: 'OPEN',
-      isDraft: false, mergeStateStatus: 'CLEAN', reviewDecision: 'APPROVED', statusCheckRollup: [], autoMergeRequest: null }
   }
   git('switch', '-qc', 'local', base)
   writeFileSync(join(cwd, 'base'), 'staged')
@@ -58,19 +55,18 @@ export function project(t, changes = { 41: { api: 'v1' }, 42: { caller: 'v1' } }
   writeFileSync(join(cwd, 'mine'), 'untracked')
   const status = () => [git('status', '--porcelain'), git('worktree', 'list'), git('show', ':base'), read(join(cwd, 'base'))]
   const original = status()
-  writeFileSync(join(dir, 'gh'), read(resolve('tests/merge-prs/gh.mjs')), { mode: 0o755 })
-  const state = join(dir, 'github.json')
-  save(state, { prs, writes: [], rules: [] })
-  const github = () => JSON.parse(read(state))
-  const change = fn => { const data = github(); fn(data); save(state, data) }
-  // Every run must leave the checkout as it was and remove its temporary files.
+  writeFileSync(join(dir, 'gh'), '#!/bin/sh\ntouch "$FIXTURE/called-gh"\nexit 1\n', { mode: 0o755 })
+  const pins = numbers => ({ repo: 'acme/demo', branch: 'main', target: git('rev-parse', 'main'),
+    heads: Object.fromEntries(numbers.map(n => [n, git('rev-parse', 'refs/pull/' + n + '/head')])) })
+  // Both installed helpers must leave the original checkout intact and keep GitHub requests with the agent.
   const invoke = (script, args) => {
     const result = spawnSync(process.execPath, [script, ...args.map(String)], { cwd, env, encoding: 'utf8', timeout: 60000 })
+    assert.equal(existsSync(join(dir, 'called-gh')), false, 'The agent owns GitHub requests')
     assert.ok(result.stdout, String(result.error || result.stderr))
     const report = JSON.parse(result.stdout)
     assert.deepEqual(status(), original)
     assert.deepEqual(readdirSync(dir).filter(name => /^(merge|order)-prs-/.test(name)), [])
     return report
   }
-  return { dir, invoke, git, github, change, base, env }
+  return { dir, invoke, git, pins, base, env }
 }
