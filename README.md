@@ -23,6 +23,13 @@ Use `socrates-asks` for a difficult problem or a decision that is difficult to c
 
 Each skill works on its own. If you install related skills, your agent can use them in the same interview. For example, `frame-question` can use `find-goal` if you are unsure what you want.
 
+### Development
+
+These skills help you check and integrate software changes.
+
+- **[merge-prs](skills/development/merge-prs/SKILL.md)**: Tests selected GitHub pull requests together and can merge them in order after verification.
+- **[order-prs](skills/development/order-prs/SKILL.md)**: Suggests an order to merge pull requests, and can help you to stack them.
+
 ## Install the skills
 
 You must have [Node.js](https://nodejs.org) 22.20 or a later version on your computer.
@@ -70,6 +77,62 @@ In this example, gallery visitors leave before they hear the first chord. The ar
 **How you got here** shows how each question changed your thinking. Follow the arrows from the first idea to the test.
 
 ![The artist starts with a bigger sign, considers how long visitors wait, and decides to test a sound cue with 12 visitors.](docs/images/visual-report-journey.png)
+
+## Test pull requests together
+
+Use `merge-prs` to find conflicts and broken workflows before you merge the first pull request (PR).
+Use macOS or Linux with Git, Node.js and the [GitHub CLI](https://cli.github.com/).
+Open a checkout whose `origin` points to the GitHub.com repository.
+
+| Task | Claude Code and Antigravity CLI | Codex |
+| --- | --- | --- |
+| Rehearse | `/merge-prs 41 42 43` | `$merge-prs 41 42 43` |
+| Rehearse and merge | `/merge-prs 41 42 43 --merge` | `$merge-prs 41 42 43 --merge` |
+| Review less | `/merge-prs 41 42 43 --quick-review` | `$merge-prs 41 42 43 --quick-review` |
+| Keep your exact order | `/merge-prs 42 41 43 --in-order` | `$merge-prs 42 41 43 --in-order` |
+
+The target branch receives the changes.
+Replace the numbers with PRs for one target branch.
+A [rehearsal](skills/development/GLOSSARY.md) leaves GitHub unchanged.
+If you also install `order-prs`, the skill suggests an order. You confirm it before the first merge.
+Without `order-prs`, the skill starts with your order and puts prerequisites first.
+Add `--in-order` to keep the order that you type.
+If that order cannot work, the skill tells you why and does not merge.
+Project checks run code from the PRs with your local permissions.
+Your agent runs the checks directly in a temporary checkout.
+Ask for no checks to look only for Git conflicts. The skill then marks the batch as unverified.
+If you install Matt Pocock’s `code-review` skill, `merge-prs` uses it for the full review.
+It can start sub-agents, which takes more time. Without it, your agent does the review.
+Add `--quick-review` to check only that the code does what each PR description says.
+
+Only `--merge` authorizes merges.
+The skill supports merge commits and squash merges.
+It stops if GitHub requires a merge queue.
+It also stops if a PR is part of a [stack](skills/development/GLOSSARY.md), and tells you how to merge the stack on GitHub.
+The target branch can change during a merge.
+Earlier PRs can stay merged if a later merge stops.
+
+### Get only an order
+
+Use `order-prs` to get an order without a rehearsal. You can also ask your agent which PR to merge first.
+
+| Task | Claude Code and Antigravity CLI | Codex |
+| --- | --- | --- |
+| Suggest an order | `/order-prs 41 42 43` | `$order-prs 41 42 43` |
+
+Your agent reads the PRs on GitHub and compares merge orders with Git.
+It explains the order and lists conflicts without running project checks.
+If a [stack](skills/development/GLOSSARY.md) is better, the skill can offer to create one.
+It lists each change to your branches first. It waits for your approval.
+
+### Resume an interrupted merge
+
+Your agent saves progress locally when you start a merge.
+Use the original checkout.
+Give the same PR numbers in the original order.
+The skill keeps the order that it saved.
+Ask the agent to resume the interrupted run.
+Add `--merge` again to authorize further merges.
 
 ## Manage installed skills
 

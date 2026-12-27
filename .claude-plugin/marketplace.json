@@ -22,6 +22,16 @@
         "./skills/thinking/bare-minimum",
         "./skills/thinking/test-assumption"
       ]
+    },
+    {
+      "name": "development",
+      "description": "Skills for checking and integrating software changes",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/development/merge-prs",
+        "./skills/development/order-prs"
+      ]
     }
   ]
 }
