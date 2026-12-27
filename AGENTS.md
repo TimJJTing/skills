@@ -68,6 +68,17 @@ npx skills add <path-to-this-repo> --symlink -a codex antigravity-cli claude-cod
 
 Run it again after each edit. `npx skills update` doesn't update skills installed from a local path.
 
+## Development skills
+
+For `merge-prs`, read the [glossary](skills/development/GLOSSARY.md) and the decisions about [verification](docs/adr/0001-separate-verification-from-merge-eligibility.md), [direct merges](docs/adr/0002-verify-each-direct-merge.md) and [recovery](docs/adr/0003-reconcile-interrupted-merges.md).
+Keep shared definitions in the glossary and the skill’s Terms section in sync.
+Run `node --test tests/merge-prs/*.test.mjs` from the repository root.
+The tests install the skill in a scratch project and simulate GitHub through a local `gh` executable.
+The installer needs npm registry access unless the package is cached.
+The route fixture tests how the runner enforces a review blocker. To check detection, give an agent the installed skill, both PR requirements and the clean bundle without the expected answer.
+Ask for the affected request, both file locations and a merge decision. Check that the agent traced the caller to the available routes.
+Exercise recovery against disposable Git histories. Keep live PRs out of the test suite.
+
 ## Scope of the thinking skills
 
 The thinking skills help a person think any problem through, including what a product or piece of software needs, up to the point where requirements are written. They stop before writing requirements or specs, debugging and coding. In each `description` that an agent can act on, name the nearest work outside that boundary, so that agents don't start the skill for it.
@@ -121,7 +132,7 @@ In `README.md`, tell readers how to start the skill: `/skill-name` in Claude Cod
 
 ## Keeping skills portable
 
-- Use only these frontmatter fields: `name`, `description`, `license`, `compatibility`, `metadata`, and `disable-model-invocation` as described above. Avoid `allowed-tools`, `context: fork` and `hooks`, because support differs between agents.
+- Use only these frontmatter fields: `name`, `description`, `license`, `compatibility`, `metadata`, `argument-hint`, and `disable-model-invocation` as described above. Only Claude Code shows `argument-hint`, so also name the flags in the `description`. Put the hint in quotes, because invalid YAML makes agents skip the skill. Avoid `allowed-tools`, `context: fork` and `hooks`, because support differs between agents.
 - Describe the action, not a specific agent's tool: "search the codebase", not "use the Grep tool".
 - Don't rely on subagents or variables such as `$ARGUMENTS` that only some agents provide.
 - Refer to bundled files by paths relative to the skill folder, such as `references/guide.md`.

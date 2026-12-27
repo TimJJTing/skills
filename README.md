@@ -23,6 +23,12 @@ Use `socrates-asks` for a difficult problem or a decision that is difficult to c
 
 Each skill works on its own. If you install related skills, your agent can use them in the same interview. For example, `frame-question` can use `find-goal` if you are unsure what you want.
 
+### Development
+
+These skills help you check and integrate software changes.
+
+- **[merge-prs](skills/development/merge-prs/SKILL.md)**: Tests selected GitHub pull requests together and can merge them in order after verification.
+
 ## Install the skills
 
 You must have [Node.js](https://nodejs.org) 22.20 or a later version on your computer.
@@ -70,6 +76,47 @@ In this example, gallery visitors leave before they hear the first chord. The ar
 **How you got here** shows how each question changed your thinking. Follow the arrows from the first idea to the test.
 
 ![The artist starts with a bigger sign, considers how long visitors wait, and decides to test a sound cue with 12 visitors.](docs/images/visual-report-journey.png)
+
+## Test pull requests together
+
+Use `merge-prs` to find conflicts and broken workflows before you merge the first pull request (PR).
+Use macOS or Linux with Git, Node.js and the [GitHub CLI](https://cli.github.com/).
+Sign in with `gh auth login`.
+Open a checkout whose `origin` points to the GitHub.com repository.
+
+| Task | Claude Code and Antigravity CLI | Codex |
+| --- | --- | --- |
+| Rehearse | `/merge-prs 41 42 43` | `$merge-prs 41 42 43` |
+| Rehearse and merge | `/merge-prs 41 42 43 --merge` | `$merge-prs 41 42 43 --merge` |
+| Review less | `/merge-prs 41 42 43 --quick-review` | `$merge-prs 41 42 43 --quick-review` |
+| Keep your exact order | `/merge-prs 42 41 43 --in-order` | `$merge-prs 42 41 43 --in-order` |
+
+The target branch receives the changes.
+Replace the numbers with PRs for one target branch.
+A [rehearsal](skills/development/GLOSSARY.md) leaves GitHub unchanged.
+The skill can move a PR if another PR must merge first.
+Add `--in-order` to keep the order that you type.
+If that order cannot work, the skill tells you why and does not merge.
+Review the code and commands before you run checks.
+Use an isolated test environment where PR code cannot access merge credentials.
+Without one, the skill reports Git conflicts and leaves the batch unverified.
+If Matt Pocock’s `code-review` skill is installed, `merge-prs` uses it to review the combined changes.
+It can start sub-agents, which takes more time. Without it, your agent does the review.
+Add `--quick-review` to check only that the code does what each PR description says.
+
+Only `--merge` authorizes merges.
+The skill supports merge commits and squash merges.
+It stops if GitHub requires a merge queue.
+It also stops if a PR is part of a [stack](skills/development/GLOSSARY.md), and tells you how to merge the stack on GitHub.
+The target branch can change during a merge.
+Earlier PRs can stay merged if a later merge stops.
+
+### Resume an interrupted merge
+
+Give the same PR numbers in the original order.
+The skill keeps the order that it saved.
+Ask the agent to resume the interrupted run.
+Add `--merge` again to authorize further merges.
 
 ## Manage installed skills
 
