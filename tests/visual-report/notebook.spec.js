@@ -69,6 +69,44 @@ test('switching to history and back keeps the selected step and unsaved notes', 
   await expect(page.getByLabel('Observations and notes')).toHaveValue(note);
 });
 
+test('the legend explains the map symbols and stays with the map when changing views', async ({ page }, info) => {
+  await open(page, info);
+  const toggle = page.getByRole('button', { name: 'Legend', exact: true });
+  await toggle.press('Enter');
+  const legend = page.getByRole('group', { name: 'Map legend' });
+  const entries = legend.getByRole('listitem');
+  for (const key of [/F1.*Finding with evidence/, /A1.*Assumption/, /O1.*Open question/,
+    /S1.*Design thinking/, /Selected step/, /branch/i]) {
+    await expect(entries.filter({ hasText: key })).toBeVisible();
+  }
+  await expect(entries).toHaveCount(6);
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await expect(legend).toBeHidden();
+  await page.getByRole('button', { name: 'Thinking map' }).click();
+  await expect(legend).toBeVisible();
+  await toggle.press('Space');
+  await expect(legend).toBeHidden();
+});
+
+test('the legend skips unused record types and branches', async ({ page }, info) => {
+  const data = example();
+  data.steps = [{ ...data.steps[0], next: [] }];
+  data.alternatives = [];
+  data.findings = [];
+  data.open = [];
+  await open(page, info, data);
+  const toggle = page.getByRole('button', { name: 'Legend', exact: true });
+  await toggle.click();
+  const legend = page.getByRole('group', { name: 'Map legend' });
+  await expect(legend.getByRole('list', { name: 'Records' })).toHaveText(/A1.*Assumption/);
+  await expect(legend).not.toContainText(/Finding|Open question|branch/i);
+  data.assumptions = [];
+  await open(page, info, data);
+  await toggle.click();
+  await expect(legend.getByRole('list', { name: 'Records' })).toHaveCount(0);
+  await expect(legend.getByRole('listitem')).toHaveCount(2);
+});
+
 test('the legend explains the traditions in a mixed path and leaves long labels readable on a phone', async ({ page }, info) => {
   const data = example();
   const other = data.steps[1];
@@ -85,6 +123,7 @@ test('the legend explains the traditions in a mixed path and leaves long labels 
   await toggle.tap();
   const legend = page.getByRole('list', { name: 'Thinking traditions' });
   for (const step of data.steps) await expect(legend).toContainText(step.tradition);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await toggle.tap();
   await expect(legend).toBeHidden();
   const branch = page.getByRole('button', { name: /If visitors describe confusion.*compare-arrivals/ });
