@@ -6,72 +6,116 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Thinking notebook</title>
 <style>
-:root{color-scheme:light;--paper:#f7f6ef;--sheet:#fffefa;--ink:#202d2d;--muted:#535f60;--line:#d3d6ce;--teal:#115e56;--wash:#e4f1eb;--rust:#934722}
+:root{color-scheme:light;--page:#f9f9f9;--card:#fff;--ink:#191919;--ink2:#626262;--line:#c2c2c2;--hair:#e7e7e7;--trip:#1f6fd0;
+--ok:#0a8f1e;--okT:#e6f6e8;--un:#a86e00;--unT:#fff3d6;--sh:#c95a24;--shT:#fdeadf;--bad:#d33;--badT:#fce7e7;--blueT:#e7f2ff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--card:#191919;--ink:#efefef;--ink2:#a6a6a6;--line:#474747;--hair:#303030;--trip:#519ced;
+--ok:#35bd4a;--okT:#12301a;--un:#fbb315;--unT:#3a2c0a;--sh:#f18a59;--shT:#3d2114;--bad:#eb6263;--badT:#3d1717;--blueT:#10263f}}
 *{box-sizing:border-box}
-body{background:var(--paper);color:var(--ink);margin:0;font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
-main{width:min(1120px,92%);margin:auto;padding:22px 0 72px}
-header,.identity,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-header{border-bottom:1px solid var(--line);padding-bottom:18px}
-.identity{justify-content:flex-start;font-weight:650}
-.identity svg{color:var(--teal)}
-small,.meta{font-size:.85rem;color:var(--muted);font-weight:450}
-h1,h2,h3,p{margin:0}
-h1{font:normal clamp(2rem,4.2vw,3.3rem)/1.1 Georgia,serif;letter-spacing:-.035em;max-width:32ch;text-wrap:balance;margin:30px 0 14px}
-h2{font-size:1.125rem;line-height:1.35}
-h3,.eyebrow{font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--teal)}
-#reason{max-width:72ch;color:var(--muted);font-size:1.08rem}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(20px,4vw,64px);align-items:start;margin:32px 0}
-button,select,textarea{font:inherit;color:inherit;max-width:100%;background:var(--sheet);border:1px solid var(--line);border-radius:8px}
-button,select,summary{cursor:pointer;min-height:44px}
-button{text-align:left;overflow-wrap:anywhere}
-button:hover,textarea:hover,select:hover{border-color:var(--teal)}
-:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
-section+section{margin-top:24px}
-.node{display:block;padding:14px 16px;width:100%;margin-top:12px}
-.node[aria-pressed=true]{border-color:var(--teal);background:var(--wash);box-shadow:inset 4px 0 var(--teal)}
-.node strong{font-size:1.075rem}
-.node .meta{display:block;margin-top:5px}
-.badge{font-weight:600;font-size:.8rem;color:var(--teal);border:1px solid currentColor;border-radius:30px;padding:2px 9px}
-.edge{display:flex;align-items:baseline;gap:8px;background:transparent;border:0;border-radius:0;padding:10px 6px 6px;color:var(--teal);font-size:.9rem}
-.edge:hover{text-decoration:underline}
-.edge::before{content:"↳";font-weight:bold}
-#detail{scroll-margin-top:14px;background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2vw,28px)}
-#detail h2{font:normal 1.75rem/1.2 Georgia,serif;margin:5px 0 16px}
-#detail p+p{margin-top:10px}
-#detail p,.record p{white-space:pre-wrap}
-#detail h3{margin-top:16px}
-.records{border-block:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:24px;padding:24px 0}
-.record p{margin-top:8px}
-.record small{display:block;margin-top:4px}
-#save{display:flex;align-items:center;gap:8px;background:var(--teal);color:white;padding:10px 15px;border:none;font-weight:600}
-#save:hover{background:#093f3a}
-#notice{flex:1 0 100%;text-align:right;color:var(--muted);font-size:.86rem}
-#notice.dirty{color:var(--rust);font-weight:600}
-.editor{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
-label{display:block;font-size:.9rem;font-weight:600}
-select,textarea{font-size:1rem;font-weight:400;padding:9px 12px}
-select{margin-left:8px}
-textarea{display:block;resize:vertical;margin:6px 0 0;width:100%;line-height:1.4}
-.fields{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));margin-top:14px}
+html{overflow-anchor:none}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 24px 80px;overflow-wrap:anywhere}
+button{overflow-wrap:anywhere;font:inherit;color:inherit;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--trip);outline-offset:2px}
+main{max-width:1500px;margin:auto}
+h2,h3,p{margin:0}
+h1{font-size:1.75rem;line-height:1.2;letter-spacing:-.025em;text-wrap:balance;margin:0 0 20px;max-width:32em;font-weight:650}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:16px 32px;margin:0 0 24px;max-width:1280px}
+.top p+p{margin-top:6px}
+.top dt{font-size:.8125rem;color:var(--ink2);font-weight:600}.top dd{margin:4px 0 0;font-size:.9375rem;max-width:52ch}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;border-top:1px solid var(--line);padding:16px 0}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.views button{border:0;background:none;padding:10px 16px;text-align:center;font-weight:550}.views button:focus-visible{outline-offset:-3px}
+.views button:hover{background:var(--hair)}
+.views button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.tools button{min-height:42px}
+.legend-toggle{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0 8px;color:var(--ink2);font-weight:550}
+.legend-toggle:hover{color:var(--ink)}.legend-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.arrow{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.legend,.legend li{display:flex;align-items:center;gap:6px}
+.legend{list-style:none;flex-wrap:wrap;gap:6px 20px;font-size:.8125rem;color:var(--ink2);padding:0;margin:0 0 16px}
+.legend::before{content:attr(aria-label);font-weight:600;color:var(--ink)}
+#save,.back{display:inline-flex;gap:6px;align-items:center;background:none;border:0;padding:0;font-weight:550;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+#save:hover,.back:hover{text-decoration-color:currentColor}
+.back{display:none}
+#revision{margin-left:auto;color:var(--ink2);font-size:.8125rem}
+#notice{color:var(--ink2);font-size:.8125rem}
+#notice:empty{position:absolute}
+#notice:not(:empty){flex-basis:100%;text-align:right;margin-top:4px}
+#notice.dirty{color:var(--ink);font-weight:600}
+.history{max-width:74ch}
+.history article{border-top:1px solid var(--hair);padding:16px 0}
+.history p{margin:6px 0;white-space:pre-wrap}
+.history h2{font-size:1rem}
+[role=alert]{border:2px solid var(--bad);background:var(--badT);border-radius:10px;padding:12px 16px;margin-bottom:20px}
+[role=alert] p+p{margin-top:10px}
+
+/* Like the visual report, the map uses labelled shapes and a separate selection outline. */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,30%,410px);gap:20px;align-items:start}
+.band{display:grid;grid-template-columns:8rem minmax(0,1fr);gap:14px;padding:22px 0 16px;border-top:1px solid var(--hair)}
+.band h2{font-size:1rem;margin-top:4px;font-weight:650}
+.stack{display:grid;gap:10px;min-width:0}
+.it{background:var(--card);border:1px solid var(--hair);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;font-size:.875rem;line-height:1.4;min-width:0;width:100%;scroll-margin:20px}
+.it>span{min-width:0}
+.it .gl{overflow-wrap:normal}
+.it small,.hint{display:block;font-size:.75rem;color:var(--ink2);margin-top:4px}
+.it b{color:var(--ink);font-weight:650}
+.it code{font-size:.8125rem;color:var(--ink2)}
+button.it:hover{border-color:var(--ink2)}
+.it[aria-pressed=true]{outline:2px solid var(--trip);outline-offset:1px}
+.it[aria-pressed=true]:focus-visible{border-color:var(--ink)}
+.gl{flex:none;width:34px;height:30px;display:inline-grid;place-items:center;font:700 11px system-ui,sans-serif;isolation:isolate}
+.gl svg{grid-area:1/1;width:100%;height:100%;fill:var(--card);stroke:var(--ink);stroke-width:1.1;z-index:-1}
+.gl span{grid-area:1/1}
+.gl.compact span{font-size:9px}
+.gl.design span{margin-right:3px}
+.gl.open span{margin-bottom:4px}
+.gl.design svg{fill:var(--shT);stroke:var(--sh);stroke-width:2}
+.gl.computational svg{fill:var(--blueT);stroke:var(--trip);stroke-width:2}
+.gl.reasoning svg{fill:var(--page);stroke:var(--ink2);stroke-width:2}
+.gl.finding svg{fill:var(--okT);stroke:var(--ok);stroke-width:2}
+.gl.assumption svg{fill:var(--unT);stroke:var(--un);stroke-width:2;stroke-dasharray:4 2.5}
+.legend .gl{width:27px;height:24px}
+.edge{display:flex;align-items:center;gap:8px;border:0;background:none;padding:6px 12px;min-height:44px;font-size:.8125rem;margin-top:2px;color:var(--ink2)}
+.edge .arrow{flex:none;color:var(--trip);width:20px;height:20px}
+.edge b{display:inline-block;max-width:100%;color:var(--ink);font-weight:600}
+.edge:hover b{text-decoration:underline;text-underline-offset:3px}
+.record{white-space:pre-wrap}
+
+#detail{position:sticky;top:16px;scroll-margin:16px;background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:16px;max-height:calc(100vh - 32px);overflow:auto}
+#detail h2{font-size:1rem;line-height:1.35}
+#detail h3,.fields label{font-size:.8125rem;color:var(--ink2);font-weight:600}
+#detail h3{margin:16px 0 6px}
+#detail p{margin-top:6px;white-space:pre-wrap}
+#detail .hint{font-size:.8125rem;margin-top:10px}
+.editor{border-top:1px solid var(--hair);padding-top:12px;margin-top:16px}
+.row,.row label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.row label{font-size:.8125rem}
+select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;max-width:100%}
+select{cursor:pointer;padding:6px 8px;min-height:36px}
+select:hover,textarea:hover{border-color:var(--ink2)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
 .fields label:first-child{grid-column:1/-1}
-summary{padding:16px 0;font-size:1.1rem;font-weight:600}
-[role=alert]{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:20px}
-[role=alert] p{margin-top:10px}
-details article{border-left:2px solid var(--line);padding-left:16px;margin-bottom:16px}
-@media(max-width:760px){.layout{grid-template-columns:100%}main{width:90%}h1{margin-top:22px}.identity{gap:6px}#notice{text-align:left}#save{width:100%;justify-content:center}}
+textarea{display:block;resize:vertical;margin:6px 0 0;padding:8px;width:100%;font-size:.875rem;font-weight:400}
+@media(max-width:999px){
+body{padding:16px 16px 60px}
+.layout{grid-template-columns:minmax(0,1fr)}
+#detail{position:static;max-height:none}
+.back{display:inline-flex;min-height:44px;margin:-8px 0 4px}
+select,textarea{font-size:1rem}select{min-height:44px}
+}
+@media(max-width:640px){
+h1{font-size:1.5rem;margin-bottom:16px}.top{gap:12px;margin-bottom:16px}.top dd{margin-top:2px}
+.tools{padding:12px 0 4px;gap:4px 10px}.views{width:100%}.views button{padding:10px 6px}.legend-toggle{padding:0}
+.legend::before{width:100%}
+.band{grid-template-columns:minmax(0,1fr);gap:10px;padding:16px 0}
+.band h2{margin-top:0}
+#notice:not(:empty){text-align:left;margin-bottom:8px}
+}
+@media(max-width:380px){.fields{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <main>
-<header>
-  <div class="identity">
-    <svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M7 9v11a4 4 0 0 0 4 4h8M7 18c0-7 12-2 13-9"/>
-      <circle cx="7" cy="6" r="3"/><circle cx="21" cy="6" r="3"/><circle cx="22" cy="24" r="3" fill="currentColor"/>
-    </svg>
-    Thinking notebook <small id="revision"></small>
-  </div>
-</header>
 <noscript>Enable JavaScript in this file to read and edit the notebook.</noscript>
 <div id="content"></div>
 </main>
@@ -194,19 +238,54 @@ addEventListener('DOMContentLoaded', () => {
     return el;
   }
 
+  function icon(path, viewBox = '0 0 20 20') {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    const line = document.createElementNS(ns, 'path');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('viewBox', viewBox);
+    line.setAttribute('d', path);
+    svg.append(line);
+    return svg;
+  }
+
+  function arrow(path) {
+    const svg = icon(path);
+    svg.classList.add('arrow');
+    return svg;
+  }
+
+  const traditions = new Map([
+    ['Design thinking', 'design'],
+    ['Computational thinking', 'computational'],
+    ['Reasoning', 'reasoning'],
+    ['Socratic questioning', 'socratic'],
+  ]);
+  const shapes = {
+    design: 'M2 4H23L32 15L23 26H2Z',
+    computational: 'M9 3H25L32 15L25 27H9L2 15Z',
+    reasoning: 'M14 4H20A11 11 0 0 1 20 26H14A11 11 0 0 1 14 4Z',
+    socratic: 'M10 4H24A7 7 0 0 1 31 11V19A7 7 0 0 1 24 26H10A7 7 0 0 1 3 19V11A7 7 0 0 1 10 4Z',
+    finding: 'M3 4H31V26H3Z',
+    assumption: 'M2 15A15 12 0 0 1 32 15A15 12 0 0 1 2 15Z',
+    open: 'M3 4H31V21H20L15 28V21H3Z',
+  };
+  function glyph(kind, label = '') {
+    return styled('span', 'gl ' + kind + (label.length > 2 ? ' compact' : ''), icon(shapes[kind], '0 0 34 30'), h('span', label));
+  }
+
   function command(skill) {
     if (data.agent === 'Codex') return '$' + skill;
     if (data.agent === 'unknown') return 'Codex $' + skill + ' · Claude Code / Antigravity CLI /' + skill;
     return '/' + skill;
   }
 
-  const notice = h('div', 'Download your changes before closing. This file stays on your device.');
+  const notice = h('div');
   notice.id = 'notice';
   notice.setAttribute('role', 'status');
-  const save = h('button', 'Download a copy');
+  const save = h('button', 'Download a copy', arrow('M10 2V13M5 8L10 13L15 8M3 13V17H17V13'));
   save.id = 'save';
   save.onclick = download;
-  document.querySelector('header').append(save, notice);
 
   function download() {
     const summary = data.path.map(id => {
@@ -232,10 +311,11 @@ addEventListener('DOMContentLoaded', () => {
   }
 
   function historyView() {
-    const view = h('details', h('summary', 'History'));
+    const view = styled('section', 'history');
+    view.setAttribute('aria-label', 'History');
     if (!data.history.length) view.append(h('p', 'No earlier recommendations.'));
     for (const entry of [...data.history].reverse()) {
-      view.append(h('article', h('h3', 'Revision ' + entry.revision),
+      view.append(h('article', h('h2', 'Revision ' + entry.revision),
         h('p', entry.recommendation), h('p', entry.reason)));
     }
     return view;
@@ -276,20 +356,27 @@ addEventListener('DOMContentLoaded', () => {
     }
     return styled('div', 'editor',
       styled('div', 'row', h('h2', 'Your notes'), h('label', 'Progress', progress)),
-      h('small', 'Completion records an action. Keep evidence in your notes.'),
+      styled('small', 'hint', 'Completion records an action. Keep evidence in your notes.'),
       styled('div', 'fields', field('notes', 'Observations and notes'),
-        field('decision', 'Decision'), field('trial', 'Trial results')));
+        field('decision', 'Decision'), field('trial', 'Trial results')),
+      styled('small', 'hint', 'Download your changes before closing. This file stays on your device.'));
   }
 
-  const detail = h('article');
+  const detail = h('aside');
+  detail.setAttribute('aria-label', 'Step details');
   detail.id = 'detail';
   detail.tabIndex = -1;
   const nodes = new Map();
 
   function select(step, focus = true) {
     for (const [id, { button }] of nodes) button.setAttribute('aria-pressed', String(id === step.id));
-    detail.replaceChildren(styled('div', 'eyebrow', step.tradition),
-      h('h2', step.id + ' · ' + step.term),
+    const back = styled('button', 'back', 'Back to map', arrow('M10 17V3M4 9L10 3L16 9'));
+    back.onclick = () => {
+      const { button } = nodes.get(step.id);
+      button.focus({ preventScroll: true });
+      button.scrollIntoView({ block: 'center' });
+    };
+    detail.replaceChildren(back, h('h2', step.id + ' · ' + step.term),
       h('h3', 'Why this step'), h('p', step.why),
       h('h3', 'Expected result'), h('p', step.result));
     if (step.availability !== 'available') {
@@ -297,50 +384,104 @@ addEventListener('DOMContentLoaded', () => {
         h('p', 'To install ', h('code', 'npx skills add TimJJTing/skills --skill ' + step.skill)));
     }
     detail.append(editor(step));
-    if (focus) detail.focus();
+    detail.scrollTop = 0;
+    if (focus) {
+      detail.focus({ preventScroll: true });
+      if (matchMedia('(max-width:999px)').matches) detail.scrollIntoView({ block: 'start' });
+    }
   }
 
-  function group(name, ids) {
-    const section = h('section', h('h2', name));
+  function band(name, rows) {
+    const section = styled('section', 'band', h('h2', name), rows);
     section.setAttribute('aria-label', name);
-    for (const id of ids) {
-      const step = steps.get(id);
-      const badge = styled('span', 'badge', titleCase(step.status));
-      const button = styled('button', 'node',
-        styled('span', 'row', h('strong', id + ' · ' + step.term), badge),
-        styled('span', 'meta', h('code', command(step.skill)), ' · ' + step.tradition + ' · ' + step.availability));
-      button.onclick = () => select(step);
-      nodes.set(id, { button, badge });
-      section.append(button);
-      for (const link of step.next) {
-        const target = steps.get(link.to);
-        const branch = styled('button', 'edge', link.when + ' → ' + target.id + ' · ' + target.term);
-        branch.onclick = () => select(target);
-        section.append(branch);
-      }
-    }
     return section;
   }
 
-  function record(name, lines) {
-    return styled('div', 'record', h('h3', name),
-      ...(lines.length ? lines.map(line => h('p', line)) : [h('p', 'None recorded')]));
+  function group(name, ids) {
+    const rows = styled('div', 'stack');
+    if (!ids.length) rows.append(h('p', 'No further steps recommended.'));
+    for (const id of ids) {
+      const step = steps.get(id);
+      const badge = h('b', titleCase(step.status));
+      // A long ID belongs beside the technique, where it can wrap.
+      const short = /^[A-Za-z0-9]{1,3}$/.test(id);
+      const button = styled('button', 'it', glyph(traditions.get(step.tradition), short ? id : ''),
+        h('span', h('b', (short ? '' : id + ' · ') + step.term), ' · ', h('code', command(step.skill)),
+          h('small', badge, ' · ' + step.tradition + ' · ' + step.availability)));
+      button.onclick = () => select(step);
+      nodes.set(id, { button, badge });
+      const row = h('div', button);
+      for (const link of step.next) {
+        const target = steps.get(link.to);
+        const branch = styled('button', 'edge', arrow('M4 2V10Q4 14 8 14H17M13 10L17 14L13 18'),
+          h('span', link.when + ' → ', h('b', target.id + ' · ' + target.term)));
+        branch.onclick = () => select(target);
+        row.append(branch);
+      }
+      rows.append(row);
+    }
+    return band(name, rows);
   }
 
-  document.getElementById('revision').textContent = 'Revision ' + data.revision;
+  function record(name, kind, prefix, lines) {
+    const rows = styled('div', 'stack');
+    if (!lines.length) rows.append(h('p', 'None recorded'));
+    lines.forEach((line, index) => rows.append(styled('div', 'it record',
+      glyph(kind, prefix + (index + 1)), h('span', line))));
+    return band(name, rows);
+  }
+
   const map = h('div', group('Recommended path', data.path));
-  if (!data.path.length) map.append(h('p', 'No further steps recommended.'));
   if (data.alternatives.length) map.append(group('Alternatives', data.alternatives));
   const past = [...steps.keys()].filter(id => !nodes.has(id));
   if (past.length) map.append(group('Past steps', past));
   const findings = data.findings.map(f => h('span', h('span', f.text), h('small', f.evidence)));
-  content.append(h('h1', data.question));
-  const reason = h('p', data.reason);
-  reason.id = 'reason';
-  content.append(reason, styled('div', 'layout', map, detail),
-    styled('div', 'records', record('Goals', data.goals), record('Findings and evidence', findings),
-      record('Assumptions', data.assumptions), record('Open questions', data.open)), historyView());
-  select(steps.get(data.path[0] ?? data.alternatives[0] ?? past[0]), false);
+  map.append(record('Findings and evidence', 'finding', 'F', findings),
+    record('Assumptions', 'assumption', 'A', data.assumptions), record('Open questions', 'open', 'O', data.open));
+
+  const first = steps.get(data.path[0]);
+  const headline = (title, ...values) => h('div', h('dt', title), h('dd', ...values));
+  const goals = data.goals.length ? data.goals.map(goal => h('p', goal)) : ['None recorded'];
+  const summary = styled('dl', 'top', headline(data.goals.length === 1 ? 'Goal' : 'Goals', ...goals),
+    headline('First step', first ? first.term + ' · ' + command(first.skill) : 'No further steps recommended.'),
+    headline('Why this path', data.reason));
+  const layout = styled('div', 'layout', map, detail);
+  const history = historyView();
+  const showMap = h('button', 'Thinking map');
+  const showHistory = h('button', 'History');
+  const views = styled('div', 'views', showMap, showHistory);
+  views.setAttribute('role', 'group');
+  views.setAttribute('aria-label', 'View');
+  const legend = styled('ul', 'legend');
+  legend.id = 'legend';
+  legend.setAttribute('aria-label', 'Thinking traditions');
+  for (const tradition of new Set(data.steps.map(step => step.tradition))) {
+    legend.append(h('li', glyph(traditions.get(tradition)), tradition));
+  }
+  const toggle = styled('button', 'legend-toggle', 'Legend', arrow('M5 8L10 13L15 8'));
+  toggle.setAttribute('aria-controls', legend.id);
+  function showLegend(open) {
+    legend.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+  toggle.onclick = () => showLegend(legend.hidden);
+  showLegend(false);
+  const revision = h('span', 'Revision ' + data.revision);
+  revision.id = 'revision';
+  const tools = styled('div', 'tools', views, toggle, revision, save, notice);
+  function switchView(onMap) {
+    showMap.setAttribute('aria-pressed', String(onMap));
+    showHistory.setAttribute('aria-pressed', String(!onMap));
+    toggle.hidden = !onMap;
+    legend.hidden = !onMap || toggle.getAttribute('aria-expanded') === 'false';
+    layout.hidden = !onMap;
+    history.hidden = onMap;
+  }
+  showMap.onclick = () => switchView(true);
+  showHistory.onclick = () => switchView(false);
+  content.append(h('header', h('h1', data.question), summary), tools, legend, layout, history);
+  switchView(true);
+  select(first ?? steps.get(data.alternatives[0] ?? past[0]), false);
 });
 </script>
 <plaintext id="notebook" hidden>

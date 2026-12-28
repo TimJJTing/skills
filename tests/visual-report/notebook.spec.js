@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, sample } from './report.js';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
@@ -21,6 +21,73 @@ async function open(page, info, data = example()) {
   await fromDisk(page, file);
   return file;
 }
+
+test('the notebook follows the visual report in light and dark mode', async ({ page, open: openReport }, info) => {
+  const appearance = async card => ({
+    page: await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor),
+    heading: await page.getByRole('heading', { level: 1 }).evaluate(el => {
+      const { color, fontFamily, fontSize, fontWeight } = getComputedStyle(el);
+      return { color, fontFamily, fontSize, fontWeight };
+    }),
+    card: await card.evaluate(el => {
+      const { backgroundColor, color, borderRadius } = getComputedStyle(el);
+      return { backgroundColor, color, borderRadius };
+    }),
+  });
+  for (const colorScheme of ['dark', 'light']) {
+    await page.emulateMedia({ colorScheme });
+    await openReport(sample());
+    const report = await appearance(page.getByRole('region', { name: 'What it stands on' }).getByRole('button').first());
+    await open(page, info);
+    const step = page.getByRole('region', { name: 'Recommended path' }).getByRole('button').first();
+    expect(await appearance(step)).toEqual(report);
+  }
+});
+
+test('switching to history and back keeps the selected step and unsaved notes', async ({ page }, info) => {
+  await open(page, info);
+  const step = page.getByRole('button', { name: /^S2.*Define/ });
+  await step.click();
+  const note = '入口で待つ\nThe visitor paused at the entrance.';
+  await page.getByLabel('Observations and notes').fill(note);
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await expect(page.getByText('No earlier recommendations.')).toBeVisible();
+  await expect(step).toBeHidden();
+  await expect(page.getByRole('status')).toContainText('Unsaved changes');
+  await page.getByRole('button', { name: 'Thinking map' }).click();
+  await expect(step).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('Observations and notes')).toHaveValue(note);
+});
+
+test('the legend explains the traditions in a mixed path and leaves long labels readable on a phone', async ({ page }, info) => {
+  const data = example();
+  const other = data.steps[1];
+  Object.assign(other, {
+    id: 'compare-arrivals-with-previous-installations', skill: 'find-known-method',
+    term: 'Method recognition and transfer', tradition: 'Computational thinking',
+  });
+  data.alternatives = [other.id];
+  data.steps[0].next[0].to = other.id;
+  await page.setViewportSize({ width: 320, height: 700 });
+  await open(page, info, data);
+  const toggle = page.getByRole('button', { name: 'Legend', exact: true });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.tap();
+  const legend = page.getByRole('list', { name: 'Thinking traditions' });
+  for (const step of data.steps) await expect(legend).toContainText(step.tradition);
+  await toggle.tap();
+  await expect(legend).toBeHidden();
+  const branch = page.getByRole('button', { name: /If visitors describe confusion.*compare-arrivals/ });
+  await branch.tap();
+  await expect(page.getByRole('heading', { name: new RegExp(other.id + '.*' + other.term) })).toBeInViewport();
+  const back = page.getByRole('button', { name: 'Back to map' });
+  await expect(back).toBeInViewport();
+  await back.tap();
+  const selected = page.getByRole('region', { name: 'Alternatives' }).getByRole('button', { pressed: true });
+  await expect(selected).toBeFocused();
+  await expect(selected).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
 
 test('the map explains both directions and exposes the evidence on a narrow touch screen', async ({ page }, info) => {
   await page.setViewportSize({ width: 320, height: 700 });
@@ -84,6 +151,7 @@ test('edits and history survive two independent downloads without changing evide
   await fresh.getByText('History', { exact: true }).click();
   await expect(fresh.getByText(/S1.*empathize/i).last()).toBeVisible();
   await expect(fresh.getByText(data.reason, { exact: false })).toHaveCount(2);
+  await fresh.getByRole('button', { name: 'Thinking map' }).click();
   await fresh.getByLabel('Decision').fill('Check other accounts');
   const third = info.outputPath('third.html');
   await download(fresh, third);

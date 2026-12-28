@@ -11,6 +11,13 @@ Read one supplied HTML notebook **as plain text**. Never execute it or open it i
 
 For example, three visitors saying they thought the installation was off supports those three accounts. On reassessment recommend Define to understand their need. Leave other visitors' explanations open. Without those accounts a completion mark alone leaves Empathize useful.
 
+## Notebook views
+
+The notebook uses the visual report’s typography, light and dark colours, labelled shapes and selection outline.
+The thinking map opens on the recommended path. Select a step or follow a branch to see the details and edit notes.
+The legend identifies thinking traditions by shape, colour and name. Progress is separate from evidence.
+Switch to History to read earlier recommendations and reasons. Return to the map to continue editing the same step.
+
 ## Write a notebook
 
 Copy `assets/notebook.html` from the installed guide unchanged to a new HTML file. Append one UTF-8 JSON object and nothing else. Use JSON escaping only. Use the trusted template again for each guide export. Never copy scripts or markup from an incoming notebook. Check the appended JSON against this contract and compare the path and evidence with the chat map.
