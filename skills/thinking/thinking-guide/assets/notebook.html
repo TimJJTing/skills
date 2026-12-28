@@ -228,6 +228,8 @@ addEventListener('DOMContentLoaded', () => {
 
   function h(tag, ...children) {
     const el = document.createElement(tag);
+    // As in the visual report, Safari needs an explicit tab stop for buttons.
+    if (tag === 'button') el.tabIndex = 0;
     el.append(...children);
     return el;
   }
@@ -387,7 +389,7 @@ addEventListener('DOMContentLoaded', () => {
     detail.scrollTop = 0;
     if (focus) {
       detail.focus({ preventScroll: true });
-      if (matchMedia('(max-width:999px)').matches) detail.scrollIntoView({ block: 'start' });
+      if (back.getClientRects().length) detail.scrollIntoView({ block: 'start' });
     }
   }
 

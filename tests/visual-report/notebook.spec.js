@@ -44,6 +44,16 @@ test('the notebook follows the visual report in light and dark mode', async ({ p
   }
 });
 
+test('Tab reaches the views, legend, download, steps and branches', async ({ page }, info) => {
+  await open(page, info);
+  const missing = new Set(await page.getByRole('button').allTextContents());
+  for (let i = 0; i < 16 && missing.size; i++) {
+    await page.keyboard.press('Tab');
+    missing.delete(await page.evaluate(() => document.activeElement.textContent));
+  }
+  expect([...missing]).toEqual([]);
+});
+
 test('switching to history and back keeps the selected step and unsaved notes', async ({ page }, info) => {
   await open(page, info);
   const step = page.getByRole('button', { name: /^S2.*Define/ });

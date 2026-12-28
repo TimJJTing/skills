@@ -15,6 +15,7 @@ For example, three visitors saying they thought the installation was off support
 
 The notebook uses the visual report’s typography, light and dark colours, labelled shapes and selection outline.
 The thinking map opens on the recommended path. Select a step or follow a branch to see the details and edit notes.
+Use Tab to reach the views, legend, download, steps and branches. On a phone, use Back to map to return to the selected step.
 The legend identifies thinking traditions by shape, colour and name. Progress is separate from evidence.
 Switch to History to read earlier recommendations and reasons. Return to the map to continue editing the same step.
 
