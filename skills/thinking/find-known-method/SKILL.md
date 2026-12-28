@@ -27,11 +27,12 @@ Explain each term in plain words when you first use it.
 
 ## Steps
 
-1. Ask what the problem resembles and how the familiar method works in its original setting. State its prerequisites and what it delivers. Treat a suggested match from memory as unchecked. If no plausible candidate emerges, return no fit and say what a candidate would have to do.
+1. Start with the question, conditions and limits. Reuse any model the person supplied. Ask what the problem resembles and how the familiar method works in its original setting. State its prerequisites and what it delivers. Treat a suggested match from memory as unchecked. If no plausible candidate emerges, return no fit and say what a candidate would have to do.
 2. If surface details hide the structure, invoke `abstract-problem` for the features and relationships that change the answer. If unavailable, ask what changes the result when everything else stays fixed.
 3. Build a correspondence table. For each source input, relation, decision, output and prerequisite, show its counterpart here, the evidence and any mismatch. Look especially for a missing resource or a reversed priority.
-4. Try to break the match with a small counterexample. Ask what adaptation would repair a mismatch. Retest the example and identify what still has to hold. A queue by arrival time fails when a later urgent case must go first.
-5. Let the person judge the match. Distinguish use as is, adapt, no fit and insufficient evidence. Reject a match that loses an essential condition. Name any check that would change the verdict.
+4. An analogy suggests a method. To claim a reduction, show how to turn this problem into an instance of the familiar one. Translate the answer back and check each original condition. For example, ordering setup jobs by prerequisites can give a valid order. It cannot by itself tell three technicians whether they can finish by noon.
+5. Try to break the match with a small counterexample. Ask what adaptation would repair a mismatch. Retest the example and identify what still has to hold. A queue by arrival time fails when a later urgent case must go first.
+6. Let the person judge the match. Distinguish use as is, adapt, no fit and insufficient evidence. Reject a match that loses an essential condition. Name any check that would change the verdict.
 
 Return the candidate, correspondence, mismatches, adaptations and verdict with its scope.
 

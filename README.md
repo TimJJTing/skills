@@ -4,7 +4,7 @@ Use these skills to think through a problem or test GitHub pull requests togethe
 Each skill gives an AI agent instructions for one task.
 You can use them with Codex, Antigravity CLI, Claude Code and other agents.
 
-[Install](#install-the-skills) · [Thinking](#thinking) · [Thinking map](#thinking-map) · [Development](#development) · [Manage installed skills](#manage-installed-skills)
+[Install](#install-the-skills) · [Thinking](#thinking) · [Skill calls](#skill-calls) · [Development](#development) · [Manage installed skills](#manage-installed-skills)
 
 ## Install the skills
 
@@ -32,7 +32,7 @@ Install `socrates-asks` and `socrates-wraps-up` together for a [full interview r
 ### Thinking
 
 Use these skills for any type of problem. For example, find what a product must do before you write its requirements.
-The [thinking map](#thinking-map) shows which skills can call other skills. The [glossary](skills/thinking/GLOSSARY.md) explains the terms.
+The [diagram of skill calls](#skill-calls) shows which skills can call other skills. The [glossary](skills/thinking/GLOSSARY.md) explains the terms.
 
 #### Choose a thinking skill
 
@@ -46,7 +46,7 @@ Only you can start `thinking-guide` and `socrates-asks`. You can also request a 
 | --- | --- | --- |
 | Choose a starting point | `/thinking-guide` | `$thinking-guide` |
 | Start a [Socratic interview](#socrates-interview) | `/socrates-asks` | `$socrates-asks` |
-| End the interview and get the full report | `/socrates-wraps-up` | `$socrates-wraps-up` |
+| End the Socratic interview and get the full report | `/socrates-wraps-up` | `$socrates-wraps-up` |
 
 You can [save the guide’s suggestions](#save-your-thinking-map) and return to them later.
 For help with one task, choose a skill below.
@@ -77,9 +77,12 @@ For help with one task, choose a skill below.
 - **[find-known-method](skills/thinking/find-known-method/SKILL.md)**: (Method recognition and transfer) Helps you check whether a familiar method fits a new situation.
 - **[evaluate-method](skills/thinking/evaluate-method/SKILL.md)**: (Evaluation) Helps you check results, reliability and cost as cases change or grow.
 
-#### Thinking map
+<a name="thinking-map"></a>
+
+#### Skill calls
 
 Read each arrow from left to right as **can call**.
+The arrows show which skills can help during an interview. Your [thinking map](#save-your-thinking-map) shows which steps to try in order.
 For example, `test-prototype` can call `prototype-idea` if you need something to try.
 If you already have a prototype, you can go straight to planning the trial.
 
@@ -99,6 +102,9 @@ flowchart LR
     accDescr: Arrows show optional calls. Only you can start thinking-guide and socrates-asks. The guide recommends skills and waits.
 
     test-prototype --> prototype-idea --> ideate --> find-goal
+    test-prototype --> test-assumption
+    frame-question --> find-goal
+    frame-question --> sort-facts
 
     socrates-asks([socrates-asks]) --> socrates-wraps-up
     socrates-asks --> test-assumption
@@ -106,12 +112,11 @@ flowchart LR
     socrates-asks --> sort-facts
     socrates-asks --> frame-question
 
-    frame-question --> find-goal
-    frame-question --> sort-facts
-    evaluate-method --> frame-question
     design-algorithm --> decompose-problem --> frame-question
-    define-problem --> empathize --> sort-facts
     find-known-method --> abstract-problem --> find-patterns --> sort-facts
+    evaluate-method --> frame-question
+    define-problem --> empathize --> sort-facts
+    define-problem --> frame-question
 
     %% Keep the three skills with no calls on one row.
     noCalls["No skill calls"] ~~~ thinking-guide([thinking-guide]) ~~~ ask-why ~~~ bare-minimum

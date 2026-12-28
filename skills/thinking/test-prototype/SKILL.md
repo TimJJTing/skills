@@ -26,11 +26,12 @@ Explain each term in plain words when you first use it.
 ## Steps
 
 1. Ask what the person hopes to learn and whether someone has already tried the experience. If a trial needs an experience, invoke `prototype-idea` for one scene addressing that question. If unavailable, sketch the starting cue and an open choice on paper.
-2. **Before a trial**, agree on a willing participant, consent, setting, time and cost. Give a neutral task. Let them act without coaching. Plan what to watch, when to stop and what different outcomes would mean, including an unclear one. Ask afterwards what they expected. Stop here with a plan until someone supplies results.
+2. **Before a trial**, agree on a willing participant, consent, setting, time and cost. Give a neutral task. Let them act without coaching. Plan what to watch, when to stop and what different outcomes would mean, including an unclear one. Ask afterwards what they expected. Skip steps 3 and 4 until someone supplies results. A plan alone provides no evidence.
 3. **After a trial**, reconstruct what actually happened. Separate actions, feedback in their words, prompts or help given, and interpretations. Compare with any prior expectation. If none was recorded, say so. Look for surprises, including praise followed by abandonment.
 4. Ask what the observation challenges. Would they change the scene, change the idea, revisit the need or repeat the trial? Consider an alternative explanation and a check that would distinguish them. Avoid generalising beyond the participants.
+5. If planning or reviewing a trial exposes an unchecked assumption that could change a costly or risky decision, invoke `test-assumption` with the plan and the remaining assumption. Request one safe check. If unavailable, agree on a small check, a deadline, a cost limit and what would mean proceed, stop or unclear. If no check is safe, identify a qualified person and what to ask them.
 
-Return a trial plan or the observations, surprises, open explanations and the person's next decision.
+Return a trial plan or the observations, surprises, open explanations and the person's next decision. Keep any proposed check separate from results.
 
 ## When you lead the interview
 

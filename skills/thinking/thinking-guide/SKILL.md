@@ -23,7 +23,7 @@ Explain each term in plain words when you first use it.
 
 ## Find the decision that matters now
 
-1. For a supplied notebook, first follow [Read and resume](references/notebook.md#read-and-resume). Otherwise start from the person's words. Restate what happens now, their goal and the question. Put any proposed method beside them. Keep other people's needs separate.
+1. For a supplied notebook, first follow [Read and resume](references/notebook.md#read-and-resume). Otherwise start from the person's words. Restate what happens now, their goal, any limits and the question. Put any proposed method beside them. Keep other people's needs separate.
 2. Ask only what could change the first recommendation or a branch. Ask one question at a time and wait, usually zero to three in all. Skip settled answers. If clear, map immediately. If still unclear, give a provisional map with the deciding unknown. Invite their account before suggesting alternatives. Leave conclusions to them.
 3. Identify the uncertainty that makes other work premature. Is evidence missing, a human need unclear, or the range of possibilities too narrow? Is the structure unclear, or does a solution need a check? Match the missing result below. Cross traditions only when it helps. One step is enough for one need.
 4. Separate observations from interpretations. Mark imagined reactions and unchecked explanations as assumptions. Never invent evidence. If claims support only each other, seek an independent observation. If prerequisites conflict, ask which condition can change. Show any unresolved conflict as blocked with what would release it.
@@ -49,7 +49,7 @@ Use the command and technique label together. The headings supply the tradition.
 
 | Missing result | Skill | Technique |
 | --- | --- | --- |
-| Full interview for a difficult decision, if the person wants the longer path | `socrates-asks` | Socratic interview |
+| Full interview if the person wants one and usual answers failed, a decision is costly to undo or nobody can explain an established practice | `socrates-asks` | Socratic interview |
 | Report of an existing Socratic interview on request | `socrates-wraps-up` | Socratic report |
 
 ### Design thinking
@@ -88,7 +88,7 @@ For example, with no visitor accounts in Codex:
 
 ## Take it away
 
-Save only on request, in the requested formats. Use a fresh filename unless the person expressly requests an overwrite. State where each file went. A request to view or download a map does not ask for a new recommendation.
+If you can save files, briefly offer Markdown, an offline HTML notebook or both with the map. Skip the offer after a stop or a refusal. Save only on request, in the requested formats. Use a fresh filename unless the person expressly requests an overwrite. State where each file went. A request to view or download a map does not ask for a new recommendation.
 
-- **Markdown**. Give the readable map above with the goal, evidence, assumptions and open questions. Add a fenced Mermaid `flowchart TD`. Use generated IDs, catalogue names and short controlled labels for nodes and conditions. Keep supplied free text outside diagram syntax, escaped as Markdown text. Include each alternative and return with its condition. A single node is valid.
+- **Markdown**. Give the readable map above with the goal, limits, evidence, assumptions and open questions. Add a fenced Mermaid `flowchart TD`. Use generated IDs, catalogue names and short controlled labels for nodes and conditions. Keep supplied free text outside diagram syntax, escaped as Markdown text. Include each alternative and return with its condition. A single node is valid.
 - **Offline HTML**. Follow [Write a notebook](references/notebook.md#write-a-notebook) with the [finished template](assets/notebook.html). Tell the person to download a new copy after editing and give it to this guide to continue.

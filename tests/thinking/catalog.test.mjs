@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { installation, read } from '../merge-prs/fixture.mjs'
 
 const techniques = {
@@ -26,14 +26,14 @@ const glossary = read(join(thinking, 'GLOSSARY.md'))
 test('discover all twenty Thinking skills by command and find the techniques by name', () => {
   const output = execFileSync('npx', ['skills', 'add', '.', '--list'], { encoding: 'utf8' })
     .replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, '')
-  const files = readdirSync('skills', { recursive: true }).filter(path => path.endsWith('/SKILL.md'))
+  const files = readdirSync('skills', { recursive: true }).filter(path => basename(path) === 'SKILL.md')
   assert.ok(output.includes('Found ' + files.length + ' skills'))
   const entries = output.split(/\r?\n/).map(line => line.replace(/^[│\s]+/, ''))
   const catalog = JSON.parse(read('.claude-plugin/marketplace.json'))
   const group = catalog.plugins.find(p => p.name === 'thinking')
   assert.equal(names.length, 20)
   assert.deepEqual(group.skills.toSorted(), names.map(n => './skills/thinking/' + n).sort())
-  const docs = read('README.md').split('### Thinking')[1].split('### Development')[0]
+  const docs = read('README.md').split(/^### Thinking$/m)[1].split(/^### Development$/m)[0]
   for (const name of names) {
     assert.equal(entries.filter(line => line === name).length, 1, name)
     const index = entries.indexOf(name)
@@ -95,7 +95,7 @@ for (const [name, term] of Object.entries(techniques)) {
   })
 }
 
-test('automatic companion calls terminate and never start a user-only skill', () => {
+function companionCalls() {
   // The guide lists choices only. Other interviews name companions in inline code.
   const graph = new Map()
   for (const name of names) {
@@ -104,6 +104,51 @@ test('automatic companion calls terminate and never start a user-only skill', ()
       [...text.matchAll(/`([a-z][a-z-]+)`/g)].map(m => m[1]).filter(target => names.includes(target))
     graph.set(name, new Set(calls))
   }
+  return graph
+}
+
+test('the notebook accepts the same techniques and traditions as the guide', () => {
+  const guide = join(thinking, 'thinking-guide')
+  const choices = new Map()
+  let tradition
+  for (const line of read(join(guide, 'SKILL.md')).split('\n')) {
+    if (line.startsWith('### ')) tradition = line.slice(4).trim()
+    const row = line.match(/^\| [^|]+ \| `([a-z-]+)` \| ([^|]+) \|/)
+    if (row) choices.set(row[1], [row[2], tradition])
+  }
+  assert.deepEqual(new Set(choices.keys()), new Set(names.filter(name => name !== 'thinking-guide')))
+  const html = read(join(guide, 'assets/notebook.html'))
+  const accepted = new Map()
+  for (const [, name, term, group] of html.matchAll(/\['([a-z-]+)', \['([^']+)', '([^']+)'\]\]/g)) {
+    accepted.set(name, [term, group])
+  }
+  assert.deepEqual(accepted, choices)
+})
+
+test('the skill call diagram shows every optional call and both person-only starters', () => {
+  const diagram = read('README.md').match(/^#### Skill calls$[\s\S]*?^```mermaid$([\s\S]*?)^```$/m)?.[1]
+  assert.ok(diagram, 'Missing Mermaid diagram under Skill calls')
+  const graph = companionCalls()
+  const edges = []
+  const shown = new Set()
+  // The map uses chains of arrows for calls and invisible links for layout.
+  for (const line of diagram.split('\n')) {
+    if (!line.includes('-->') && !line.includes('~~~')) continue
+    const chain = line.trim().split(/\s+(?:-->|~~~)\s+/).map(node => node.split(/[\[(]/)[0])
+    for (const name of chain) if (name !== 'noCalls') shown.add(name)
+    if (line.includes('-->')) {
+      for (let i = 1; i < chain.length; i++) edges.push(chain[i - 1] + ' -> ' + chain[i])
+    }
+  }
+  const expected = [...graph].flatMap(([source, targets]) => [...targets].map(target => source + ' -> ' + target))
+  assert.deepEqual(shown, new Set(names))
+  assert.deepEqual(edges.sort(), expected.sort())
+  const starters = [...diagram.matchAll(/\(\[([a-z-]+)\]\)/g)].map(m => m[1])
+  assert.deepEqual(starters.sort(), personal.toSorted())
+})
+
+test('automatic companion calls terminate and never start a user-only skill', () => {
+  const graph = companionCalls()
   function visit(name, path) {
     assert.ok(!path.includes(name), [...path, name].join(' -> '))
     for (const next of graph.get(name)) {

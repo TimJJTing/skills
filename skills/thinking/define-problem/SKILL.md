@@ -27,12 +27,13 @@ Explain each term in plain words when you first use it.
 
 ## Steps
 
-1. Pick one person or group in one situation. What were they trying to do? Set aside the proposed solution. Ask what would still matter if that solution disappeared.
+1. Pick one person or group in one situation. What were they trying to do? Set aside the proposed solution. Ask what would still matter if that solution disappeared. Keep the person's goal separate from the needs of others.
 2. Ground the need in behaviour or speech. If the encounter is missing, invoke `empathize` for observations in context or a plan to get them. If unavailable, ask for a recent action and the person's own words. Without either, return an observation plan and keep the need open.
 3. Ask what surprised them or seems at odds with the account. Let them suggest an insight that could explain it. Tie it to a specific observation. Mark any inference as an assumption and compare another explanation.
 4. Try “In [situation], [person] needs to [do something] because [insight].” Check whether two different solutions could serve the need. Find a case the statement misses. Narrow it or keep the disagreement open.
+5. Only if the person also wants a checkable question, invoke `frame-question` with the point of view and the evidence. Ask for the framed question or the conflict that prevents it. Name any missing conditions or disputed evidence. If unavailable, ask what an answer must achieve within the limits. State what is given, what to find and how to judge it.
 
-Return the agreed point of view, supporting observations and unchecked parts. Keep any separate framed question about how to judge answers distinct. A point of view can stand without one.
+Return the agreed point of view, supporting observations and unchecked parts. Keep any framed question separate.
 
 ## When you lead the interview
 

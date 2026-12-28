@@ -1,6 +1,6 @@
 ---
 name: evaluate-method
-description: Use Evaluation to judge a method's correctness, reliability and cost across ordinary cases, exceptions and changes of scale. Leave software testing, benchmarking and debugging to other work.
+description: Use Evaluation to judge a method's correctness, reliability and cost across ordinary cases, exceptions and changes of scale. Use test-prototype for observing a trial and test-assumption for checking one uncertain claim. Leave software testing, benchmarking and debugging to other work.
 ---
 
 # Evaluation
@@ -31,7 +31,7 @@ Explain each term in plain words when you first use it.
 2. Choose an ordinary case, a boundary or exception likely to break the method and a larger case. Write the expected outcome independently before tracing each. Separate actual measurements from paper examples and estimates.
 3. Compare expected and obtained outcomes against each condition. Check whether the method stops and stays correct when inputs vary, people repeat it or a resource fails. Record failure modes and recovery. Passing examples alone prove little about untried cases.
 4. Estimate work, time, money and space where relevant. Explain how each grows with scale. Compare with the limits. For example, comparing each arrival with every earlier one takes 45 comparisons for 10 arrivals and 4,950 for 100.
-5. For each condition give the evidence first, then its mark. Use **pass** or **fail** only where a measurement, derivation or counterexample settles that check. Use **unknown** for a conclusion that needs an assumption. Distinguish a likely failure from a demonstrated one. For example, “Time unknown. The required rate looks implausible. Measure a short run.” A namesake can still demonstrate a separate failure of correctness.
+5. For each condition give the evidence first, then its mark. Use **pass** or **fail** only where a measurement, derivation or counterexample settles that check. Use **unknown** for a conclusion that needs an assumption. Distinguish a likely failure from a demonstrated one. For example, “Time unknown. The required rate looks implausible. Measure a short run.” Two people with the same name can still prove that a rule rejecting all repeated names turns away a valid arrival.
 6. Show the smallest counterexample or cheapest safe check of an important unknown. Let the person choose whether to use, adapt, investigate or reject the method.
 
 Return the case comparison and a judgement covering correctness, reliability, cost and scale, bounded by the evidence.

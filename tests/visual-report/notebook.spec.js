@@ -1,4 +1,4 @@
-import { test, expect, sample } from './report.js';
+import { test, expect, sample, contrast } from './report.js';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
@@ -44,6 +44,34 @@ test('the notebook follows the visual report in light and dark mode', async ({ p
   }
 });
 
+test('legend symbols and text stay legible across all traditions and themes', async ({ page }, info) => {
+  const data = example();
+  for (const [skill, term, tradition] of [
+    ['find-patterns', 'Pattern Recognition', 'Computational thinking'],
+    ['find-goal', 'Goal clarification', 'Reasoning'],
+    ['socrates-asks', 'Socratic interview', 'Socratic questioning'],
+  ]) {
+    data.steps.push({ ...data.steps[1], id: skill, skill, term, tradition, next: [] });
+    data.alternatives.push(skill);
+  }
+  await open(page, info, data);
+  await page.getByRole('button', { name: 'Legend' }).click();
+  const legend = page.getByRole('group', { name: 'Map legend' });
+  for (const step of data.steps) await expect(legend).toContainText(step.tradition);
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme });
+    const pairs = await legend.locator('.gl path').evaluateAll(paths => paths.map(path => {
+      const { stroke, fill } = getComputedStyle(path);
+      return [stroke, fill];
+    }));
+    expect(pairs).toHaveLength(7);
+    for (const [stroke, fill] of pairs) expect(contrast(stroke, fill)).toBeGreaterThanOrEqual(3);
+    const background = await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor);
+    const ink = await legend.getByRole('list').first().evaluate(el => getComputedStyle(el).color);
+    expect(contrast(ink, background)).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
 test('Tab reaches the views, legend, download, steps and branches', async ({ page }, info) => {
   await open(page, info);
   const missing = new Set(await page.getByRole('button').allTextContents());
@@ -52,6 +80,18 @@ test('Tab reaches the views, legend, download, steps and branches', async ({ pag
     missing.delete(await page.evaluate(() => document.activeElement.textContent));
   }
   expect([...missing]).toEqual([]);
+});
+
+test('Tab reaches every edit field and Escape returns to the selected step', async ({ page }, info) => {
+  await open(page, info);
+  const step = page.getByRole('button', { name: /^S2.*Define/ });
+  await step.press('Enter');
+  for (const label of ['Progress', 'Observations and notes', 'Decision', 'Trial results']) {
+    await page.keyboard.press('Tab');
+    await expect(page.getByLabel(label)).toBeFocused();
+  }
+  await page.keyboard.press('Escape');
+  await expect(step).toBeFocused();
 });
 
 test('switching to history and back keeps the selected step and unsaved notes', async ({ page }, info) => {
@@ -75,11 +115,15 @@ test('the legend explains the map symbols and stays with the map when changing v
   await toggle.press('Enter');
   const legend = page.getByRole('group', { name: 'Map legend' });
   const entries = legend.getByRole('listitem');
-  for (const key of [/F1.*Finding with evidence/, /A1.*Assumption/, /O1.*Open question/,
-    /S1.*Design thinking/, /Selected step/, /branch/i]) {
+  for (const key of [/Finding with evidence/, /Assumption/, /Open question/,
+    /Design thinking/, /Selected step/, /branch/i]) {
     await expect(entries.filter({ hasText: key })).toBeVisible();
   }
   await expect(entries).toHaveCount(6);
+  await expect(legend).not.toContainText(/S1|F1|A1|O1/);
+  await expect(legend.locator('.gl[aria-hidden=true]')).toHaveCount(4);
+  await expect(legend.getByRole('list', { name: 'Records' }).locator('.gl')).toHaveText(['F', 'A', 'O']);
+  expect((await legend.ariaSnapshot()).match(/Thinking traditions/g)).toHaveLength(1);
   await page.getByRole('button', { name: 'History', exact: true }).click();
   await expect(legend).toBeHidden();
   await page.getByRole('button', { name: 'Thinking map' }).click();
@@ -98,7 +142,7 @@ test('the legend skips unused record types and branches', async ({ page }, info)
   const toggle = page.getByRole('button', { name: 'Legend', exact: true });
   await toggle.click();
   const legend = page.getByRole('group', { name: 'Map legend' });
-  await expect(legend.getByRole('list', { name: 'Records' })).toHaveText(/A1.*Assumption/);
+  await expect(legend.getByRole('list', { name: 'Records' })).toHaveText(/Assumption/);
   await expect(legend).not.toContainText(/Finding|Open question|branch/i);
   data.assumptions = [];
   await open(page, info, data);
@@ -138,12 +182,28 @@ test('the legend explains the traditions in a mixed path and leaves long labels 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
+test('a phone shows the command, choices and unsaved edits alongside the editor', async ({ page }, info) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  const data = example();
+  await open(page, info, data);
+  await page.getByRole('button', { name: /^S1.*Empathize/ }).tap();
+  const detail = page.getByRole('complementary');
+  await expect(detail).toContainText('$empathize');
+  await expect(detail).toContainText(data.steps[0].next[0].when);
+  await detail.getByLabel('Decision').fill('Ask about the wait.');
+  await expect(detail.getByText(/Unsaved changes/)).toBeInViewport();
+  const copy = page.waitForEvent('download');
+  await detail.getByRole('button', { name: 'Download changes' }).tap();
+  expect((await copy).suggestedFilename()).toMatch(/\.html$/);
+  await expect(detail.getByText(/Unsaved changes/)).toBeHidden();
+});
+
 test('the map explains both directions and exposes the evidence on a narrow touch screen', async ({ page }, info) => {
   await page.setViewportSize({ width: 320, height: 700 });
   const data = example();
   await open(page, info, data);
   await expect(page.getByRole('heading', { name: data.question })).toBeVisible();
-  for (const text of [data.reason, ...data.goals, ...data.assumptions, ...data.open,
+  for (const text of [data.reason, ...data.goals, ...data.limits, ...data.assumptions, ...data.open,
     data.findings[0].text, data.findings[0].evidence]) {
     await expect(page.getByText(text, { exact: true })).toBeVisible();
   }
@@ -169,13 +229,16 @@ async function download(page, file) {
   const copy = await pending;
   expect(copy.suggestedFilename()).toMatch(/\.html$/);
   await copy.saveAs(file);
+  const chunks = read(file).split(/^<plaintext id="notebook" hidden>$/m);
+  expect(chunks).toHaveLength(2);
+  expect(JSON.parse(chunks[1])).toMatchObject({ format: 'thinking-guide/1', offline: true });
 }
 
 test('edits and history survive two independent downloads without changing evidence or the original', async ({ page, browser }, info) => {
   const data = example();
   const original = await open(page, info, data);
   const before = read(original);
-  const notes = 'Three visitors told me they thought the installation was switched off.';
+  const notes = 'Three visitors told me they thought the installation was switched off.\n入口で待つ';
   const trial = '</textarea></plaintext><script>document.title="unsafe"</script><img src="https://example.org/"> & ♪';
   await page.getByLabel('Observations and notes').fill(notes);
   await page.getByLabel('Decision').fill('Revisit the need');
@@ -199,7 +262,10 @@ test('edits and history survive two independent downloads without changing evide
   await expect(fresh.getByText(data.findings[0].evidence)).toBeVisible();
   await fresh.getByText('History', { exact: true }).click();
   await expect(fresh.getByText(/S1.*empathize/i).last()).toBeVisible();
-  await expect(fresh.getByText(data.reason, { exact: false })).toHaveCount(2);
+  const history = fresh.getByRole('region', { name: 'History' });
+  await expect(history.getByText(data.reason, { exact: true })).toBeVisible();
+  await expect(history).not.toContainText('Offline copy');
+  await expect(fresh.getByText(/Revision 2.*Offline copy/)).toBeVisible();
   await fresh.getByRole('button', { name: 'Thinking map' }).click();
   await fresh.getByLabel('Decision').fill('Check other accounts');
   const third = info.outputPath('third.html');
@@ -208,7 +274,38 @@ test('edits and history survive two independent downloads without changing evide
   await fromDisk(page, third);
   await expect(page.getByLabel('Decision')).toHaveValue('Check other accounts');
   await expect(page.getByLabel('Trial results')).toHaveValue(trial);
-  await expect(page.getByText('Revision 3', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Revision 3.*Offline copy/)).toBeVisible();
+  await expect(page.getByLabel('Observations and notes')).toHaveValue(notes);
+  await expect(page.getByText(data.limits[0], { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'History' }).click();
+  const earlier = page.getByRole('region', { name: 'History' });
+  await expect(earlier.getByRole('heading', { name: /Revision 2.*Offline copy/ })).toBeVisible();
+  await expect(earlier.getByRole('heading', { name: 'Revision 1', exact: true })).toBeVisible();
+});
+
+test('reopen a copy and undo progress without moving steps between routes', async ({ page }, info) => {
+  await open(page, info);
+  const progress = page.getByLabel('Progress');
+  await progress.selectOption('completed');
+  await page.getByRole('button', { name: /^S2.*Define/ }).click();
+  await progress.selectOption('skipped');
+  const file = info.outputPath('restore.html');
+  await download(page, file);
+  await fromDisk(page, file);
+  await progress.selectOption('recommended', { timeout: 2000 });
+  await page.getByRole('button', { name: /^S2.*Define/ }).click();
+  await progress.selectOption('alternative', { timeout: 2000 });
+  await expect(page.getByRole('region', { name: 'Recommended path' })).toContainText('Recommended');
+  await expect(page.getByRole('region', { name: 'Alternatives' })).toContainText('Alternative');
+});
+
+test('a missing data block or blank question explains what could be recovered', async ({ page }, info) => {
+  const file = info.outputPath('incomplete.html');
+  writeFileSync(file, read(new URL('assets/notebook.html', guide)).split('<plaintext id="notebook" hidden>')[0]);
+  await fromDisk(page, file);
+  await expect(page.getByRole('alert')).toContainText(/data block is missing/i);
+  await open(page, info, { ...example(), question: '  ' });
+  await expect(page.getByText('No question could be recovered.')).toBeVisible();
 });
 
 test('damaged or unfamiliar data gives recovery guidance without a new download', async ({ page }, info) => {
@@ -220,6 +317,8 @@ test('damaged or unfamiliar data gives recovery guidance without a new download'
     ['{"question":', /JSON/i],
     [{ ...data, format: 'other/2' }, /format/i],
     [{ ...data, path: ['S9'] }, /S9/],
+    [{ ...data, limits: [42] }, /limits/i],
+    [{ ...data, offline: 'no' }, /offline/i],
     [{ ...data, steps: [...data.steps, data.steps[0]] }, /S1/],
     [{ ...data, findings: [{ text: 'Everyone is bored' }] }, /evidence/i],
     [firstStep({ status: 'superseded' }), /S1/],
@@ -239,6 +338,7 @@ test('damaged or unfamiliar data gives recovery guidance without a new download'
 
 test('a revised path leads with the new recommendation and preserves earlier reasons as text', async ({ page }, info) => {
   const data = example();
+  delete data.limits; // Earlier copies have no separate limits field.
   const raw = '</plaintext><img src="https://example.org/" onerror="document.title=1">';
   data.question += raw;
   data.history.push({ revision: 1, recommendation: 'S1 · empathize', reason: data.reason + raw });

@@ -28,8 +28,8 @@ Explain each term in plain words when you first use it.
 ## Steps
 
 1. State the whole question and how to recognise a complete answer. If that check is missing, invoke `frame-question` for one framed question or the conflict. If unavailable, ask what is given, what to find and what the answer must fulfil.
-2. Ask which smaller unknown they could settle first. Split by the answers needed, down to questions they can answer or check separately. Give each a name, inputs, expected result and local check. Merge duplicates. Keep conditions that span several parts in view.
-3. Draw prerequisites as “A supplies [result] to B”. Show what can proceed independently. For a cycle, ask which condition can change. Try solving the parts together or checking a provisional value against both. If neither works, preserve the conflict and who could resolve it.
+2. Ask which smaller unknown they could settle first. If a split would add no useful check, return the whole question and its check. Otherwise split by the answers needed, down to questions they can answer or check separately. Give each a name, inputs, expected result and local check. Merge duplicates. Keep conditions that span several parts in view.
+3. Draw prerequisites as “A supplies [result] to B”. Show what can proceed independently. For a cycle, ask what must happen first and which condition or limit can change. Keep each limit until someone with authority changes it. Try a conditional commitment, a smaller check or solving the parts together. If none works, preserve the conflict and who could resolve it.
 4. Specify how to combine the results, including incompatible answers and shared limits. Walk a small example back through the original conditions. Look for missing parts or a pair that passes separately but fails together.
 
 Return the subquestions, prerequisites, combination rule and whole-answer check, with any blocked parts and what would release them.
