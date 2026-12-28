@@ -431,11 +431,16 @@ addEventListener('DOMContentLoaded', () => {
     return band(name, rows);
   }
 
-  function record({ name, kind, prefix, lines }) {
+  function recordGlyph({ kind, prefix }, index) {
+    return glyph(kind, prefix + (index + 1));
+  }
+
+  function recordBand(record) {
+    const { name, lines } = record;
     const rows = styled('div', 'stack');
     if (!lines.length) rows.append(h('p', 'None recorded'));
     lines.forEach((line, index) => rows.append(styled('div', 'it record',
-      glyph(kind, prefix + (index + 1)), h('span', line))));
+      recordGlyph(record, index), h('span', line))));
     return band(name, rows);
   }
 
@@ -449,7 +454,7 @@ addEventListener('DOMContentLoaded', () => {
     { name: 'Assumptions', label: 'Assumption', kind: 'assumption', prefix: 'A', lines: data.assumptions },
     { name: 'Open questions', label: 'Open question', kind: 'open', prefix: 'O', lines: data.open },
   ];
-  map.append(...records.map(record));
+  map.append(...records.map(recordBand));
 
   const first = steps.get(data.path[0]);
   const headline = (title, ...values) => h('div', h('dt', title), h('dd', ...values));
@@ -478,7 +483,7 @@ addEventListener('DOMContentLoaded', () => {
 
   legendRow('Thinking traditions', Array.from(traditionExamples, ([name, symbol]) => h('li', symbol, name)));
   legendRow('Records', records.filter(record => record.lines.length)
-    .map(({ kind, prefix, label }) => h('li', glyph(kind, prefix + '1'), label)));
+    .map(record => h('li', recordGlyph(record, 0), record.label)));
   const navigation = [h('li', styled('span', 'selection'), 'Selected step')];
   if (data.steps.some(step => step.next.length)) {
     navigation.push(h('li', branchArrow(), 'Follow this branch if the condition holds'));
