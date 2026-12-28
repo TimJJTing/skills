@@ -19,6 +19,25 @@ These skills help you to think about a problem, make a plan, and make a decision
 - **[bare-minimum](skills/thinking/bare-minimum/SKILL.md)**: Helps you to find the smallest version of something that still does its job.
 - **[test-assumption](skills/thinking/test-assumption/SKILL.md)**: Helps you to make a small test before you spend much time or money on a plan.
 
+- **[thinking-guide](skills/thinking/thinking-guide/SKILL.md)**: (Thinking map) Helps you choose where to start and when to change course.
+
+**Design thinking**
+
+- **[empathize](skills/thinking/empathize/SKILL.md)**: (Empathize) Helps you record what people say and do, or plan how to observe them.
+- **[define-problem](skills/thinking/define-problem/SKILL.md)**: (Define) Helps you describe a person, their need and what you learned from their experience.
+- **[ideate](skills/thinking/ideate/SKILL.md)**: (Ideate) Helps you find different ways to meet a need before you judge them.
+- **[prototype-idea](skills/thinking/prototype-idea/SKILL.md)**: (Prototype) Helps you make a simple experience that someone can try to answer one question.
+- **[test-prototype](skills/thinking/test-prototype/SKILL.md)**: (Test) Helps you plan a trial or learn from what people do and say during it.
+
+**Computational thinking**
+
+- **[decompose-problem](skills/thinking/decompose-problem/SKILL.md)**: (Decomposition) Helps you divide a problem into parts and combine their answers.
+- **[find-patterns](skills/thinking/find-patterns/SKILL.md)**: (Pattern Recognition) Helps you see what repeats and where a pattern fails.
+- **[abstract-problem](skills/thinking/abstract-problem/SKILL.md)**: (Abstraction) Helps you make a model that keeps the details that can change your answer.
+- **[design-algorithm](skills/thinking/design-algorithm/SKILL.md)**: (Algorithmic Design) Helps you write a procedure that another person can follow without code.
+- **[find-known-method](skills/thinking/find-known-method/SKILL.md)**: (Method recognition and transfer) Helps you check whether a familiar method fits a new situation.
+- **[evaluate-method](skills/thinking/evaluate-method/SKILL.md)**: (Evaluation) Helps you check results, reliability and cost as cases change or grow.
+
 Use `socrates-asks` for a difficult problem or a decision that is difficult to change. It takes more time. Use one of the other skills when you need only that type of help.
 
 Each skill works on its own. If you install related skills, your agent can use them in the same interview. For example, `frame-question` can use `find-goal` if you are unsure what you want.
@@ -48,6 +67,18 @@ You must have [Node.js](https://nodejs.org) 22.20 or a later version on your com
 7. Confirm the installation.
 
 **Project** makes the skills available only in this project. **Global** makes them available in all your projects.
+
+## Choose a thinking skill
+
+Start `thinking-guide` with `/thinking-guide` in Claude Code or Antigravity CLI. Use `$thinking-guide` in Codex.
+Describe your situation. Only you can start the guide. It shows you a map and waits for you to choose a skill.
+You can install the guide alone.
+
+Ask for Markdown with a Mermaid diagram, an offline HTML notebook, or both.
+Open your notebook in a browser. Select a step to record observations, decisions and trial results.
+Download a new copy before you close the page. The browser keeps changes only on the open page.
+Give that copy to `thinking-guide` in a new conversation. Ask it to check the path again.
+The notebook includes your private notes and earlier recommendations.
 
 ## Socrates interview
 

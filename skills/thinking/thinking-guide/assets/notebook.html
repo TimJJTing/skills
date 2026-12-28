@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Thinking notebook</title>
+<style>
+:root{color-scheme:light;--paper:#f7f6ef;--sheet:#fffefa;--ink:#202d2d;--muted:#535f60;--line:#d3d6ce;--teal:#115e56;--wash:#e4f1eb;--rust:#934722}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);margin:0;font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+main{width:min(1120px,92%);margin:auto;padding:22px 0 72px}
+header,.identity,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:18px}
+.identity{justify-content:flex-start;font-weight:650}
+.identity svg{color:var(--teal)}
+small,.meta{font-size:.85rem;color:var(--muted);font-weight:450}
+h1,h2,h3,p{margin:0}
+h1{font:normal clamp(2rem,4.2vw,3.3rem)/1.1 Georgia,serif;letter-spacing:-.035em;max-width:32ch;text-wrap:balance;margin:30px 0 14px}
+h2{font-size:1.125rem;line-height:1.35}
+h3,.eyebrow{font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--teal)}
+#reason{max-width:72ch;color:var(--muted);font-size:1.08rem}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(20px,4vw,64px);align-items:start;margin:32px 0}
+button,select,textarea{font:inherit;color:inherit;max-width:100%;background:var(--sheet);border:1px solid var(--line);border-radius:8px}
+button,select,summary{cursor:pointer;min-height:44px}
+button{text-align:left;overflow-wrap:anywhere}
+button:hover,textarea:hover,select:hover{border-color:var(--teal)}
+:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
+section+section{margin-top:24px}
+.node{display:block;padding:14px 16px;width:100%;margin-top:12px}
+.node[aria-pressed=true]{border-color:var(--teal);background:var(--wash);box-shadow:inset 4px 0 var(--teal)}
+.node strong{font-size:1.075rem}
+.node .meta{display:block;margin-top:5px}
+.badge{font-weight:600;font-size:.8rem;color:var(--teal);border:1px solid currentColor;border-radius:30px;padding:2px 9px}
+.edge{display:flex;align-items:baseline;gap:8px;background:transparent;border:0;border-radius:0;padding:10px 6px 6px;color:var(--teal);font-size:.9rem}
+.edge:hover{text-decoration:underline}
+.edge::before{content:"↳";font-weight:bold}
+#detail{scroll-margin-top:14px;background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2vw,28px)}
+#detail h2{font:normal 1.75rem/1.2 Georgia,serif;margin:5px 0 16px}
+#detail p+p{margin-top:10px}
+#detail p,.record p{white-space:pre-wrap}
+#detail h3{margin-top:16px}
+.records{border-block:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:24px;padding:24px 0}
+.record p{margin-top:8px}
+.record small{display:block;margin-top:4px}
+#save{display:flex;align-items:center;gap:8px;background:var(--teal);color:white;padding:10px 15px;border:none;font-weight:600}
+#save:hover{background:#093f3a}
+#notice{flex:1 0 100%;text-align:right;color:var(--muted);font-size:.86rem}
+#notice.dirty{color:var(--rust);font-weight:600}
+.editor{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+label{display:block;font-size:.9rem;font-weight:600}
+select,textarea{font-size:1rem;font-weight:400;padding:9px 12px}
+select{margin-left:8px}
+textarea{display:block;resize:vertical;margin:6px 0 0;width:100%;line-height:1.4}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));margin-top:14px}
+.fields label:first-child{grid-column:1/-1}
+summary{padding:16px 0;font-size:1.1rem;font-weight:600}
+[role=alert]{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:20px}
+[role=alert] p{margin-top:10px}
+details article{border-left:2px solid var(--line);padding-left:16px;margin-bottom:16px}
+@media(max-width:760px){.layout{grid-template-columns:100%}main{width:90%}h1{margin-top:22px}.identity{gap:6px}#notice{text-align:left}#save{width:100%;justify-content:center}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="identity">
+    <svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M7 9v11a4 4 0 0 0 4 4h8M7 18c0-7 12-2 13-9"/>
+      <circle cx="7" cy="6" r="3"/><circle cx="21" cy="6" r="3"/><circle cx="22" cy="24" r="3" fill="currentColor"/>
+    </svg>
+    Thinking notebook <small id="revision"></small>
+  </div>
+</header>
+<noscript>Enable JavaScript in this file to read and edit the notebook.</noscript>
+<div id="content"></div>
+</main>
+<script>
+'use strict';
+addEventListener('DOMContentLoaded', () => {
+  const content = document.getElementById('content');
+  const payload = document.getElementById('notebook');
+  let data;
+  try {
+    data = JSON.parse(payload.textContent);
+    validate(data);
+  } catch (error) {
+    const issue = error instanceof SyntaxError ? 'The notebook JSON is incomplete or unreadable.' : error.message;
+    const alert = h('div', h('h1', 'Cannot open this notebook'), h('p', issue),
+      h('p', 'Keep the original. Try an earlier copy or ask the guide to check this file. Unverified claims remain open.'));
+    alert.setAttribute('role', 'alert');
+    content.append(alert);
+    if (typeof data?.question === 'string') {
+      content.append(h('h2', 'Question recovered for review'), h('p', data.question));
+    } else {
+      content.append(h('p', 'No question could be recovered.'));
+    }
+    return;
+  }
+
+  function validate(book) {
+    const text = value => typeof value === 'string' && value.trim().length > 0;
+    const revision = value => Number.isSafeInteger(value) && value > 0;
+    const require = (valid, message) => {
+      if (!valid) throw new Error(message);
+    };
+    const list = (items, name) => {
+      require(Array.isArray(items), 'Missing or invalid list of ' + name + '.');
+      return items;
+    };
+    require(book?.format === 'thinking-guide/1', 'Unrecognised notebook format.');
+    require(revision(book.revision) && text(book.question) && text(book.reason),
+      'Check the revision, question and reason.');
+    require(['Codex', 'Claude Code', 'Antigravity CLI', 'unknown'].includes(book.agent), 'Unknown agent label.');
+    for (const key of ['goals', 'assumptions', 'open', 'path', 'alternatives']) {
+      require(list(book[key], key).every(text), 'Check the entries in ' + key + '.');
+    }
+    for (const item of list(book.findings, 'findings')) {
+      require(text(item?.text) && text(item.evidence), 'A finding or its evidence is missing.');
+    }
+    for (const item of list(book.history, 'history')) {
+      require(revision(item?.revision) && text(item.recommendation) && text(item.reason),
+        'An earlier revision is incomplete.');
+    }
+    const ids = new Set();
+    const states = ['recommended', 'current', 'alternative', 'completed', 'blocked', 'skipped', 'superseded'];
+    const skills = new Set([
+      'ask-why', 'bare-minimum', 'find-goal', 'frame-question', 'socrates-asks', 'socrates-wraps-up',
+      'sort-facts', 'test-assumption', 'empathize', 'define-problem', 'ideate', 'prototype-idea',
+      'test-prototype', 'decompose-problem', 'find-patterns', 'abstract-problem', 'design-algorithm',
+      'find-known-method', 'evaluate-method'
+    ]);
+    for (const step of list(book.steps, 'steps')) {
+      require(text(step?.id), 'A step ID is missing.');
+      require(!ids.has(step.id), 'Duplicate step ' + step.id + '.');
+      ids.add(step.id);
+      require(skills.has(step.skill) && [step.term, step.tradition, step.why, step.result].every(text)
+        && states.includes(step.status) && ['available', 'missing', 'unverified'].includes(step.availability),
+        'Check the description and status of ' + step.id + '.');
+      require(step.availability === 'available' || text(step.fallback), 'Missing fallback for ' + step.id + '.');
+      for (const key of ['notes', 'decision', 'trial']) {
+        require(!(key in step) || typeof step[key] === 'string', 'Check ' + key + ' for ' + step.id + '.');
+      }
+    }
+    const live = [...book.path, ...book.alternatives];
+    require(ids.size > 0 && new Set(live).size === live.length, 'Missing steps or repeated path entries.');
+    for (const id of live) require(ids.has(id), 'Unknown step ' + id + '.');
+    for (const step of book.steps) {
+      for (const edge of list(step.next, 'connections')) {
+        require(text(edge?.when) && ids.has(edge.to), 'Broken connection from ' + step.id + '.');
+      }
+    }
+  }
+  // Capture the empty shell before adding any session text or controls.
+  payload.remove();
+  const shell = '<!doctype html>\n' + document.documentElement.outerHTML
+    .replace(/<\/body>\s*<\/html>\s*$/, '') + '\n<plain' + 'text id="notebook" hidden>\n';
+  const steps = new Map(data.steps.map(step => [step.id, step]));
+
+  function h(tag, ...children) {
+    const el = document.createElement(tag);
+    el.append(...children);
+    return el;
+  }
+
+  function styled(tag, className, ...children) {
+    const el = h(tag, ...children);
+    el.className = className;
+    return el;
+  }
+
+  function command(skill) {
+    if (data.agent === 'Codex') return '$' + skill;
+    if (data.agent === 'unknown') return 'Codex $' + skill + ' · Claude Code / Antigravity CLI /' + skill;
+    return '/' + skill;
+  }
+
+  const notice = h('div', 'Download your changes before closing. This file stays on your device.');
+  notice.id = 'notice';
+  notice.setAttribute('role', 'status');
+  const save = h('button', 'Download a copy');
+  save.id = 'save';
+  save.onclick = download;
+  document.querySelector('header').append(save, notice);
+
+  function download() {
+    const summary = data.path.map(id => {
+      const step = steps.get(id);
+      return id + ' · ' + step.skill + ' (' + step.term + ') — ' + step.why;
+    });
+    const previous = {
+      revision: data.revision,
+      recommendation: summary.join(' → ') || 'No further steps recommended.',
+      reason: data.reason + ' Offline copy. The guide has not reassessed this path.'
+    };
+    const copy = { ...data, revision: data.revision + 1, history: [...data.history, previous] };
+    const file = new Blob([shell, JSON.stringify(copy, null, 2)], { type: 'text/html;charset=utf-8' });
+    const link = h('a');
+    link.download = 'thinking-notebook-' + copy.revision + '.html';
+    link.href = URL.createObjectURL(file);
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    notice.className = '';
+    notice.textContent = 'Open the downloaded copy to continue with revision ' + copy.revision + '.';
+  }
+
+  function historyView() {
+    const view = h('details', h('summary', 'History'));
+    if (!data.history.length) view.append(h('p', 'No earlier recommendations.'));
+    for (const entry of [...data.history].reverse()) {
+      view.append(h('article', h('h3', 'Revision ' + entry.revision),
+        h('p', entry.recommendation), h('p', entry.reason)));
+    }
+    return view;
+  }
+
+  const titleCase = word => word[0].toUpperCase() + word.slice(1);
+  const originalStatus = new Map(data.steps.map(step => [step.id, step.status]));
+  function editor(step) {
+    const changed = () => {
+      notice.className = 'dirty';
+      notice.textContent = 'Unsaved changes. Download a copy before closing.';
+    };
+    const progress = h('select');
+    const initial = originalStatus.get(step.id);
+    for (const value of new Set([initial, 'current', 'completed', 'skipped', 'blocked'])) {
+      const option = h('option', titleCase(value));
+      option.value = value;
+      progress.append(option);
+    }
+    progress.value = step.status;
+    progress.disabled = initial === 'superseded';
+    progress.onchange = () => {
+      step.status = progress.value;
+      buttons.get(step.id).querySelector('.badge').textContent = titleCase(step.status);
+      changed();
+    };
+    function field(name, label) {
+      const input = h('textarea');
+      input.rows = name === 'notes' ? 3 : 2;
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+      input.value = step[name] ?? '';
+      input.oninput = () => {
+        step[name] = input.value;
+        changed();
+      };
+      return h('label', label, input);
+    }
+    return styled('div', 'editor',
+      styled('div', 'row', h('h2', 'Your notes'), h('label', 'Progress', progress)),
+      h('small', 'Completion records an action. Keep evidence in your notes.'),
+      styled('div', 'fields', field('notes', 'Observations and notes'),
+        field('decision', 'Decision'), field('trial', 'Trial results')));
+  }
+
+  const detail = h('article');
+  detail.id = 'detail';
+  detail.tabIndex = -1;
+  const buttons = new Map();
+
+  function select(step, focus = true) {
+    for (const [id, button] of buttons) button.setAttribute('aria-pressed', String(id === step.id));
+    detail.replaceChildren(styled('div', 'eyebrow', step.tradition),
+      h('h2', step.id + ' · ' + step.term),
+      h('h3', 'Why this step'), h('p', step.why),
+      h('h3', 'Expected result'), h('p', step.result));
+    if (step.availability !== 'available') {
+      detail.append(h('h3', 'Without the skill'), h('p', step.fallback),
+        h('p', 'To install ', h('code', 'npx skills add TimJJTing/skills --skill ' + step.skill)));
+    }
+    detail.append(editor(step));
+    if (focus) detail.focus();
+  }
+
+  function group(name, ids) {
+    const section = h('section', h('h2', name));
+    section.setAttribute('aria-label', name);
+    for (const id of ids) {
+      const step = steps.get(id);
+      const status = titleCase(step.status);
+      const button = styled('button', 'node',
+        styled('span', 'row', h('strong', id + ' · ' + step.term), styled('span', 'badge', status)),
+        styled('span', 'meta', h('code', command(step.skill)), ' · ' + step.tradition + ' · ' + step.availability));
+      button.onclick = () => select(step);
+      buttons.set(id, button);
+      section.append(button);
+      for (const link of step.next) {
+        const target = steps.get(link.to);
+        const branch = styled('button', 'edge', link.when + ' → ' + target.id + ' · ' + target.term);
+        branch.onclick = () => select(target);
+        section.append(branch);
+      }
+    }
+    return section;
+  }
+
+  function record(name, lines) {
+    return styled('div', 'record', h('h3', name),
+      ...(lines.length ? lines.map(line => h('p', line)) : [h('p', 'None recorded')]));
+  }
+
+  document.getElementById('revision').textContent = 'Revision ' + data.revision;
+  const map = h('div', group('Recommended path', data.path));
+  if (!data.path.length) map.append(h('p', 'No further steps recommended.'));
+  if (data.alternatives.length) map.append(group('Alternatives', data.alternatives));
+  const past = [...steps.keys()].filter(id => !buttons.has(id));
+  if (past.length) map.append(group('Past steps', past));
+  const findings = data.findings.map(f => h('span', h('span', f.text), h('small', f.evidence)));
+  content.append(h('h1', data.question));
+  const reason = h('p', data.reason);
+  reason.id = 'reason';
+  content.append(reason, styled('div', 'layout', map, detail),
+    styled('div', 'records', record('Goals', data.goals), record('Findings and evidence', findings),
+      record('Assumptions', data.assumptions), record('Open questions', data.open)), historyView());
+  select(steps.get(data.path[0] ?? data.alternatives[0] ?? past[0]), false);
+});
+</script>
+<plaintext id="notebook" hidden>

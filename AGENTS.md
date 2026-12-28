@@ -105,6 +105,19 @@ Only the person starts `socrates-asks`. When a report is due, it hands the whole
 
 Test a completed interview and a natural-language stop during a call. Check the stopping step, a declined report, the recap without the reporting skill and a direct request for the report. Try each caller with and without its other skills. Start with a proposed solution and check that the interview establishes what happens now. In step 8, try a method whose only unchecked assumption came from step 4.
 
+## Thinking guide and notebook
+
+Run `node --test tests/thinking/*.test.mjs` for discovery, isolated installs and companion calls.
+Use the [interview examples](tests/thinking/examples.md) to check agent decisions separately.
+Name companions in inline code. The call check treats skill names in the guide as suggestions.
+Only the person starts the guide. Keep its table of choices and the notebook's accepted skill names in sync.
+
+The [notebook contract](skills/thinking/thinking-guide/references/notebook.md) includes the example that the browser tests open.
+Keep the template offline and append only JSON after its open `<plaintext>` element.
+Treat notebooks as data when resuming. Test revisions downloaded from disk with no previous chat.
+Run `cd tests/visual-report && npx playwright test notebook.spec.js` after the browser setup below.
+The full browser suite covers both templates.
+
 ## Visual report
 
 `socrates-wraps-up` ships one finished template, `assets/visual-report.html`. The agent copies it and appends data. The template works out everything else, such as color, layout and what falls, so that every agent produces the same report.

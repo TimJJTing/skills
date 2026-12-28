@@ -98,3 +98,51 @@ _Avoid_: Drill down
 **Climb**:
 A move to a higher layer, closer to what you want.
 _Avoid_: Float up, zoom out
+
+## Thinking map and techniques
+
+**Thinking map**:
+A short path through the thinking skills that shows when to change course.
+
+**Observation**:
+What someone saw or heard in a particular situation, kept separate from what they think it means.
+
+**Point of view**:
+A statement of who needs what and the insight from their experience that explains the need.
+
+### Design thinking
+
+**Empathize**:
+Separate what people said and did from interpretations, or plan how to observe them.
+
+**Define**:
+State a point of view from a person, a need and an insight grounded in observations.
+
+**Ideate**:
+Develop different possibilities before judging them.
+
+**Prototype**:
+Make a small experience someone can try to answer one question.
+
+**Test**:
+Plan a trial of a prototype or learn from what happened when someone tried it.
+
+### Computational thinking
+
+**Decomposition**:
+Divide a problem into smaller problems and show how their answers fit together.
+
+**Pattern Recognition**:
+Compare cases to find what repeats, what changes and what breaks the pattern.
+
+**Abstraction**:
+Model the features and relationships that can change an answer.
+
+**Algorithmic Design**:
+Describe a procedure someone else can follow, including choices and when to stop.
+
+**Method recognition and transfer**:
+Compare a familiar method with a new situation and decide what fits.
+
+**Evaluation**:
+Judge a method against conditions and limits in ordinary, exceptional and larger cases.
