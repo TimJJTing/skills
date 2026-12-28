@@ -1,6 +1,6 @@
 ---
 name: test-prototype
-description: Use Test to plan a prototype trial or interpret actual behaviour, feedback and surprises from someone trying it. Use test-assumption for a belief without a prototype. Exclude software tests and debugging.
+description: Use Test to plan a prototype trial or interpret actual behaviour, feedback and surprises from someone trying it. Use test-assumption to check an assumption a plan depends on without trying a prototype. Exclude software tests and debugging.
 ---
 
 # Test

@@ -26,7 +26,8 @@ const glossary = read(join(thinking, 'GLOSSARY.md'))
 test('discover all twenty Thinking skills by command and find the techniques by name', () => {
   const output = execFileSync('npx', ['skills', 'add', '.', '--list'], { encoding: 'utf8' })
     .replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, '')
-  assert.match(output, /Found 22 skills/)
+  const files = readdirSync('skills', { recursive: true }).filter(path => path.endsWith('/SKILL.md'))
+  assert.ok(output.includes('Found ' + files.length + ' skills'))
   const entries = output.split(/\r?\n/).map(line => line.replace(/^[│\s]+/, ''))
   const catalog = JSON.parse(read('.claude-plugin/marketplace.json'))
   const group = catalog.plugins.find(p => p.name === 'thinking')
@@ -50,6 +51,27 @@ test('discover all twenty Thinking skills by command and find the techniques by 
 
 const personal = ['thinking-guide', 'socrates-asks']
 
+function checkInvocation(name, skill) {
+  const metadata = read(join(skill, 'SKILL.md')).split('---')[1]
+  assert.ok(metadata.includes('name: ' + name + '\n'))
+  const policy = join(skill, 'agents/openai.yaml')
+  if (personal.includes(name)) {
+    assert.match(metadata, /disable-model-invocation: true/)
+    assert.match(read(policy), /allow_implicit_invocation: false/)
+  } else {
+    assert.doesNotMatch(metadata, /disable-model-invocation/)
+    assert.equal(existsSync(policy), false)
+  }
+}
+
+test('only the person can start the guide and Socratic interview in all three agents', () => {
+  const docs = read('README.md')
+  for (const name of names) checkInvocation(name, join(thinking, name))
+  for (const name of personal) {
+    for (const prefix of ['$', '/']) assert.ok(docs.includes('`' + prefix + name + '`'))
+  }
+})
+
 for (const [name, term] of Object.entries(techniques)) {
   test(name + ' installs alone with its shared definitions and invocation policy', t => {
     const { skill, install, remove } = installation(name)
@@ -57,16 +79,7 @@ for (const [name, term] of Object.entries(techniques)) {
     install()
     assert.deepEqual(readdirSync(join(skill, '..')), [name])
     const text = read(join(skill, 'SKILL.md'))
-    const metadata = text.split('---')[1]
-    assert.ok(metadata.includes('name: ' + name + '\n'))
-    const policy = join(skill, 'agents/openai.yaml')
-    if (personal.includes(name)) {
-      assert.match(metadata, /disable-model-invocation: true/)
-      assert.match(read(policy), /allow_implicit_invocation: false/)
-    } else {
-      assert.doesNotMatch(metadata, /disable-model-invocation/)
-      assert.equal(existsSync(policy), false)
-    }
+    checkInvocation(name, skill)
     const terms = text.split('## Terms\n')[1]?.split('\n## ')[0] ?? ''
     for (const required of [term, 'Assumption']) assert.ok(terms.includes('**' + required + '**'), required)
     for (const [, label, definition] of terms.matchAll(/^- \*\*(.+?)\*\*: (.+)$/gm)) {
@@ -87,7 +100,6 @@ test('automatic companion calls terminate and never start a user-only skill', ()
   const graph = new Map()
   for (const name of names) {
     const text = read(join(thinking, name, 'SKILL.md'))
-    assert.equal(text.includes('disable-model-invocation: true'), personal.includes(name), name)
     const calls = name === 'thinking-guide' ? [] :
       [...text.matchAll(/`([a-z][a-z-]+)`/g)].map(m => m[1]).filter(target => names.includes(target))
     graph.set(name, new Set(calls))

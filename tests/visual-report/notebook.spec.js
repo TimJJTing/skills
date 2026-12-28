@@ -98,12 +98,17 @@ test('damaged or unfamiliar data gives recovery guidance without a new download'
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   const data = example();
+  const firstStep = changes => ({ ...data, steps: [{ ...data.steps[0], ...changes }, data.steps[1]] });
   for (const [input, problem] of [
     ['{"question":', /JSON/i],
     [{ ...data, format: 'other/2' }, /format/i],
     [{ ...data, path: ['S9'] }, /S9/],
     [{ ...data, steps: [...data.steps, data.steps[0]] }, /S1/],
     [{ ...data, findings: [{ text: 'Everyone is bored' }] }, /evidence/i],
+    [firstStep({ status: 'superseded' }), /S1/],
+    [{ ...data, path: [] }, /S1/],
+    [firstStep({ term: 'Define' }), /S1/],
+    [{ ...data, history: [{ revision: 2, recommendation: 'S1', reason: 'No accounts' }] }, /revision/i],
   ]) {
     await open(page, info, input);
     const message = page.getByRole('alert');

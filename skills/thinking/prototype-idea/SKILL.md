@@ -30,7 +30,7 @@ Explain each term in plain words when you first use it.
 3. **Make the experience in the reply.** Give the actual frames or lines, materials, roles, starting situation and cue. Include a chance to act without leading the participant. Leave the action blank. Label simulated parts and any predicted reaction.
 4. Walk through the setup without inventing a participant's response. Can the participant make a meaningful choice? What observable difference could answer the question? If the cue gives away the answer, change it.
 
-Return one ready-to-try scene, the question, what to watch and what this version cannot show. If no safe version works, return the obstacle.
+Return one ready-to-try scene, the question, what to watch and what this version cannot show. If no safe version works, explain which limit rules out a safe trial.
 
 ## When you lead the interview
 

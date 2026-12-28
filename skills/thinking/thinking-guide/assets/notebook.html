@@ -118,23 +118,44 @@ addEventListener('DOMContentLoaded', () => {
     for (const item of list(book.findings, 'findings')) {
       require(text(item?.text) && text(item.evidence), 'A finding or its evidence is missing.');
     }
+    let previous = 0;
     for (const item of list(book.history, 'history')) {
       require(revision(item?.revision) && text(item.recommendation) && text(item.reason),
         'An earlier revision is incomplete.');
+      require(previous < item.revision && item.revision < book.revision, 'Check the order of earlier revisions.');
+      previous = item.revision;
     }
     const ids = new Set();
     const states = ['recommended', 'current', 'alternative', 'completed', 'blocked', 'skipped', 'superseded'];
-    const skills = new Set([
-      'ask-why', 'bare-minimum', 'find-goal', 'frame-question', 'socrates-asks', 'socrates-wraps-up',
-      'sort-facts', 'test-assumption', 'empathize', 'define-problem', 'ideate', 'prototype-idea',
-      'test-prototype', 'decompose-problem', 'find-patterns', 'abstract-problem', 'design-algorithm',
-      'find-known-method', 'evaluate-method'
+    const skills = new Map([
+      ['find-goal', ['Goal clarification', 'Reasoning']],
+      ['frame-question', ['Question framing', 'Reasoning']],
+      ['sort-facts', ['Evidence checking', 'Reasoning']],
+      ['ask-why', ['Five whys', 'Reasoning']],
+      ['bare-minimum', ['Simplification', 'Reasoning']],
+      ['test-assumption', ['Assumption testing', 'Reasoning']],
+      ['socrates-asks', ['Socratic interview', 'Socratic questioning']],
+      ['socrates-wraps-up', ['Socratic report', 'Socratic questioning']],
+      ['empathize', ['Empathize', 'Design thinking']],
+      ['define-problem', ['Define', 'Design thinking']],
+      ['ideate', ['Ideate', 'Design thinking']],
+      ['prototype-idea', ['Prototype', 'Design thinking']],
+      ['test-prototype', ['Test', 'Design thinking']],
+      ['decompose-problem', ['Decomposition', 'Computational thinking']],
+      ['find-patterns', ['Pattern Recognition', 'Computational thinking']],
+      ['abstract-problem', ['Abstraction', 'Computational thinking']],
+      ['design-algorithm', ['Algorithmic Design', 'Computational thinking']],
+      ['find-known-method', ['Method recognition and transfer', 'Computational thinking']],
+      ['evaluate-method', ['Evaluation', 'Computational thinking']],
     ]);
     for (const step of list(book.steps, 'steps')) {
       require(text(step?.id), 'A step ID is missing.');
       require(!ids.has(step.id), 'Duplicate step ' + step.id + '.');
       ids.add(step.id);
-      require(skills.has(step.skill) && [step.term, step.tradition, step.why, step.result].every(text)
+      const labels = skills.get(step.skill);
+      require(labels && labels[0] === step.term && labels[1] === step.tradition,
+        'Check the skill and technique for ' + step.id + '.');
+      require(text(step.why) && text(step.result)
         && states.includes(step.status) && ['available', 'missing', 'unverified'].includes(step.availability),
         'Check the description and status of ' + step.id + '.');
       require(step.availability === 'available' || text(step.fallback), 'Missing fallback for ' + step.id + '.');
@@ -146,6 +167,10 @@ addEventListener('DOMContentLoaded', () => {
     require(ids.size > 0 && new Set(live).size === live.length, 'Missing steps or repeated path entries.');
     for (const id of live) require(ids.has(id), 'Unknown step ' + id + '.');
     for (const step of book.steps) {
+      // A person can complete or skip a suggestion without changing the route.
+      if (step.status === 'recommended') require(book.path.includes(step.id), 'Missing recommendation ' + step.id + '.');
+      if (step.status === 'alternative') require(book.alternatives.includes(step.id), 'Missing alternative ' + step.id + '.');
+      if (step.status === 'superseded') require(!live.includes(step.id), 'Remove superseded step ' + step.id + ' from the route.');
       for (const edge of list(step.next, 'connections')) {
         require(text(edge?.when) && ids.has(edge.to), 'Broken connection from ' + step.id + '.');
       }
@@ -234,7 +259,7 @@ addEventListener('DOMContentLoaded', () => {
     progress.disabled = initial === 'superseded';
     progress.onchange = () => {
       step.status = progress.value;
-      buttons.get(step.id).querySelector('.badge').textContent = titleCase(step.status);
+      nodes.get(step.id).badge.textContent = titleCase(step.status);
       changed();
     };
     function field(name, label) {
@@ -259,10 +284,10 @@ addEventListener('DOMContentLoaded', () => {
   const detail = h('article');
   detail.id = 'detail';
   detail.tabIndex = -1;
-  const buttons = new Map();
+  const nodes = new Map();
 
   function select(step, focus = true) {
-    for (const [id, button] of buttons) button.setAttribute('aria-pressed', String(id === step.id));
+    for (const [id, { button }] of nodes) button.setAttribute('aria-pressed', String(id === step.id));
     detail.replaceChildren(styled('div', 'eyebrow', step.tradition),
       h('h2', step.id + ' · ' + step.term),
       h('h3', 'Why this step'), h('p', step.why),
@@ -280,12 +305,12 @@ addEventListener('DOMContentLoaded', () => {
     section.setAttribute('aria-label', name);
     for (const id of ids) {
       const step = steps.get(id);
-      const status = titleCase(step.status);
+      const badge = styled('span', 'badge', titleCase(step.status));
       const button = styled('button', 'node',
-        styled('span', 'row', h('strong', id + ' · ' + step.term), styled('span', 'badge', status)),
+        styled('span', 'row', h('strong', id + ' · ' + step.term), badge),
         styled('span', 'meta', h('code', command(step.skill)), ' · ' + step.tradition + ' · ' + step.availability));
       button.onclick = () => select(step);
-      buttons.set(id, button);
+      nodes.set(id, { button, badge });
       section.append(button);
       for (const link of step.next) {
         const target = steps.get(link.to);
@@ -306,7 +331,7 @@ addEventListener('DOMContentLoaded', () => {
   const map = h('div', group('Recommended path', data.path));
   if (!data.path.length) map.append(h('p', 'No further steps recommended.'));
   if (data.alternatives.length) map.append(group('Alternatives', data.alternatives));
-  const past = [...steps.keys()].filter(id => !buttons.has(id));
+  const past = [...steps.keys()].filter(id => !nodes.has(id));
   if (past.length) map.append(group('Past steps', past));
   const findings = data.findings.map(f => h('span', h('span', f.text), h('small', f.evidence)));
   content.append(h('h1', data.question));
