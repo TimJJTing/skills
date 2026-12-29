@@ -20,7 +20,19 @@
         "./skills/thinking/sort-facts",
         "./skills/thinking/ask-why",
         "./skills/thinking/bare-minimum",
-        "./skills/thinking/test-assumption"
+        "./skills/thinking/test-assumption",
+        "./skills/thinking/thinking-guide",
+        "./skills/thinking/empathize",
+        "./skills/thinking/define-problem",
+        "./skills/thinking/ideate",
+        "./skills/thinking/prototype-idea",
+        "./skills/thinking/test-prototype",
+        "./skills/thinking/decompose-problem",
+        "./skills/thinking/find-patterns",
+        "./skills/thinking/abstract-problem",
+        "./skills/thinking/design-algorithm",
+        "./skills/thinking/find-known-method",
+        "./skills/thinking/evaluate-method"
       ]
     },
     {

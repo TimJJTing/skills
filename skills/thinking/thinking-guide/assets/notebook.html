@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Thinking notebook</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--card:#fff;--ink:#191919;--ink2:#626262;--line:#c2c2c2;--hair:#e7e7e7;--trip:#1f6fd0;
+--ok:#0a8f1e;--okT:#e6f6e8;--un:#a86e00;--unT:#fff3d6;--sh:#c95a24;--shT:#fdeadf;--bad:#d33;--badT:#fce7e7;--blueT:#e7f2ff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--card:#191919;--ink:#efefef;--ink2:#a6a6a6;--line:#474747;--hair:#303030;--trip:#519ced;
+--ok:#35bd4a;--okT:#12301a;--un:#fbb315;--unT:#3a2c0a;--sh:#f18a59;--shT:#3d2114;--bad:#eb6263;--badT:#3d1717;--blueT:#10263f}}
+*{box-sizing:border-box}
+html{overflow-anchor:none}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 24px 80px;overflow-wrap:anywhere}
+button{overflow-wrap:anywhere;font:inherit;color:inherit;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--trip);outline-offset:2px}
+main{max-width:1500px;margin:auto}
+h2,h3,p{margin:0}
+h1{font-size:1.75rem;line-height:1.2;letter-spacing:-.025em;text-wrap:balance;margin:0 0 20px;max-width:32em;font-weight:650}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:16px 32px;margin:0 0 24px;max-width:1280px}
+.top p+p{margin-top:6px}
+.top dt{font-size:.8125rem;color:var(--ink2);font-weight:600}.top dd{margin:4px 0 0;font-size:.9375rem;max-width:52ch}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;border-top:1px solid var(--line);padding:16px 0}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.views button{border:0;background:none;padding:10px 16px;text-align:center;font-weight:550}.views button:focus-visible{outline-offset:-3px}
+.views button:hover{background:var(--hair)}
+.views button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.tools button{min-height:42px}
+.legend-toggle{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0 8px;color:var(--ink2);font-weight:550}
+.legend-toggle:hover{color:var(--ink)}.legend-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.arrow{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#legend{display:grid;gap:6px;margin-bottom:16px}
+.legend,.legend li{display:flex;align-items:center;gap:6px}
+.legend-row{display:grid;grid-template-columns:10rem 1fr;align-items:start;font-size:.8125rem}
+.legend-row>b{margin-top:4px;font-weight:600}
+.legend{list-style:none;flex-wrap:wrap;gap:6px 20px;color:var(--ink2);padding:0;margin:0}
+#save,.back{display:inline-flex;gap:6px;align-items:center;background:none;border:0;padding:0;font-weight:550;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+#save:hover,.back:hover{text-decoration-color:currentColor}
+.back,.mobile{display:none}
+#revision{margin-left:auto;color:var(--ink2);font-size:.8125rem}
+#notice{color:var(--ink2);font-size:.8125rem}
+#notice:empty{position:absolute}
+#notice:not(:empty){flex-basis:100%;text-align:right;margin-top:4px}
+#notice.dirty{color:var(--ink);font-weight:600}
+.history{max-width:74ch}
+.history article{border-top:1px solid var(--hair);padding:16px 0}
+.history p{margin:6px 0;white-space:pre-wrap}
+.history h2{font-size:1rem}
+[role=alert]{border:2px solid var(--bad);background:var(--badT);border-radius:10px;padding:12px 16px;margin-bottom:20px}
+[role=alert] p+p{margin-top:10px}
+
+/* Like the visual report, the map uses labelled shapes and a separate selection outline. */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,30%,410px);gap:20px;align-items:start}
+.band{display:grid;grid-template-columns:8rem minmax(0,1fr);gap:14px;padding:22px 0 16px;border-top:1px solid var(--hair)}
+.band h2{font-size:1rem;margin-top:4px;font-weight:650}
+.stack{display:grid;gap:10px;min-width:0}
+.it{background:var(--card);border:1px solid var(--hair);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;font-size:.875rem;line-height:1.4;min-width:0;width:100%;scroll-margin:20px}
+.it>span{min-width:0}
+.it .gl{overflow-wrap:normal}
+.it small,.hint{display:block;font-size:.75rem;color:var(--ink2);margin-top:4px}
+.it b{color:var(--ink);font-weight:650}
+.it code{font-size:.8125rem;color:var(--ink2)}
+button.it:hover{border-color:var(--ink2)}
+.it[aria-pressed=true],.selection{outline:2px solid var(--trip);outline-offset:1px}
+.it[aria-pressed=true]:focus-visible{border-color:var(--ink)}
+.gl{flex:none;width:34px;height:30px;display:inline-grid;place-items:center;font:700 11px system-ui,sans-serif;isolation:isolate}
+.gl svg{grid-area:1/1;width:100%;height:100%;fill:var(--card);stroke:var(--ink);stroke-width:1.1;z-index:-1}
+.gl span{grid-area:1/1}
+.gl.compact span{font-size:9px}
+.gl.design span{margin-right:3px}
+.gl.open span{margin-bottom:4px}
+.gl.design svg{fill:var(--shT);stroke:var(--sh);stroke-width:2}
+.gl.computational svg{fill:var(--blueT);stroke:var(--trip);stroke-width:2}
+.gl.reasoning svg{fill:var(--page);stroke:var(--ink2);stroke-width:2}
+.gl.finding svg{fill:var(--okT);stroke:var(--ok);stroke-width:2}
+.gl.assumption svg{fill:var(--unT);stroke:var(--un);stroke-width:2;stroke-dasharray:4 2.5}
+.selection{width:22px;height:12px;margin:7px 4px;border-radius:3px;background:var(--card);border:1px solid var(--hair)}
+.legend .gl{width:30px;height:26px;font-size:10px}
+.edge{display:flex;align-items:center;gap:8px;border:0;background:none;padding:6px 12px;min-height:44px;font-size:.8125rem;margin-top:2px;color:var(--ink2)}
+.edge .arrow,.legend .arrow{flex:none;color:var(--trip);width:20px;height:20px}
+.edge b{display:inline-block;max-width:100%;color:var(--ink);font-weight:600}
+.edge:hover b{text-decoration:underline;text-underline-offset:3px}
+.record{white-space:pre-wrap}
+
+#detail{position:sticky;top:16px;scroll-margin:16px;background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:16px;max-height:calc(100vh - 32px);overflow:auto}
+#detail h2{font-size:1rem;line-height:1.35}
+#detail h3,.fields label{font-size:.8125rem;color:var(--ink2);font-weight:600}
+#detail h3{margin:16px 0 6px}
+#detail p{margin-top:6px;white-space:pre-wrap}
+#detail .hint{font-size:.8125rem;margin-top:10px}
+.editor{border-top:1px solid var(--hair);padding-top:12px;margin-top:16px}
+.row,.row label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.row label{font-size:.8125rem}
+select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;max-width:100%}
+select{cursor:pointer;padding:6px 8px;min-height:36px}
+select:hover,textarea:hover{border-color:var(--ink2)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.fields label:first-child{grid-column:1/-1}
+textarea{display:block;resize:vertical;margin:6px 0 0;padding:8px;width:100%;font-size:.875rem;font-weight:400}
+@media(max-width:999px){
+body{padding:16px 16px 60px}
+.layout{grid-template-columns:minmax(0,1fr)}
+#detail{position:static;max-height:none;overflow:visible}
+.back{display:inline-flex;min-height:44px;margin:-8px 0 4px}
+.mobile{display:block}
+.pending{position:sticky;bottom:0;background:var(--card);font-size:.8125rem;border-top:1px solid var(--line)}
+.pending .back{margin:0 0 0 12px}
+textarea{scroll-margin-bottom:52px}
+select,textarea{font-size:1rem}select{min-height:44px}
+}
+@media(max-width:640px){
+h1{font-size:1.5rem;margin-bottom:16px}.top{gap:12px;margin-bottom:16px}.top dd{margin-top:2px}
+.tools{padding:12px 0 4px;gap:4px 10px}.views{width:100%}.views button{padding:10px 6px}.legend-toggle{padding:0}
+#legend{gap:12px}.legend-row{grid-template-columns:1fr;gap:6px}
+.band{grid-template-columns:minmax(0,1fr);gap:10px;padding:16px 0}
+.band h2{margin-top:0}
+#notice:not(:empty){text-align:left;margin-bottom:8px}
+}
+@media(max-width:380px){.fields{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<noscript>Enable JavaScript in this file to read and edit the notebook.</noscript>
+<div id="content"></div>
+</main>
+<script>
+'use strict';
+addEventListener('DOMContentLoaded', () => {
+  const content = document.getElementById('content');
+  const payload = document.getElementById('notebook');
+  let data;
+  try {
+    if (!payload) throw new Error('The notebook data block is missing.');
+    data = JSON.parse(payload.textContent);
+    validate(data);
+  } catch (error) {
+    const issue = error instanceof SyntaxError ? 'The notebook JSON is incomplete or unreadable.' : error.message;
+    const alert = h('div', h('h1', 'Cannot open this notebook'), h('p', issue),
+      h('p', 'Keep the original. Try an earlier copy or ask the guide to check this file. Unverified claims remain open.'));
+    alert.setAttribute('role', 'alert');
+    content.append(alert);
+    if (typeof data?.question === 'string' && data.question.trim()) {
+      content.append(h('h2', 'Question recovered for review'), h('p', data.question));
+    } else {
+      content.append(h('p', 'No question could be recovered.'));
+    }
+    return;
+  }
+
+  function validate(book) {
+    const text = value => typeof value === 'string' && value.trim().length > 0;
+    const revision = value => Number.isSafeInteger(value) && value > 0;
+    const require = (valid, message) => {
+      if (!valid) throw new Error(message);
+    };
+    const list = (items, name) => {
+      require(Array.isArray(items), 'Missing or invalid list of ' + name + '.');
+      return items;
+    };
+    require(book?.format === 'thinking-guide/1', 'Unrecognised notebook format.');
+    require(revision(book.revision) && text(book.question) && text(book.reason),
+      'Check the revision, question and reason.');
+    require(['Codex', 'Claude Code', 'Antigravity CLI', 'unknown'].includes(book.agent), 'Unknown agent label.');
+    for (const key of ['goals', 'assumptions', 'open', 'path', 'alternatives']) {
+      require(list(book[key], key).every(text), 'Check the entries in ' + key + '.');
+    }
+    if ('limits' in book) require(list(book.limits, 'limits').every(text), 'Check the entries in limits.');
+    for (const item of list(book.findings, 'findings')) {
+      require(text(item?.text) && text(item.evidence), 'A finding or its evidence is missing.');
+    }
+    const checkOffline = item => require(!('offline' in item) || typeof item.offline === 'boolean', 'Invalid offline marker.');
+    checkOffline(book);
+    let previous = 0;
+    for (const item of list(book.history, 'history')) {
+      require(revision(item?.revision) && text(item.recommendation) && text(item.reason),
+        'An earlier revision is incomplete.');
+      require(previous < item.revision && item.revision < book.revision, 'Check the order of earlier revisions.');
+      checkOffline(item);
+      previous = item.revision;
+    }
+    const ids = new Set();
+    const states = ['recommended', 'current', 'alternative', 'completed', 'blocked', 'skipped', 'superseded'];
+    const skills = new Map([
+      ['find-goal', ['Goal clarification', 'Reasoning']],
+      ['frame-question', ['Question framing', 'Reasoning']],
+      ['sort-facts', ['Evidence checking', 'Reasoning']],
+      ['ask-why', ['Five whys', 'Reasoning']],
+      ['bare-minimum', ['Simplification', 'Reasoning']],
+      ['test-assumption', ['Assumption testing', 'Reasoning']],
+      ['socrates-asks', ['Socratic interview', 'Socratic questioning']],
+      ['socrates-wraps-up', ['Socratic report', 'Socratic questioning']],
+      ['empathize', ['Empathize', 'Design thinking']],
+      ['define-problem', ['Define', 'Design thinking']],
+      ['ideate', ['Ideate', 'Design thinking']],
+      ['prototype-idea', ['Prototype', 'Design thinking']],
+      ['test-prototype', ['Test', 'Design thinking']],
+      ['decompose-problem', ['Decomposition', 'Computational thinking']],
+      ['find-patterns', ['Pattern Recognition', 'Computational thinking']],
+      ['abstract-problem', ['Abstraction', 'Computational thinking']],
+      ['design-algorithm', ['Algorithmic Design', 'Computational thinking']],
+      ['find-known-method', ['Method recognition and transfer', 'Computational thinking']],
+      ['evaluate-method', ['Evaluation', 'Computational thinking']],
+    ]);
+    for (const step of list(book.steps, 'steps')) {
+      require(text(step?.id), 'A step ID is missing.');
+      require(!ids.has(step.id), 'Duplicate step ' + step.id + '.');
+      ids.add(step.id);
+      const labels = skills.get(step.skill);
+      require(labels && labels[0] === step.term && labels[1] === step.tradition,
+        'Check the skill and technique for ' + step.id + '.');
+      require(text(step.why) && text(step.result)
+        && states.includes(step.status) && ['available', 'missing', 'unverified'].includes(step.availability),
+        'Check the description and status of ' + step.id + '.');
+      require(step.availability === 'available' || text(step.fallback), 'Missing fallback for ' + step.id + '.');
+      for (const key of ['notes', 'decision', 'trial']) {
+        require(!(key in step) || typeof step[key] === 'string', 'Check ' + key + ' for ' + step.id + '.');
+      }
+    }
+    const live = [...book.path, ...book.alternatives];
+    require(ids.size > 0 && new Set(live).size === live.length, 'Missing steps or repeated path entries.');
+    for (const id of live) require(ids.has(id), 'Unknown step ' + id + '.');
+    for (const step of book.steps) {
+      // A person can complete or skip a suggestion without changing the route.
+      if (step.status === 'recommended') require(book.path.includes(step.id), 'Missing recommendation ' + step.id + '.');
+      if (step.status === 'alternative') require(book.alternatives.includes(step.id), 'Missing alternative ' + step.id + '.');
+      if (step.status === 'superseded') require(!live.includes(step.id), 'Remove superseded step ' + step.id + ' from the route.');
+      for (const edge of list(step.next, 'connections')) {
+        require(text(edge?.when) && ids.has(edge.to), 'Broken connection from ' + step.id + '.');
+      }
+    }
+  }
+  // Capture the empty shell before adding any session text or controls.
+  payload.remove();
+  const shell = '<!doctype html>\n' + document.documentElement.outerHTML
+    .replace(/<\/body>\s*<\/html>\s*$/, '') + '\n<plain' + 'text id="notebook" hidden>\n';
+  const steps = new Map(data.steps.map(step => [step.id, step]));
+
+  function h(tag, ...children) {
+    const el = document.createElement(tag);
+    // As in the visual report, Safari needs an explicit tab stop for buttons.
+    if (tag === 'button') el.tabIndex = 0;
+    el.append(...children);
+    return el;
+  }
+
+  function styled(tag, className, ...children) {
+    const el = h(tag, ...children);
+    el.className = className;
+    return el;
+  }
+
+  function icon(path, viewBox = '0 0 20 20') {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    const line = document.createElementNS(ns, 'path');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('viewBox', viewBox);
+    line.setAttribute('d', path);
+    svg.append(line);
+    return svg;
+  }
+
+  function arrow(path) {
+    const svg = icon(path);
+    svg.classList.add('arrow');
+    return svg;
+  }
+
+  const branchArrow = () => arrow('M4 2V10Q4 14 8 14H17M13 10L17 14L13 18');
+  const traditions = new Map([
+    ['Design thinking', 'design'],
+    ['Computational thinking', 'computational'],
+    ['Reasoning', 'reasoning'],
+    ['Socratic questioning', 'socratic'],
+  ]);
+  const shapes = {
+    design: 'M2 4H23L32 15L23 26H2Z',
+    computational: 'M9 3H25L32 15L25 27H9L2 15Z',
+    reasoning: 'M14 4H20A11 11 0 0 1 20 26H14A11 11 0 0 1 14 4Z',
+    socratic: 'M10 4H24A7 7 0 0 1 31 11V19A7 7 0 0 1 24 26H10A7 7 0 0 1 3 19V11A7 7 0 0 1 10 4Z',
+    finding: 'M3 4H31V26H3Z',
+    assumption: 'M2 15A15 12 0 0 1 32 15A15 12 0 0 1 2 15Z',
+    open: 'M3 4H31V21H20L15 28V21H3Z',
+  };
+  function glyph(kind, label = '') {
+    return styled('span', 'gl ' + kind + (label.length > 2 ? ' compact' : ''), icon(shapes[kind], '0 0 34 30'), h('span', label));
+  }
+
+  function command(skill) {
+    if (data.agent === 'Codex') return '$' + skill;
+    if (data.agent === 'unknown') return 'Codex $' + skill + ' · Claude Code / Antigravity CLI /' + skill;
+    return '/' + skill;
+  }
+
+  const notice = h('div');
+  notice.id = 'notice';
+  notice.setAttribute('role', 'status');
+  const save = h('button', 'Download a copy', arrow('M10 2V13M5 8L10 13L15 8M3 13V17H17V13'));
+  save.id = 'save';
+  save.onclick = download;
+
+  const quickSave = styled('button', 'back', 'Download changes');
+  quickSave.onclick = download;
+  const pending = styled('div', 'mobile pending', h('span', 'Unsaved changes'), quickSave);
+  pending.hidden = true;
+
+  function download() {
+    const summary = data.path.map(id => {
+      const step = steps.get(id);
+      return id + ' · ' + step.skill + ' (' + step.term + ') — ' + step.why;
+    });
+    const previous = {
+      revision: data.revision,
+      recommendation: summary.join(' → ') || 'No further steps recommended.',
+      reason: data.reason,
+      offline: data.offline
+    };
+    const copy = { ...data, revision: data.revision + 1, offline: true, history: [...data.history, previous] };
+    const file = new Blob([shell, JSON.stringify(copy, null, 2)], { type: 'text/html;charset=utf-8' });
+    const link = h('a');
+    link.download = 'thinking-notebook-' + copy.revision + '.html';
+    link.href = URL.createObjectURL(file);
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    pending.hidden = true;
+    notice.className = '';
+    notice.textContent = 'Open the downloaded copy to continue with revision ' + copy.revision + '.';
+  }
+
+  function revisionLabel(entry) {
+    return 'Revision ' + entry.revision + (entry.offline ? ' · Offline copy' : '');
+  }
+
+  function historyView() {
+    const view = styled('section', 'history');
+    view.setAttribute('aria-label', 'History');
+    if (!data.history.length) view.append(h('p', 'No earlier recommendations.'));
+    for (const entry of [...data.history].reverse()) {
+      view.append(h('article', h('h2', revisionLabel(entry)),
+        h('p', entry.recommendation), h('p', entry.reason)));
+    }
+    return view;
+  }
+
+  const titleCase = word => word[0].toUpperCase() + word.slice(1);
+  function editor(step) {
+    const changed = () => {
+      pending.hidden = false;
+      notice.className = 'dirty';
+      notice.textContent = 'Unsaved changes. Download a copy before closing.';
+    };
+    const progress = h('select');
+    const baseline = data.path.includes(step.id) ? 'recommended' :
+      data.alternatives.includes(step.id) ? 'alternative' : step.status;
+    for (const value of new Set([baseline, 'current', 'completed', 'skipped', 'blocked'])) {
+      const option = h('option', titleCase(value));
+      option.value = value;
+      progress.append(option);
+    }
+    progress.value = step.status;
+    progress.disabled = baseline === 'superseded';
+    progress.onchange = () => {
+      step.status = progress.value;
+      nodes.get(step.id).badge.textContent = titleCase(step.status);
+      changed();
+    };
+    function field(name, label) {
+      const input = h('textarea');
+      input.rows = name === 'notes' ? 3 : 2;
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+      input.value = step[name] ?? '';
+      input.oninput = () => {
+        step[name] = input.value;
+        changed();
+      };
+      return h('label', label, input);
+    }
+    return styled('div', 'editor',
+      styled('div', 'row', h('h2', 'Your notes'), h('label', 'Progress', progress)),
+      styled('small', 'hint', 'Completion records an action. Keep evidence in your notes.'),
+      styled('div', 'fields', field('notes', 'Observations and notes'),
+        field('decision', 'Decision'), field('trial', 'Trial results')),
+      pending,
+      styled('small', 'hint', 'Download your changes before closing. This file stays on your device.'));
+  }
+
+  const detail = h('aside');
+  detail.setAttribute('aria-label', 'Step details');
+  detail.id = 'detail';
+  detail.tabIndex = -1;
+  const nodes = new Map();
+
+  function select(step, focus = true) {
+    for (const [id, { button }] of nodes) button.setAttribute('aria-pressed', String(id === step.id));
+    const back = styled('button', 'back', 'Back to map', arrow('M10 17V3M4 9L10 3L16 9'));
+    back.onclick = () => {
+      const { button } = nodes.get(step.id);
+      button.focus({ preventScroll: true });
+      button.scrollIntoView({ block: 'center' });
+    };
+    detail.onkeydown = event => {
+      if (event.key === 'Escape' && !event.defaultPrevented) back.click();
+    };
+    const context = styled('div', 'mobile',
+      h('p', h('code', command(step.skill)), ' · ', step.tradition, ' · ', step.availability));
+    for (const link of step.next) {
+      const target = steps.get(link.to);
+      context.append(h('p', link.when + ' → ', h('b', target.id + ' · ' + target.term)));
+    }
+    detail.replaceChildren(back, h('h2', step.id + ' · ' + step.term), context,
+      h('h3', 'Why this step'), h('p', step.why),
+      h('h3', 'Expected result'), h('p', step.result));
+    if (step.availability !== 'available') {
+      detail.append(h('h3', 'Without the skill'), h('p', step.fallback),
+        h('p', 'To install ', h('code', 'npx skills add TimJJTing/skills --skill ' + step.skill)));
+    }
+    detail.append(editor(step));
+    detail.scrollTop = 0;
+    if (focus) {
+      detail.focus({ preventScroll: true });
+      if (back.getClientRects().length) detail.scrollIntoView({ block: 'start' });
+    }
+  }
+
+  function band(name, rows) {
+    const section = styled('section', 'band', h('h2', name), rows);
+    section.setAttribute('aria-label', name);
+    return section;
+  }
+
+  const usedTraditions = new Set();
+  function group(name, ids) {
+    const rows = styled('div', 'stack');
+    if (!ids.length) rows.append(h('p', 'No further steps recommended.'));
+    for (const id of ids) {
+      const step = steps.get(id);
+      const badge = h('b', titleCase(step.status));
+      // A long ID belongs beside the technique, where it can wrap.
+      const short = /^[A-Za-z0-9]{1,3}$/.test(id);
+      const symbol = glyph(traditions.get(step.tradition), short ? id : '');
+      usedTraditions.add(step.tradition);
+      const button = styled('button', 'it', symbol,
+        h('span', h('b', (short ? '' : id + ' · ') + step.term), ' · ', h('code', command(step.skill)),
+          h('small', badge, ' · ' + step.tradition + ' · ' + step.availability)));
+      button.onclick = () => select(step);
+      nodes.set(id, { button, badge });
+      const row = h('div', button);
+      for (const link of step.next) {
+        const target = steps.get(link.to);
+        const branch = styled('button', 'edge', branchArrow(),
+          h('span', link.when + ' → ', h('b', target.id + ' · ' + target.term)));
+        branch.onclick = () => select(target);
+        row.append(branch);
+      }
+      rows.append(row);
+    }
+    return band(name, rows);
+  }
+
+  function recordGlyph({ kind, prefix }, index) {
+    return glyph(kind, prefix + (index + 1));
+  }
+
+  function recordBand(record) {
+    const { name, lines } = record;
+    const rows = styled('div', 'stack');
+    if (!lines.length) rows.append(h('p', 'None recorded'));
+    lines.forEach((line, index) => rows.append(styled('div', 'it record',
+      recordGlyph(record, index), h('span', line))));
+    return band(name, rows);
+  }
+
+  const map = h('div', group('Recommended path', data.path));
+  if (data.alternatives.length) map.append(group('Alternatives', data.alternatives));
+  const past = [...steps.keys()].filter(id => !nodes.has(id));
+  if (past.length) map.append(group('Past steps', past));
+  const findings = data.findings.map(f => h('span', h('span', f.text), h('small', f.evidence)));
+  const records = [
+    { name: 'Findings and evidence', label: 'Finding with evidence', kind: 'finding', prefix: 'F', lines: findings },
+    { name: 'Assumptions', label: 'Assumption', kind: 'assumption', prefix: 'A', lines: data.assumptions },
+    { name: 'Open questions', label: 'Open question', kind: 'open', prefix: 'O', lines: data.open },
+  ];
+  map.append(...records.map(recordBand));
+
+  const first = steps.get(data.path[0]);
+  const headline = (title, ...values) => h('div', h('dt', title), h('dd', ...values));
+  const goals = data.goals.length ? data.goals.map(goal => h('p', goal)) : ['None recorded'];
+  const summary = styled('dl', 'top', headline(data.goals.length === 1 ? 'Goal' : 'Goals', ...goals),
+    headline('First step', first ? first.term + ' · ' + command(first.skill) : 'No further steps recommended.'),
+    headline('Why this path', data.reason));
+  if (data.limits?.length) summary.append(headline('Limits', ...data.limits.map(limit => h('p', limit))));
+  const layout = styled('div', 'layout', map, detail);
+  const history = historyView();
+  const showMap = h('button', 'Thinking map');
+  const showHistory = h('button', 'History');
+  const views = styled('div', 'views', showMap, showHistory);
+  views.setAttribute('role', 'group');
+  views.setAttribute('aria-label', 'View');
+
+  const legend = h('div');
+  legend.id = 'legend';
+  legend.setAttribute('role', 'group');
+  legend.setAttribute('aria-label', 'Map legend');
+  function legendRow(name, entries) {
+    if (!entries.length) return;
+    const list = styled('ul', 'legend', ...entries);
+    list.setAttribute('aria-label', name);
+    const title = h('b', name);
+    title.setAttribute('aria-hidden', 'true');
+    legend.append(styled('div', 'legend-row', title, list));
+  }
+
+  function legendItem(name, kind, prefix) {
+    const symbol = glyph(kind, prefix);
+    symbol.setAttribute('aria-hidden', 'true');
+    return h('li', symbol, name);
+  }
+
+  legendRow('Thinking traditions', Array.from(usedTraditions, name => legendItem(name, traditions.get(name))));
+  legendRow('Records', records.filter(record => record.lines.length)
+    .map(record => legendItem(record.label, record.kind, record.prefix)));
+  const navigation = [h('li', styled('span', 'selection'), 'Selected step')];
+  if (data.steps.some(step => step.next.length)) {
+    navigation.push(h('li', branchArrow(), 'Follow this branch if the condition holds'));
+  }
+  legendRow('Navigation', navigation);
+
+  const toggle = styled('button', 'legend-toggle', 'Legend', arrow('M5 8L10 13L15 8'));
+  toggle.setAttribute('aria-controls', legend.id);
+  function showLegend(open) {
+    legend.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+  toggle.onclick = () => showLegend(legend.hidden);
+  showLegend(false);
+  const revision = h('span', revisionLabel(data));
+  if (data.offline) notice.textContent = 'The guide has not reassessed this copy.';
+  revision.id = 'revision';
+  const tools = styled('div', 'tools', views, toggle, revision, save, notice);
+  function switchView(onMap) {
+    showMap.setAttribute('aria-pressed', String(onMap));
+    showHistory.setAttribute('aria-pressed', String(!onMap));
+    toggle.hidden = !onMap;
+    legend.hidden = !onMap || toggle.getAttribute('aria-expanded') === 'false';
+    layout.hidden = !onMap;
+    history.hidden = onMap;
+  }
+  showMap.onclick = () => switchView(true);
+  showHistory.onclick = () => switchView(false);
+  content.append(h('header', h('h1', data.question), summary), tools, legend, layout, history);
+  switchView(true);
+  select(first ?? steps.get(data.alternatives[0] ?? past[0]), false);
+});
+</script>
+<plaintext id="notebook" hidden>

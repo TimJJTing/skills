@@ -1,11 +1,5 @@
-import { test, expect, sample, item, showLine } from './report.js';
+import { test, expect, sample, item, showLine, luminance, contrast } from './report.js';
 import { large } from './large.js';
-
-const luminance = rgb => {
-  const [r, g, b] = rgb.match(/[\d.]+/g).slice(0, 3).map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
 for (const colorScheme of ['light', 'dark']) {
   test(`is easy to read in ${colorScheme} mode`, async ({ page, open }) => {
